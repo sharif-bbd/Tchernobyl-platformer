@@ -15,7 +15,7 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
 {
     protected ViewportAdapter viewportAdapter;
     protected SpriteBatch spriteBatch;
-    protected Point virtualScreenSize = new(1920, 1080);
+    protected Point virtualScreenSize = new(640, 360);
     public int NumFramesDrawn { get; private set; }
 
     public new GamelabGame Game => (GamelabGame)base.Game;

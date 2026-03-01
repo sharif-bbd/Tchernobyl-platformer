@@ -20,7 +20,7 @@ public class GamelabGame : Game
 
     public static GamelabGame Instance { get; private set; }
 
-    private readonly Logger logger = new("Game");
+    public readonly Logger logger = new("Game");
     public readonly GraphicsDeviceManager graphics;
     public readonly ScreenManager screenManager;
     public readonly FontSystem fontSystem = new();
@@ -51,7 +51,9 @@ public class GamelabGame : Game
 
         this.runMode = runMode;
 
-        graphics = new GraphicsDeviceManager(this);
+        graphics = new GraphicsDeviceManager(this) { SynchronizeWithVerticalRetrace = true };
+        IsFixedTimeStep = true;
+        TargetElapsedTime = TimeSpan.FromSeconds(1 / 60.0);
         Content.RootDirectory = "Content";
 
         contentDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Content.RootDirectory);
@@ -75,8 +77,8 @@ public class GamelabGame : Game
         {
             // For debugging, show a smaller window that is resizable
             Window.AllowUserResizing = true;
-            graphics.PreferredBackBufferWidth = 854;
-            graphics.PreferredBackBufferHeight = 480;
+            graphics.PreferredBackBufferWidth = 1280;
+            graphics.PreferredBackBufferHeight = 720;
         }
         else
         {

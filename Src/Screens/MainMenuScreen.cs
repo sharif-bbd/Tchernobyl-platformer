@@ -31,20 +31,7 @@ public class MainMenuScreen(GamelabGame game) : GamelabGameScreen(game)
 
     protected override void Update(GameTime gameTime, KeyboardState keyboard, Dictionary<int, GamePadState> gamePads)
     {
-        if (keyboard.IsKeyDown(Keys.Escape) || gamePads.Values.Any(gp => gp.Buttons.Back == ButtonState.Pressed))
-        {
-            Game.Exit();
-        }
-
-        if (Game.IsDebug && keyboard.IsKeyDown(Keys.F5))
-        {
-            LoadExampleData();
-        }
-
-        if (Game.IsDebug && keyboard.IsKeyDown(Keys.F12))
-        {
-            SaveExampleData();
-        }
+        Game.SwitchToScreen(new TestScreen(Game));
     }
 
     public override void Draw(GameTime gameTime)
