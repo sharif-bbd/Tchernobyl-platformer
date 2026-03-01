@@ -49,6 +49,12 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
             Game.Exit();
         }
 
+        if (!gamePads.ContainsKey(0))
+        {
+            Game.logger.Error("No controller 0");
+            return;
+        }
+
         GamePadState gamePadMain = gamePads[0];
 
         if (gamePadMain.Buttons.X == ButtonState.Pressed)
@@ -58,6 +64,11 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
         }
 
         Game.logger.Info($"gamepads = {gamePadMain.ThumbSticks.Left}");
+
+        if (gameTime.IsRunningSlowly)
+        {
+            Game.logger.Error("running slow");
+        }
 
         // because of the fixed 60Hz timestemp, we dont work with any deltaTime's here
 
@@ -144,6 +155,7 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
     private void resolveCollisionY()
     {
         character.onGround = false;
+        RectangleF feetCheck = new(character.rect.X, character.rect.Y + 1, character.rect.Width, character.rect.Height);
         foreach (RectangleF rect in platforms)
         {
             if (character.rect.Intersects(rect))
@@ -160,6 +172,10 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
 
                 character.vel.Y = 0;
             }
+            else if (feetCheck.Intersects(rect))
+            {
+                character.onGround = true;
+            }
         }
     }
 
@@ -172,7 +188,15 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
             spriteBatch.FillRectangle(p, Color.Blue);
         }
 
-        spriteBatch.FillRectangle(character.rect, Color.Red);
+        if (character.onGround)
+        {
+            spriteBatch.DrawRectangle(character.rect, Color.Yellow);
+        }
+        else
+        {
+            spriteBatch.DrawRectangle(character.rect, Color.Red);
+        }
+
         spriteBatch.End();
 
         base.Draw(gameTime);
