@@ -31,7 +31,10 @@ public class MainMenuScreen(GamelabGame game) : GamelabGameScreen(game)
 
     protected override void Update(GameTime gameTime, KeyboardState keyboard, Dictionary<int, GamePadState> gamePads)
     {
-        Game.SwitchToScreen(new TestScreen(Game));
+        if (keyboard.IsKeyDown(Keys.A) || gamePads.Values.Any(pad => pad.IsButtonDown(Buttons.A)))
+        {
+            Game.SwitchToScreen(new TestScreen(Game));
+        }
     }
 
     public override void Draw(GameTime gameTime)
