@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGame.Extended;
-using Gamelab.Screens;
+using Gamelab.Utils.Input;
 
 namespace Gamelab.Screens;
 
@@ -14,7 +14,7 @@ public class TestScreenTwoP(GamelabGame game) : GamelabGameScreen(game)
     private Character characterA;
     private Character characterB;
     private List<RectangleF> platforms;
-    private List<(GamePadState, Character)> playerData;
+    private List<(IControlState, Character)> playerData;
 
     public override void Initialize()
     {
@@ -33,6 +33,11 @@ public class TestScreenTwoP(GamelabGame game) : GamelabGameScreen(game)
             new RectangleF(400, 100, 60, 10),
         ];
 
+        IControlState ControlsA = ControlStateFactory.Create(Game, PlayerIndex.One);
+        IControlState ControlsB = ControlStateFactory.Create(Game, PlayerIndex.Two);
+        playerData = [(ControlsA, characterA), (ControlsB, characterB)];
+        Game.logger.Info($"Player 1 using {(ControlsA is GamePadControlState ? "GamePad" : "Keyboard")}");
+        Game.logger.Info($"Player 2 using {(ControlsB is GamePadControlState ? "GamePad" : "Keyboard")}");
         base.Initialize();
     }
 
@@ -42,23 +47,12 @@ public class TestScreenTwoP(GamelabGame game) : GamelabGameScreen(game)
         {
             Game.Exit();
         }
-
-        for (int i = 0; i < 2; i++)
-        {
-            if (!gamePads.ContainsKey(i))
-            {
-                Game.logger.Error($"No controller {i}");
-                return;
-            }
-        }
-
-        GamePadState gamePadA = gamePads[0];
-        GamePadState gamePadB = gamePads[1];
-        playerData = [(gamePadA, characterA), (gamePadB, characterB)];
         
-        foreach ((GamePadState gamePad, Character character) in playerData)
+        
+        foreach ((IControlState controls, Character character) in playerData)
         {
-            if (gamePad.Buttons.X == ButtonState.Pressed)
+            controls.UpdateState(keyboard, gamePads);
+            if (controls.IsButtonDown(Buttons.X))
             {
                 character.rect = new RectangleF(320, 180, 10, 20);
                 character.vel = new Vector2();
@@ -68,7 +62,7 @@ public class TestScreenTwoP(GamelabGame game) : GamelabGameScreen(game)
             if (character.onGround) // character on ground
             {
                 // jump
-                if (gamePad.Buttons.A == ButtonState.Pressed)
+                if (controls.IsButtonDown(Buttons.A))
                 {
                     character.vel.Y = -10;
                     character.onGround = false;
@@ -76,12 +70,12 @@ public class TestScreenTwoP(GamelabGame game) : GamelabGameScreen(game)
                 }
 
                 // instant acceleration on ground
-                character.vel.X = gamePad.ThumbSticks.Left.X * 4;
+                character.vel.X = controls.LeftThumbstick.X * 4;
             }
             else // character in air
             {
                 // if player doesnt press jump, remove jump boost
-                if (gamePad.Buttons.A != ButtonState.Pressed)
+                if (!controls.IsButtonDown(Buttons.A))
                 {
                     character.jumpBoostFrames = 0;
                 }
@@ -103,7 +97,7 @@ public class TestScreenTwoP(GamelabGame game) : GamelabGameScreen(game)
                 }
 
                 // handle X velocity
-                float targetX = gamePad.ThumbSticks.Left.X * 5f; // max speed in air
+                float targetX = controls.LeftThumbstick.X * 5f; // max speed in air
                 character.vel.X = MoveToward(character.vel.X, targetX, 0.5f);
             }
 
