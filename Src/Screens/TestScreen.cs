@@ -21,18 +21,12 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
 
     public override void Initialize()
     {
-        level = new Level.Level([
-            new(50, 300, 540, 10),
-            new(100, 250, 60, 10),
-            new(200, 200, 60, 10),
-            new(300, 150, 60, 10),
-            new(400, 100, 60, 10),
-        ]);
+        level = new Level.Level(Game);
 
         alexei = new Alexei();
         alexei.ResetTo(new Vector2(320, 180));
         boris = new Boris();
-        boris.ResetTo(new Vector2(320, 180));
+        boris.ResetTo(new Vector2(340, 180));
 
         testTexture = Game.Content.Load<Texture2D>("Textures/test");
         castleTexture = Game.Content.Load<Texture2D>("Textures/castle");
@@ -63,7 +57,7 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
     {
         if (control.IsButtonDown(Buttons.X))
         {
-            character.ResetTo(new Vector2(320, 180));
+            alexei.ResetTo(new Vector2(320, 180));
             return;
         }
 
