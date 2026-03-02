@@ -31,7 +31,7 @@ public class MainMenuScreen(GamelabGame game) : GamelabGameScreen(game)
 
     protected override void Update(GameTime gameTime, KeyboardState keyboard, Dictionary<int, GamePadState> gamePads)
     {
-        Game.SwitchToScreen(new TestScreen(Game));
+        Game.SwitchToScreen(new TestScreenTwoP(Game));
     }
 
     public override void Draw(GameTime gameTime)
