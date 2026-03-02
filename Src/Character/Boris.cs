@@ -14,6 +14,5 @@ public class Boris : Character
     public override float MaxSpeedY => 10f;
     public override float Width => 10f;
     public override float Height => 20f;
-    public override Color GroundColor => Color.Green;
-    public override Color AirColor => Color.Plum;
+    public override Color Color => Color.OrangeRed;
 }

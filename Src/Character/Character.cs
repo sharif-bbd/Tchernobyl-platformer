@@ -2,7 +2,6 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
-using Gamelab.Level;
 
 namespace Gamelab.Character;
 
@@ -23,8 +22,7 @@ public abstract class Character
     public abstract float MaxSpeedY { get; }
     public abstract float Width { get; }
     public abstract float Height { get; }
-    public abstract Color GroundColor { get; }
-    public abstract Color AirColor { get; }
+    public abstract Color Color { get; }
 
     public void Update(Vector2 moveInput, bool jumpPressed, Level.Level level)
     {
@@ -75,8 +73,10 @@ public abstract class Character
 
     public void Draw(SpriteBatch spriteBatch)
     {
-        Color color = OnGround ? GroundColor : AirColor;
-        spriteBatch.DrawRectangle(Rect, color);
+        spriteBatch.FillRectangle(Rect, Color);
+
+        if (OnGround)
+            spriteBatch.DrawLine(Rect.BottomLeft, Rect.BottomRight, Color.Lime);
     }
 
     public void ResetTo(Vector2 position)
@@ -89,7 +89,7 @@ public abstract class Character
 
     private void ResolveCollisionX(Level.Level level)
     {
-        foreach (RectangleF platform in level.Platforms)
+        foreach (RectangleF platform in level.ImmovableObstacles)
         {
             if (Rect.Intersects(platform))
             {
@@ -111,7 +111,7 @@ public abstract class Character
     {
         OnGround = false;
         RectangleF feetCheck = new(Rect.X, Rect.Y + 1, Rect.Width, Rect.Height);
-        foreach (RectangleF platform in level.Platforms)
+        foreach (RectangleF platform in level.ImmovableObstacles)
         {
             if (Rect.Intersects(platform))
             {

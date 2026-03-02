@@ -14,6 +14,5 @@ public class Alexei : Character
     public override float MaxSpeedY => 10f;
     public override float Width => 10f;
     public override float Height => 20f;
-    public override Color GroundColor => Color.Yellow;
-    public override Color AirColor => Color.Red;
+    public override Color Color => Color.CornflowerBlue;
 }

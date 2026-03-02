@@ -7,13 +7,12 @@ namespace Gamelab.Level;
 
 public class Level
 {
+    private readonly GamelabGame game;
+
     public const int TileSize = 16;
     public const int WidthInTiles = 40;   // 640 / 16
     public const int HeightInTiles = 23;  // 360 / 16 (rounded up)
-
-    public List<RectangleF> Platforms { get; private set; }
-
-    private readonly GamelabGame game;
+    public List<RectangleF> ImmovableObstacles { get; private set; }
     private readonly bool[,] tiles;
     private Texture2D tileTexture;
 
@@ -22,22 +21,29 @@ public class Level
         this.game = game;
         tiles = new bool[WidthInTiles, HeightInTiles];
 
-        // Ground floor
-        for (int x = 3; x < 37; x++)
-            tiles[x, 20] = true;
+        for (int i = 0; i < WidthInTiles; i++)
+        {            
+            tiles[i, 0] = true;
+            tiles[i, HeightInTiles - 1] = true;
+        }
 
-        // Platforms
+        for (int j = 0; j < HeightInTiles; j++)
+        {            
+            tiles[0, j] = true;
+            tiles[WidthInTiles - 1, j] = true;
+        }
+
         for (int x = 6; x < 10; x++)
-            tiles[x, 16] = true;
+            tiles[x, 18] = true;
 
         for (int x = 12; x < 16; x++)
-            tiles[x, 13] = true;
+            tiles[x, 14] = true;
 
         for (int x = 18; x < 22; x++)
             tiles[x, 10] = true;
 
         for (int x = 24; x < 28; x++)
-            tiles[x, 7] = true;
+            tiles[x, 6] = true;
 
         tileTexture = game.Content.Load<Texture2D>("Textures/tile");
         RebuildCollision();
@@ -60,14 +66,14 @@ public class Level
     private void RebuildCollision()
     {
         // TODO: use crazy algoritz to build the optimal combined collsision boxes
-        Platforms = new List<RectangleF>();
+        ImmovableObstacles = new List<RectangleF>();
         for (int x = 0; x < WidthInTiles; x++)
         {
             for (int y = 0; y < HeightInTiles; y++)
             {
                 if (tiles[x, y])
                 {
-                    Platforms.Add(new RectangleF(x * TileSize, y * TileSize, TileSize, TileSize));
+                    ImmovableObstacles.Add(new RectangleF(x * TileSize, y * TileSize, TileSize, TileSize));
                 }
             }
         }
