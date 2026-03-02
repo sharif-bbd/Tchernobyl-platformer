@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using FontStashSharp;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Gamelab.Character;
 using Gamelab.Utils.Input;
@@ -13,6 +16,8 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
     private Boris boris;
     private IControlState controlA;
     private IControlState controlB;
+    private Texture2D testTexture, castleTexture;
+    private float testTime;
 
     public override void Initialize()
     {
@@ -28,6 +33,9 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
         alexei.ResetTo(new Vector2(320, 180));
         boris = new Boris();
         boris.ResetTo(new Vector2(320, 180));
+
+        testTexture = Game.Content.Load<Texture2D>("Textures/test");
+        castleTexture = Game.Content.Load<Texture2D>("Textures/castle");
 
         controlA = ControlStateFactory.Create(Game, PlayerIndex.One);
         controlB = ControlStateFactory.Create(Game, PlayerIndex.Two);
@@ -48,10 +56,7 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
         UpdateCharacter(alexei, controlA);
         UpdateCharacter(boris, controlB);
 
-        if (gameTime.IsRunningSlowly)
-        {
-            Game.logger.Error("running slow");
-        }
+        testTime += 1 / 60f;
     }
 
     private void UpdateCharacter(Character.Character character, IControlState control)
@@ -69,11 +74,38 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
 
     public override void Draw(GameTime gameTime)
     {
-        spriteBatch.Begin(transformMatrix: viewportAdapter.GetScaleMatrix());
+        // spriteBatch with ingame coordinates 640x360
+        spriteBatch.Begin(transformMatrix: viewportAdapter.GetScaleMatrix(), samplerState: SamplerState.PointClamp);
+
+        spriteBatch.Draw(castleTexture, new Vector2(), Color.Gray);
+
+        float testX = 200 + MathF.Sin(testTime * 2f) * 80;
+        float testY = 150 + MathF.Cos(testTime * 1.3f) * 50;
+        spriteBatch.Draw(testTexture, new Vector2(testX, testY), Color.White);
 
         level.Draw(spriteBatch);
         alexei.Draw(spriteBatch);
         boris.Draw(spriteBatch);
+
+        spriteBatch.End();
+
+        // spriteBatch at native resolution
+        spriteBatch.Begin();
+
+        float scale = (float)GraphicsDevice.Viewport.Width / virtualScreenSize.X;
+        SpriteFontBase font = Game.fontSystem.GetFont(10 * scale);
+        float x = GraphicsDevice.Viewport.Width - 200 * scale;
+        float y = 5 * scale;
+        float lineHeight = 12 * scale;
+
+        spriteBatch.DrawString(font, $"Alexei  vel: {alexei.Vel.X:F1}, {alexei.Vel.Y:F1}", new Vector2(x, y), Color.Yellow);
+        y += lineHeight;
+        spriteBatch.DrawString(font, $"Boris   vel: {boris.Vel.X:F1}, {boris.Vel.Y:F1}", new Vector2(x, y), Color.Green);
+        y += lineHeight;
+        if (gameTime.IsRunningSlowly)
+        {
+            spriteBatch.DrawString(font, "RUNNING SLOW", new Vector2(x, y), Color.Red);
+        }
 
         spriteBatch.End();
 
