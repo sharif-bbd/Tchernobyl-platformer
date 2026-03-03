@@ -33,6 +33,11 @@ public class Level
             tiles[WidthInTiles - 1, j] = true;
         }
 
+        for (int k = 1; k < 15; k++)
+        {
+            tiles[24 + k, HeightInTiles - k] = true;
+        }
+
         for (int x = 6; x < 10; x++)
             tiles[x, 18] = true;
 

@@ -12,7 +12,7 @@ public class Alexei : Character
     public override float Gravity => 1.2f;
     public override float MaxSpeedX => 5f;
     public override float MaxSpeedY => 10f;
-    public override float Width => 10f;
-    public override float Height => 20f;
+    public override float Width => 16f;
+    public override float Height => 32f;
     public override Color Color => Color.CornflowerBlue;
 }
