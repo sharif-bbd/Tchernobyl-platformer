@@ -17,7 +17,7 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
     private IControlState controlA;
     private IControlState controlB;
     private Texture2D testTexture, castleTexture;
-    private float testTime;
+    private ulong Frame; 
 
     public override void Initialize()
     {
@@ -50,7 +50,7 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
         UpdateCharacter(alexei, controlA);
         UpdateCharacter(boris, controlB);
 
-        testTime += 1 / 60f;
+        Frame++;
     }
 
     private void UpdateCharacter(Character.Character character, IControlState control)
@@ -73,6 +73,7 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
 
         spriteBatch.Draw(castleTexture, new Vector2(), Color.Gray);
 
+        float testTime = Frame / 60.0f;
         float testX = 200 + MathF.Sin(testTime * 2f) * 80;
         float testY = 150 + MathF.Cos(testTime * 1.3f) * 50;
         spriteBatch.Draw(testTexture, new Vector2(testX, testY), Color.White);
@@ -86,20 +87,21 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
         // spriteBatch at native resolution
         spriteBatch.Begin();
 
-        float scale = (float)GraphicsDevice.Viewport.Width / virtualScreenSize.X;
-        SpriteFontBase font = Game.fontSystem.GetFont(10 * scale);
-        float x = GraphicsDevice.Viewport.Width - 200 * scale;
-        float y = 5 * scale;
-        float lineHeight = 12 * scale;
+        SpriteFontBase FontRegular = Game.SpaceMonoRegular.GetFont(50);
+        Vector2 pos = new(10, 0);
 
-        spriteBatch.DrawString(font, $"Alexei  vel: {alexei.Vel.X:F1}, {alexei.Vel.Y:F1}", new Vector2(x, y), Color.Yellow);
-        y += lineHeight;
-        spriteBatch.DrawString(font, $"Boris   vel: {boris.Vel.X:F1}, {boris.Vel.Y:F1}", new Vector2(x, y), Color.Green);
-        y += lineHeight;
-        if (gameTime.IsRunningSlowly)
-        {
-            spriteBatch.DrawString(font, "RUNNING SLOW", new Vector2(x, y), Color.Red);
-        }
+        spriteBatch.DrawString(FontRegular, $"Alexei  vel: {alexei.Vel.X,5:0.00}, {alexei.Vel.Y,5:0.00}", pos, Color.White);
+        pos.Y += FontRegular.LineHeight;
+        spriteBatch.DrawString(FontRegular, $"Boris   vel: {boris.Vel.X,5:0.00}, {boris.Vel.Y,5:0.00}", pos, Color.White);
+        pos.Y += FontRegular.LineHeight;
+
+        
+        SpriteFontBase FontBold = Game.SpaceMonoBold.GetFont(80);
+        
+        string frameText = $"Frame: {Frame}";
+        Vector2 frameSize = FontBold.MeasureString(frameText);
+        float frameX = Game.GraphicsDevice.Viewport.Width - frameSize.X - 20;
+        spriteBatch.DrawString(FontBold, frameText, new Vector2(frameX, 0), gameTime.IsRunningSlowly ? Color.Red : Color.White);
 
         spriteBatch.End();
 

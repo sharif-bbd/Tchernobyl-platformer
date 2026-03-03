@@ -23,7 +23,18 @@ public class GamelabGame : Game
     public readonly Logger logger = new("Game");
     public readonly GraphicsDeviceManager graphics;
     public readonly ScreenManager screenManager;
-    public readonly FontSystem fontSystem = new();
+
+    private static readonly FontSystemSettings FontSettings = new()
+    {
+        FontResolutionFactor = 2,
+        KernelWidth = 2,
+        KernelHeight = 2,
+    };
+    public readonly FontSystem fontSystem = new(FontSettings);
+    public readonly FontSystem SpaceMonoRegular = new(FontSettings);
+    public readonly FontSystem SpaceMonoBold = new(FontSettings);
+    public readonly FontSystem SpaceMonoItalic = new(FontSettings);
+    public readonly FontSystem SpaceMonoBoldItalic = new(FontSettings);
 
     /// <summary>
     /// The directory where the compiled content files are available during runtime
@@ -93,6 +104,11 @@ public class GamelabGame : Game
         var fontPath = Path.Combine(contentDir, "promptfont.ttf");
         var fontBytes = File.ReadAllBytes(fontPath);
         fontSystem.AddFont(fontBytes);
+
+        SpaceMonoRegular.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-Regular.ttf")));
+        SpaceMonoBold.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-Bold.ttf")));
+        SpaceMonoItalic.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-Italic.ttf")));
+        SpaceMonoBoldItalic.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-BoldItalic.ttf")));
 
         screenManager.ShowScreen(new MainMenuScreen(this));
         logger.Info("Game initialized");
