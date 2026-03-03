@@ -57,7 +57,7 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
     {
         if (control.IsButtonDown(Buttons.X))
         {
-            alexei.ResetTo(new Vector2(320, 180));
+            character.ResetTo(new Vector2(320, 180));
             return;
         }
 
