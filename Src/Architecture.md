@@ -6,7 +6,7 @@ Proposal for the core game architecture. The game must be 100% deterministic so 
 
 Static class (could also use singleton instead). Holds all relevant game state and acts as the root of the actor tree.
 
-```C#
+```csharp
 static class GameState {
     private static ulong Frame;     // frame counter
     static Character Alexei, Boris; // holds references to all things relevant to gamestate
@@ -22,7 +22,7 @@ static class GameState {
 
 Interface that represents all things that alter the gamestate. Actor methods receive no arguments, they access shared state through static classes. Also relevant inputs are accessed through static classes.
 
-```C#
+```csharp
 interface IActor {
     void Update();  // alter the gamestate in a deterministic way
     void Draw();    // render instance, must not alter gamestate in any way!
@@ -35,7 +35,7 @@ Possible actors are the two characters: alexei and boris. Also moving platforms 
 
 Static class (could also use singleton instead). Manages the input and provides access to a unified InputState. Holds its state until next call to resample.
 
-```C#
+```csharp
 static class InputHandler {
     static void SampleInput();             // set inputs from active readings
     static void SetInputState(InputState); // set inputstate manually
@@ -56,7 +56,7 @@ struct InputState {
 
 When running the game normally, the gameloop could look something like this.
 
-```C#
+```csharp
 while (true) {
     InputHandler.SampleInput();
     GameState.Tick();
@@ -66,7 +66,7 @@ while (true) {
 
 When simulating a replay in headless mode, this could look like:
 
-```C#
+```csharp
 foreach (InputState s in inputLog) {
     InputHandler.SetInputState(s);
     GameState.Tick();
