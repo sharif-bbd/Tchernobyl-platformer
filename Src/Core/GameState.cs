@@ -7,7 +7,7 @@ public class GameState
         Instance = this;
     }
 
-    public int Frame { get; private set; }
+    public ulong Frame { get; private set; }
 
     public ActorManager ActorManager = new();
 
