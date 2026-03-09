@@ -126,7 +126,7 @@
     #v(-5mm)
     #text(size: 18pt, weight: 600, tagline)
   ])),
-  grid.cell(colspan: 3, image("figures/teaser_placeholder.png")),
+  grid.cell(colspan: 3, image("figures/teaser.png")),
   grid.cell(colspan: 3, /*note[
     Note: Each member should be assigned one or several roles according to the preferences and skills. Respect these two rules:
     1. Everyone is a Game Designer

@@ -8,7 +8,7 @@
   ("Sharif Bouabid", ("Programmer, Level Architect",)),
   ("Finn Friedli", ("Technical Graphic stack","Programmer")),
   ("Peer Scherer", ("Programmer, Visionary",)),
-  ("Joël Vögtlin", ("Programmer, Level design",)),
+  ("Joël Vögtlin", ("Programmer, Level Designer",)),
   ("Yanik Weilenmann", ("Programmer", "Artist"))
 )
 
