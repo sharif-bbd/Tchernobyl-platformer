@@ -20,10 +20,21 @@ public class GamelabGame : Game
 
     public static GamelabGame Instance { get; private set; }
 
-    private readonly Logger logger = new("Game");
+    public readonly Logger logger = new("Game");
     public readonly GraphicsDeviceManager graphics;
     public readonly ScreenManager screenManager;
-    public readonly FontSystem fontSystem = new();
+
+    private static readonly FontSystemSettings FontSettings = new()
+    {
+        FontResolutionFactor = 2,
+        KernelWidth = 2,
+        KernelHeight = 2,
+    };
+    public readonly FontSystem SpaceMonoRegular = new(FontSettings);
+    public readonly FontSystem SpaceMonoBold = new(FontSettings);
+    public readonly FontSystem SpaceMonoItalic = new(FontSettings);
+    public readonly FontSystem SpaceMonoBoldItalic = new(FontSettings);
+
 
     /// <summary>
     /// The directory where the compiled content files are available during runtime
@@ -51,7 +62,9 @@ public class GamelabGame : Game
 
         this.runMode = runMode;
 
-        graphics = new GraphicsDeviceManager(this);
+        graphics = new GraphicsDeviceManager(this) { SynchronizeWithVerticalRetrace = true };
+        IsFixedTimeStep = true;
+        TargetElapsedTime = TimeSpan.FromSeconds(1 / 60.0);
         Content.RootDirectory = "Content";
 
         contentDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Content.RootDirectory);
@@ -75,8 +88,8 @@ public class GamelabGame : Game
         {
             // For debugging, show a smaller window that is resizable
             Window.AllowUserResizing = true;
-            graphics.PreferredBackBufferWidth = 854;
-            graphics.PreferredBackBufferHeight = 480;
+            graphics.PreferredBackBufferWidth = 1280;
+            graphics.PreferredBackBufferHeight = 720;
         }
         else
         {
@@ -88,11 +101,12 @@ public class GamelabGame : Game
         }
         graphics.ApplyChanges();
 
-        var fontPath = Path.Combine(contentDir, "promptfont.ttf");
-        var fontBytes = File.ReadAllBytes(fontPath);
-        fontSystem.AddFont(fontBytes);
+        SpaceMonoRegular.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-Regular.ttf")));
+        SpaceMonoBold.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-Bold.ttf")));
+        SpaceMonoItalic.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-Italic.ttf")));
+        SpaceMonoBoldItalic.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-BoldItalic.ttf")));
 
-        screenManager.ShowScreen(new MainMenuScreen(this));
+        screenManager.ShowScreen(new StartScreen(this));
         logger.Info("Game initialized");
     }
 

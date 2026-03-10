@@ -15,9 +15,8 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
 {
     protected ViewportAdapter viewportAdapter;
     protected SpriteBatch spriteBatch;
-    protected Point virtualScreenSize = new(1920, 1080);
-    public int NumFramesDrawn { get; private set; }
-
+    protected Point virtualScreenSize = new(640, 360);
+    public int NumFramesDrawn { get; private set; } // TODO: do we need this?
     public new GamelabGame Game => (GamelabGame)base.Game;
 
     public override void Initialize()
@@ -49,17 +48,18 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
             gamePads.Add(i, gamePad);
         }
 
-        Update(gameTime, keyboard, gamePads);
-    }
-
-    protected virtual void Update(GameTime gameTime, KeyboardState keyboard, Dictionary<int, GamePadState> gamePads)
-    {
+        Update(keyboard, gamePads);
     }
 
     public override void Draw(GameTime gameTime)
     {
-        NumFramesDrawn++;
+        NumFramesDrawn++; // TODO: do we need this? (for now needed for cicd)
+        Draw();
     }
+
+    // actual Update and Draw methods used by screens
+    protected abstract void Update(KeyboardState keyboard, Dictionary<int, GamePadState> gamePads); // TODO: change this to use the inputhandler!!!
+    protected abstract void Draw();
 
     public class Factory
     {
@@ -90,7 +90,8 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
             .Where(t => t.IsSubclassOf(typeof(GamelabGameScreen)) && !t.IsAbstract)
             .ToList();
 
-        return screenTypes.Select(t => new Factory(t.Name, game => {
+        return screenTypes.Select(t => new Factory(t.Name, game =>
+        {
             return (GamelabGameScreen)Activator.CreateInstance(t, game);
         }));
     }
