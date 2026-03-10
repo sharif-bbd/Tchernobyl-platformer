@@ -2,6 +2,7 @@ using FontStashSharp;
 using Gamelab.Input;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
+using System;
 
 namespace Gamelab.Screens;
 
@@ -22,12 +23,12 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
         }
         else if (InputHandler.Instance.State.InputPlayerA.LeftStick.y > FixedMathSharp.Fixed64.Half && timeout == 0)
         {
-            state = (state + 1) % 2;
+            state = Math.Max(state - 1, 0);
             timeout = 8;
         }
         else if (InputHandler.Instance.State.InputPlayerA.LeftStick.y < -FixedMathSharp.Fixed64.Half && timeout == 0)
         {
-            state = (state + 1) % 2;
+            state = Math.Min(state + 1, 1);
             timeout = 8;
         }
 
