@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
 using MonoGame.Extended.Screens;
 using MonoGame.Extended.ViewportAdapters;
-using FontStashSharp;
-using System.IO;
+using Gamelab.Input;
 
 namespace Gamelab.Screens;
 
@@ -32,23 +30,8 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
 
     public override void Update(GameTime gameTime)
     {
-        // Get keyboard and all gamepad states for input handling
-        var keyboard = Keyboard.GetState();
-        var gamePads = new Dictionary<int, GamePadState>();
-        for (int i = 0; i < GamePad.MaximumGamePadCount; i++)
-        {
-            var playerIndex = (PlayerIndex)i;
-            var capabilities = GamePad.GetCapabilities(playerIndex);
-            if (!capabilities.IsConnected)
-            {
-                continue;
-            }
-
-            var gamePad = GamePad.GetState(playerIndex);
-            gamePads.Add(i, gamePad);
-        }
-
-        Update(keyboard, gamePads);
+        InputHandler.Instance.SampleAndUpdate();
+        Update();
     }
 
     public override void Draw(GameTime gameTime)
@@ -58,7 +41,7 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
     }
 
     // actual Update and Draw methods used by screens
-    protected abstract void Update(KeyboardState keyboard, Dictionary<int, GamePadState> gamePads); // TODO: change this to use the inputhandler!!!
+    protected abstract void Update();
     protected abstract void Draw();
 
     public class Factory

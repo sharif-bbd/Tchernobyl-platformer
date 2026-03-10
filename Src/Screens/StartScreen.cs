@@ -1,16 +1,15 @@
-using System.Collections.Generic;
 using FontStashSharp;
+using Gamelab.Input;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 using MonoGame.Extended;
 
 namespace Gamelab.Screens;
 
 public class StartScreen(GamelabGame game) : GamelabGameScreen(game)
 {
-    protected override void Update(KeyboardState keyboard, Dictionary<int, GamePadState> gamePads)
+    protected override void Update()
     {
-        if (keyboard.IsKeyDown(Keys.Enter))
+        if (InputHandler.Instance.State.InputPlayerA.Actions[InputAction.Jump])
         {
             Game.SwitchToScreen(new GameplayScreen(Game));
         }

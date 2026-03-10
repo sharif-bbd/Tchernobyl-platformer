@@ -1,7 +1,6 @@
-using System.Collections.Generic;
 using FontStashSharp;
+using Gamelab.Input;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 using MonoGame.Extended;
 
 namespace Gamelab.Screens;
@@ -11,22 +10,22 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
     private int state = 0;
     private int timeout = 0;
 
-    protected override void Update(KeyboardState keyboard, Dictionary<int, GamePadState> gamePads)
+    protected override void Update()
     {
-        if (keyboard.IsKeyDown(Keys.Enter) && state == 0)
+        if (InputHandler.Instance.State.InputPlayerA.Actions[InputAction.Jump] && state == 0)
         {
             Game.SwitchToScreen(new GameplayScreen(Game));
         }
-        else if (keyboard.IsKeyDown(Keys.Enter) && state == 1)
+        else if (InputHandler.Instance.State.InputPlayerA.Actions[InputAction.Jump] && state == 1)
         {
             Game.Exit();
         }
-        else if (keyboard.IsKeyDown(Keys.Up) && timeout == 0)
+        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.y > FixedMathSharp.Fixed64.Half && timeout == 0)
         {
             state = (state + 1) % 2;
             timeout = 8;
         }
-        else if (keyboard.IsKeyDown(Keys.Down) && timeout == 0)
+        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.y < -FixedMathSharp.Fixed64.Half && timeout == 0)
         {
             state = (state + 1) % 2;
             timeout = 8;
