@@ -18,8 +18,10 @@ public class InputBindings
     public Dictionary<InputAction, Keys> Keyboard0 { get; private set; } = new()
     {
         { InputAction.Reset, Keys.R },
-        { InputAction.Pause, Keys.P },
+        { InputAction.Pause, Keys.Escape },
         { InputAction.MoveLeft, Keys.A },
+        { InputAction.MoveUp, Keys.W },
+        { InputAction.MoveDown, Keys.S },
         { InputAction.MoveRight, Keys.D },
         { InputAction.Jump, Keys.Space },
         { InputAction.Trigger, Keys.LeftShift },
@@ -28,9 +30,11 @@ public class InputBindings
     public Dictionary<InputAction, Keys> Keyboard1 { get; private set; } = new()
     {
         { InputAction.Reset, Keys.R },
-        { InputAction.Pause, Keys.P },
+        { InputAction.Pause, Keys.Escape },
         { InputAction.MoveLeft, Keys.Left },
         { InputAction.MoveRight, Keys.Right },
+        { InputAction.MoveUp, Keys.Up },
+        { InputAction.MoveDown, Keys.Down },
         { InputAction.Jump, Keys.NumPad0 },
         { InputAction.Trigger, Keys.NumPad1 },
         { InputAction.Equip, Keys.NumPad2 }

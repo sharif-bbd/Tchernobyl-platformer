@@ -112,11 +112,13 @@ public class InputHandler
             else
                 actions[action] = false;
         }
+        var leftStickX = (actions[InputAction.MoveRight] ? 1 : 0) - (actions[InputAction.MoveLeft] ? 1 : 0);
+        var leftStickY = (actions[InputAction.MoveUp] ? 1 : 0) - (actions[InputAction.MoveDown] ? 1 : 0);
         
         return new ControllerState
         {
             Actions = actions,
-            LeftStick = new FixedMathSharp.Vector2d(actions[InputAction.MoveRight] ? 1 : actions[InputAction.MoveLeft] ? -1 : 0, 0),
+            LeftStick = new FixedMathSharp.Vector2d(leftStickX, leftStickY),
             RightStick = FixedMathSharp.Vector2d.Zero,
         };
     }

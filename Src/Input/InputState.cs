@@ -30,6 +30,8 @@ public enum InputAction
     Pause,
     MoveLeft,
     MoveRight,
+    MoveUp,
+    MoveDown,
     Jump,
     Trigger,
     Equip
