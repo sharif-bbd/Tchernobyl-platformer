@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Gamelab.Character;
-using Gamelab.Utils.Input;
+using Gamelab.Input;
 
 namespace Gamelab.Screens;
 
@@ -14,8 +14,6 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
     private Level.Level level;
     private Alexei alexei;
     private Boris boris;
-    private IControlState controlA;
-    private IControlState controlB;
     private Texture2D testTexture, castleTexture;
     private ulong Frame; 
 
@@ -30,10 +28,6 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
 
         testTexture = Game.Content.Load<Texture2D>("Textures/test");
         castleTexture = Game.Content.Load<Texture2D>("Textures/castle");
-
-        controlA = ControlStateFactory.Create(Game, PlayerIndex.One);
-        controlB = ControlStateFactory.Create(Game, PlayerIndex.Two);
-
         base.Initialize();
     }
 
@@ -44,25 +38,25 @@ public class TestScreen(GamelabGame game) : GamelabGameScreen(game)
             Game.Exit();
         }
 
-        controlA.UpdateState(keyboard, gamePads);
-        controlB.UpdateState(keyboard, gamePads);
-
+        InputHandler.Instance.SampleAndUpdate();
+        var controlA = InputHandler.Instance.State.InputPlayerA;
+        var controlB = InputHandler.Instance.State.InputPlayerB;
         UpdateCharacter(alexei, controlA);
         UpdateCharacter(boris, controlB);
 
         Frame++;
     }
 
-    private void UpdateCharacter(Character.Character character, IControlState control)
+    private void UpdateCharacter(Character.Character character, ControllerState control)
     {
-        if (control.IsButtonDown(Buttons.X))
+        if (control.Actions[InputAction.Reset])
         {
             character.ResetTo(new Vector2(320, 180));
             return;
         }
 
-        Vector2 moveInput = new(control.LeftThumbstick.X, 0);
-        bool jumpPressed = control.IsButtonDown(Buttons.A);
+        Vector2 moveInput = new((float) control.LeftStick.x, 0);
+        bool jumpPressed = control.Actions[InputAction.Jump];
         character.Update(moveInput, jumpPressed, level);
     }
 
