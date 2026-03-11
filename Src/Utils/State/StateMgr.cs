@@ -1,4 +1,5 @@
 namespace Gamelab.Utils.State;
+
 using Gamelab.Core;
 
 public class StateMgr<Actor, InitialState>(Actor self)
@@ -9,7 +10,7 @@ public class StateMgr<Actor, InitialState>(Actor self)
     public StateImpl<Actor> CurrentState { get; private set; } = new InitialState();
     public string CurrentStateName => CurrentState.GetType().Name;
 
-    public void Execute()
+    public void Update()
     {
         CurrentState.Update(self);
     }

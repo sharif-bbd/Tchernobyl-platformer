@@ -1,20 +1,21 @@
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 
 namespace Gamelab.Input;
 
 public struct ControllerState
 {
     public Dictionary<InputAction, bool> Actions { get; set; }
-    public FixedMathSharp.Vector2d LeftStick { get; set; }
-    public FixedMathSharp.Vector2d RightStick { get; set; }
+    public Vector2 LeftStick { get; set; }
+    public Vector2 RightStick { get; set; }
 
     public ControllerState()
     {
-        Actions = new Dictionary<InputAction, bool>();
+        Actions = [];
         foreach (InputAction action in System.Enum.GetValues<InputAction>())
             Actions[action] = false;
-        LeftStick = FixedMathSharp.Vector2d.Zero;
-        RightStick = FixedMathSharp.Vector2d.Zero;
+        LeftStick = Vector2.Zero;
+        RightStick = Vector2.Zero;
     }
 }
 

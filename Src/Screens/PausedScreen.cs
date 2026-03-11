@@ -21,12 +21,12 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
         {
             Game.Exit();
         }
-        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.y > FixedMathSharp.Fixed64.Half && timeout == 0)
+        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.Y > 0.5f && timeout == 0)
         {
             state = Math.Max(state - 1, 0);
             timeout = 8;
         }
-        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.y < -FixedMathSharp.Fixed64.Half && timeout == 0)
+        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.Y < -0.5f && timeout == 0)
         {
             state = Math.Min(state + 1, 1);
             timeout = 8;
