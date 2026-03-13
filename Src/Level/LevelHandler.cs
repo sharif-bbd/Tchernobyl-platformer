@@ -1,3 +1,4 @@
+using Gamelab.Core;
 using MonoGame.Extended.Tiled.Renderers;
 
 namespace Gamelab.Level;
@@ -10,13 +11,8 @@ public class LevelHandler(LevelData level)
     private readonly LevelData data = level;
     private readonly TiledMapRenderer renderer = new(GamelabGame.Instance.GraphicsDevice, level.Map);
 
-    public void Update()
-    {
-        renderer.Update(new());
-    }
-
     public void Draw()
     {
-        renderer.Draw();
+        renderer.Draw(GameState.Instance.Camera.GetViewMatrix());
     }
 }
