@@ -91,6 +91,18 @@ public abstract class PlayerBase : ActorBase
             Pos.Y = Collider.HeadCollisionY;
             Vel.Y = 0f;
         }
+
+        if (Collider.IsWallCollisionL())
+        {
+            Pos.X = Collider.WallLCollisionX;
+            Vel.X = 0f;
+        }
+
+        if (Collider.IsWallCollisionR())
+        {
+            Pos.X = Collider.WallRCollisionX - Width;
+            Vel.X = 0f;
+        }
     }
 
     private void InputMovementLR()
@@ -197,27 +209,22 @@ public abstract class PlayerBase : ActorBase
                 p.StateMgr.ChangeState<StateFall>();
             }
 
+            p.InputMovementLR();
+            p.UpdatePos();
+
             if (p.Collider.IsWallCollisionL())
             {
                 p.Pos.X = p.Collider.WallLCollisionX;
-                if (p.Vel.X < 0f)
-                {
-                    p.Vel.X = 0f;
-                }
+                p.Vel.X = 0f;
                 p.StateMgr.ChangeState<StateIdle>();
             }
-            else if (p.Collider.IsWallCollisionR() && p.Vel.X > 0f)
+            else if (p.Collider.IsWallCollisionR())
             {
                 p.Pos.X = p.Collider.WallRCollisionX - p.Width;
-                if (p.Vel.X > 0f)
-                {
-                    p.Vel.X = 0f;
-                }
+                p.Vel.X = 0f;
                 p.StateMgr.ChangeState<StateIdle>();
             }
 
-            p.InputMovementLR();
-            p.UpdatePos();
         }
         public override void ExitState(PlayerBase p) { }
     }

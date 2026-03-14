@@ -25,13 +25,13 @@ public class Collider(ActorBase owner, ColliderData foot, ColliderData wallL, Co
     public void DebugRender()
     {
         var footColor = IsGroundCollision() ? Color.Magenta : Color.Green;
-        ActorGraphics.Instance.SpriteBatch.DrawRectangle(FootSensor, footColor, 1);
+        ActorGraphics.Instance.SpriteBatch.DrawRectangle(FootSensor, footColor);
         var wallLColor = IsWallCollisionL() ? Color.Magenta : Color.Green;
-        ActorGraphics.Instance.SpriteBatch.DrawRectangle(WallSensorL, wallLColor, 1);
+        ActorGraphics.Instance.SpriteBatch.DrawRectangle(WallSensorL, wallLColor);
         var wallRColor = IsWallCollisionR() ? Color.Magenta : Color.Green;
-        ActorGraphics.Instance.SpriteBatch.DrawRectangle(WallSensorR, wallRColor, 1);
+        ActorGraphics.Instance.SpriteBatch.DrawRectangle(WallSensorR, wallRColor);
         var headColor = IsHeadCollision() ? Color.Magenta : Color.Green;
-        ActorGraphics.Instance.SpriteBatch.DrawRectangle(HeadSensor, headColor, 1);
+        ActorGraphics.Instance.SpriteBatch.DrawRectangle(HeadSensor, headColor);
     }
 
     public bool IsGroundCollision()

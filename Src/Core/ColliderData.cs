@@ -22,11 +22,11 @@ public struct ColliderData(ColliderData.ColliderFlags flags, float offsetX, floa
     {
         if (IsVertical())
         {
-            return new RectangleF(OffsetX, OffsetY - Size / 2, 1, Size);
+            return new RectangleF(OffsetX, OffsetY - Size / 2, 0.001f, Size);
         }
         else
         {
-            return new RectangleF(OffsetX - Size / 2, OffsetY, Size, 1);
+            return new RectangleF(OffsetX - Size / 2, OffsetY, Size, 0.001f);
         }
     }
 }
