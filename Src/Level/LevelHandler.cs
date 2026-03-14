@@ -1,4 +1,8 @@
+using System.Collections.Generic;
+using System.Diagnostics;
 using Gamelab.Core;
+using MonoGame.Extended;
+using MonoGame.Extended.Tiled;
 using MonoGame.Extended.Tiled.Renderers;
 
 namespace Gamelab.Level;
@@ -8,11 +12,59 @@ namespace Gamelab.Level;
 /// </summary>
 public class LevelHandler(LevelData level)
 {
-    private readonly LevelData data = level;
-    private readonly TiledMapRenderer renderer = new(GamelabGame.Instance.GraphicsDevice, level.Map);
+    private readonly LevelData Data = level;
+    private readonly TiledMapRenderer Renderer = new(GamelabGame.Instance.GraphicsDevice, level.Map);
+    private List<RectangleF> CollisionData;
 
     public void Draw()
     {
-        renderer.Draw(GameState.Instance.Camera.GetViewMatrix());
+        Renderer.Draw(GameState.Instance.Camera.GetViewMatrix());
+    }
+
+    public List<RectangleF> GetCollision(bool rebuild = false)
+    {
+        if (rebuild || CollisionData == null)
+        {
+            CollisionData = ComputeCollision();
+        }
+
+        return CollisionData;
+    }
+
+    RectangleF? GetTileCollision(TiledMapTile tile)
+    {
+        if (tile.IsBlank)
+        {
+            return null;
+        }
+
+        // TODO: maybe do some caching here?
+        TiledMapTileset tileset = Data.Map.GetTilesetByTileGlobalIdentifier(tile.GlobalIdentifier);
+        Debug.Assert(tileset != null);
+        int firstGid = Data.Map.GetTilesetFirstGlobalIdentifier(tileset);
+        foreach (var obj in tileset.Tiles[tile.GlobalIdentifier - firstGid].Objects)
+        {
+            if (obj is TiledMapRectangleObject rect)
+            {
+                return new(rect.Position, rect.Size);
+            }
+        }
+        return null;
+    }
+
+    private List<RectangleF> ComputeCollision()
+    {
+        List<RectangleF> res = [];
+        var layer = Data.Map.GetLayer<TiledMapTileLayer>("BG");
+        foreach (TiledMapTile tile in layer.Tiles)
+        {
+            if (GetTileCollision(tile) is RectangleF coll)
+            {
+                coll.Offset(tile.X * layer.TileWidth, tile.Y * layer.TileHeight);
+                res.Add(coll);
+            }
+        }
+
+        return res;
     }
 }
