@@ -1,3 +1,4 @@
+using Gamelab.Core;
 using Gamelab.Input;
 using Microsoft.Xna.Framework;
 
@@ -15,6 +16,14 @@ public class PlayerBoris : PlayerBase
     public override float MaxSpeedY => 10f;
     public override float Width => 25f;
     public override float Height => 40f;
+
+    public override ColliderData ColliderDataFoot => new(ColliderData.ColliderFlags.Horizontal, Width / 2, Height, Width);
+
+    public override ColliderData ColliderDataWallL => new(ColliderData.ColliderFlags.Vertical, 0, Height / 2, Height);
+
+    public override ColliderData ColliderDataWallR => new(ColliderData.ColliderFlags.Vertical, Width, Height / 2, Height);
+
+    public override ColliderData ColliderDataHead => new(ColliderData.ColliderFlags.Horizontal, Width / 2, 0, Width);
     public override Color Color => Color.OrangeRed;
 
     public override ControllerState CurrentInput => InputHandler.Instance.State.InputPlayerB;

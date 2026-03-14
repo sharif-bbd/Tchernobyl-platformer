@@ -28,6 +28,10 @@ public abstract class PlayerBase : ActorBase
     public abstract float MaxSpeedY { get; }
     public abstract float Width { get; }
     public abstract float Height { get; }
+    public abstract ColliderData ColliderDataFoot { get; }
+    public abstract ColliderData ColliderDataWallL { get; }
+    public abstract ColliderData ColliderDataWallR { get; }
+    public abstract ColliderData ColliderDataHead { get; }
     public abstract Color Color { get; }
 
     public PlayerBase()
@@ -35,9 +39,10 @@ public abstract class PlayerBase : ActorBase
         StateMgr = new(this);
         Collider = new(
             this,
-            new(Width / 2, Height),
-            new(0, Height / 2),
-            new(Width, Height / 2)
+            ColliderDataFoot,
+            ColliderDataWallL,
+            ColliderDataWallR,
+            ColliderDataHead
         );
     }
 
@@ -76,9 +81,15 @@ public abstract class PlayerBase : ActorBase
 
         if (Collider.IsGroundCollision())
         {
-            Pos.Y = 300f - Height; // TODO: get from collider
+            Pos.Y = Collider.FloorCollisionY - Height;
             Vel.Y = 0f;
             StateMgr.ChangeState<StateWalk>();
+        }
+
+        if (Collider.IsHeadCollision())
+        {
+            Pos.Y = Collider.HeadCollisionY;
+            Vel.Y = 0f;
         }
     }
 
@@ -178,6 +189,30 @@ public abstract class PlayerBase : ActorBase
 
             if (Math.Abs(p.Vel.X) < 0.1f)
             {
+                p.StateMgr.ChangeState<StateIdle>();
+            }
+
+            if (!p.Collider.IsGroundCollision())
+            {
+                p.StateMgr.ChangeState<StateFall>();
+            }
+
+            if (p.Collider.IsWallCollisionL())
+            {
+                p.Pos.X = p.Collider.WallLCollisionX;
+                if (p.Vel.X < 0f)
+                {
+                    p.Vel.X = 0f;
+                }
+                p.StateMgr.ChangeState<StateIdle>();
+            }
+            else if (p.Collider.IsWallCollisionR() && p.Vel.X > 0f)
+            {
+                p.Pos.X = p.Collider.WallRCollisionX - p.Width;
+                if (p.Vel.X > 0f)
+                {
+                    p.Vel.X = 0f;
+                }
                 p.StateMgr.ChangeState<StateIdle>();
             }
 
