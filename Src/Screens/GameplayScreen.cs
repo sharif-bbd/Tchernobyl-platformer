@@ -32,7 +32,7 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Update()
     {
-        if (InputHandler.Instance.State.InputPlayerA.Actions[InputAction.Pause] || !Game.IsActive)
+        if (InputHandler.Instance.State.InputPlayerA.Actions[InputAction.Pause] || (!Game.IsDebug && !Game.IsActive))
         {
             Game.SwitchToScreen(new PausedScreen(Game));
         }
@@ -44,10 +44,9 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Draw()
     {
-        GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp; // prevent blurry pixels when scaling up the virtual resolution
+        GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
 
         gameState.Camera.LookAt(gameState.CameraPosition);
-        GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
 
         GraphicsDevice.Clear(Color.BurlyWood);
         gameState.Level.Draw();

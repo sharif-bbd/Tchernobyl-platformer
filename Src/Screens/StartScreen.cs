@@ -9,7 +9,7 @@ public class StartScreen(GamelabGame game) : GamelabGameScreen(game)
 {
     protected override void Update()
     {
-        if (InputHandler.Instance.State.InputPlayerA.Actions[InputAction.Jump])
+        if (Game.IsDebug || InputHandler.Instance.State.InputPlayerA.Actions[InputAction.Jump])
         {
             Game.SwitchToScreen(new GameplayScreen(Game));
         }
