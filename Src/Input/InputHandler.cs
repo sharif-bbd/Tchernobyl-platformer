@@ -22,8 +22,7 @@ public class InputHandler
         // If one gamepad is connected, assign it to Player A and use keyboard for Player B.
         for (int i = 0; i < GamePad.MaximumGamePadCount; i++)
         {
-            var playerIndex = (PlayerIndex)i;
-            var capabilities = GamePad.GetCapabilities(playerIndex);
+            var capabilities = GamePad.GetCapabilities(i);
             if (capabilities.IsConnected)
             {
                 if (DevicePlayerA == null)
