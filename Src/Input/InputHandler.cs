@@ -63,8 +63,8 @@ public class PlayerInput
 
 public class InputHandler
 {
-    private static readonly PlayerInput Input1 = new();
-    private static readonly PlayerInput Input2 = new();
+    private static PlayerInput Input1 = new();
+    private static PlayerInput Input2 = new();
     private static bool Swapped;
 
     public static PlayerInput PlayerA => Swapped ? Input2 : Input1;
