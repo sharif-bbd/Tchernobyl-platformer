@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using Gamelab.Actors;
 using Gamelab.Core;
+using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 using MonoGame.Extended.Tiled;
 using MonoGame.Extended.Tiled.Renderers;
@@ -19,6 +21,14 @@ public class LevelHandler(LevelData level)
     public void Draw()
     {
         Renderer.Draw(GameState.Instance.Camera.GetViewMatrix());
+    }
+
+    public void DebugDrawCollision()
+    {
+        foreach (var rect in GetCollision())
+        {
+            ActorGraphics.Instance.SpriteBatch.DrawRectangle(rect, Color.Red);
+        }
     }
 
     public List<RectangleF> GetCollision(bool rebuild = false)
