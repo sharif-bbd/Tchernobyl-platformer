@@ -4,63 +4,6 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Gamelab.Input;
 
-public class PlayerInput
-{
-    private ControllerState Current;
-    private int _heldA, _heldB, _heldX, _heldY;
-
-    // Face buttons
-    public bool A => Current.A;
-    public bool B => Current.B;
-    public bool X => Current.X;
-    public bool Y => Current.Y;
-
-    // Menu
-    public bool Start => Current.Start;
-    public bool Back => Current.Back;
-
-    // Shoulders
-    public bool LeftShoulder => Current.LeftShoulder;
-    public bool RightShoulder => Current.RightShoulder;
-
-    // Stick buttons
-    public bool LeftStickButton => Current.LeftStickButton;
-    public bool RightStickButton => Current.RightStickButton;
-
-    // DPad
-    public bool DPadUp => Current.DPadUp;
-    public bool DPadDown => Current.DPadDown;
-    public bool DPadLeft => Current.DPadLeft;
-    public bool DPadRight => Current.DPadRight;
-
-    // Triggers + Sticks
-    public float LeftTrigger => Current.LeftTrigger;
-    public float RightTrigger => Current.RightTrigger;
-    public Vector2 LeftStick => Current.LeftStick;
-    public Vector2 RightStick => Current.RightStick;
-
-    // Hold counters — 0 = not held, 1 = just pressed, N = held for N frames
-    public int HeldA => _heldA;
-    public int HeldB => _heldB;
-    public int HeldX => _heldX;
-    public int HeldY => _heldY;
-
-    // Edge detection
-    public bool APressed => _heldA == 1;
-    public bool BPressed => _heldB == 1;
-    public bool XPressed => _heldX == 1;
-    public bool YPressed => _heldY == 1;
-
-    public void Update(ControllerState state)
-    {
-        Current = state;
-        _heldA = state.A ? _heldA + 1 : 0;
-        _heldB = state.B ? _heldB + 1 : 0;
-        _heldX = state.X ? _heldX + 1 : 0;
-        _heldY = state.Y ? _heldY + 1 : 0;
-    }
-}
-
 public class InputHandler
 {
     private static PlayerInput Input1 = new();

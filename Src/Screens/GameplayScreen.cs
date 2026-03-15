@@ -32,7 +32,7 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Update()
     {
-        if (InputHandler.PlayerA.Start || (!Game.IsDebug && !Game.IsActive))
+        if (InputHandler.PlayerA.Start() || (!Game.IsDebug && !Game.IsActive))
         {
             Game.SwitchToScreen(new PausedScreen(Game));
         }

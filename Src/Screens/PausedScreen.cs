@@ -13,11 +13,11 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
 
     protected override void Update()
     {
-        if (InputHandler.PlayerA.A && state == 0)
+        if (InputHandler.PlayerA.A() && state == 0)
         {
             Game.SwitchToScreen(new GameplayScreen(Game));
         }
-        else if (InputHandler.PlayerA.A && state == 1)
+        else if (InputHandler.PlayerA.A() && state == 1)
         {
             Game.Exit();
         }
