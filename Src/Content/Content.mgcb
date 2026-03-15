@@ -66,20 +66,6 @@
 #begin Fonts/SourceCodePro-BlackItalic.ttf
 /copy:Fonts/SourceCodePro-BlackItalic.ttf
 
-#begin Levels/00_TestingLevel.tmx
-/importer:TiledMapImporter
-/processor:TiledMapProcessor
-/build:Levels/00_TestingLevel.tmx
-
-#begin Levels/Chernobyl.tsx
-/importer:TiledMapTilesetImporter
-/processor:TiledMapTilesetProcessor
-/build:Levels/Chernobyl.tsx
-
-#begin Levels/tile_sheet.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/build:Levels/tile_sheet.png
 #begin Levels/level00.tmx
 /importer:TiledMapImporter
 /processor:TiledMapProcessor
@@ -94,4 +80,3 @@
 /importer:TextureImporter
 /processor:TextureProcessor
 /build:Textures/tiles.png
-
