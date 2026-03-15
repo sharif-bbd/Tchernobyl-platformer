@@ -1,4 +1,5 @@
 using System;
+using FontStashSharp;
 using Gamelab.Core;
 using Gamelab.Input;
 using Gamelab.Utils.State;
@@ -56,20 +57,44 @@ public abstract class PlayerBase : ActorBase
     public override void Draw()
     {
         base.Draw();
-        ActorGraphics.Instance.SpriteBatch.FillRectangle(Pos.X, Pos.Y, Width, Height, Color);
-
-        if (OnGround)
-        {
-            ActorGraphics.Instance.SpriteBatch.DrawLine(
-                Pos.X - Width / 2, Pos.Y + Height / 2,
-                Pos.X - Width / 2, Pos.Y + Height / 2,
-                Color.Lime
-            );
-        }
+        ActorGraphics.Instance.SpriteBatch.FillRectangle(Pos.X - Width / 2, Pos.Y - Height / 2, Width, Height, Color);
 
         if (Program.IsDebugMode)
         {
             Collider.DebugRender();
+            SpriteFontBase debugFont = GamelabGame.Instance.SpaceMonoRegular.GetFont(20);
+            ActorGraphics.Instance.SpriteBatch.DrawString(debugFont,
+                StateMgr.CurrentStateName,
+                new Vector2(Pos.X, Pos.Y - Height),
+                Color.White
+            );
+        }
+    }
+
+    private void HandleCollision()
+    {
+        if (Collider.IsFootCollision())
+        {
+            Pos.Y += Collider.FootCollisionInfo.ResolveShift;
+            Vel.Y = 0f;
+        }
+
+        if (Collider.IsHeadCollision())
+        {
+            Pos.Y += Collider.HeadCollisionInfo.ResolveShift;
+            Vel.Y = 0f;
+        }
+
+        if (Collider.IsWallCollisionL())
+        {
+            Pos.X += Collider.WallLCollisionInfo.ResolveShift;
+            Vel.X = 0f;
+        }
+
+        if (Collider.IsWallCollisionR())
+        {
+            Pos.X += Collider.WallRCollisionInfo.ResolveShift;
+            Vel.X = 0f;
         }
     }
 
@@ -78,31 +103,6 @@ public abstract class PlayerBase : ActorBase
         if (Vel.Y < MaxSpeedY)
         {
             Vel.Y += Gravity;
-        }
-
-        if (Collider.IsGroundCollision())
-        {
-            Pos.Y = Collider.FloorCollisionY - Height;
-            Vel.Y = 0f;
-            StateMgr.ChangeState<StateWalk>();
-        }
-
-        if (Collider.IsHeadCollision())
-        {
-            Pos.Y = Collider.HeadCollisionY;
-            Vel.Y = 0f;
-        }
-
-        if (Collider.IsWallCollisionL())
-        {
-            Pos.X = Collider.WallLCollisionX;
-            Vel.X = 0f;
-        }
-
-        if (Collider.IsWallCollisionR())
-        {
-            Pos.X = Collider.WallRCollisionX - Width;
-            Vel.X = 0f;
         }
     }
 
@@ -129,7 +129,7 @@ public abstract class PlayerBase : ActorBase
         }
         public override void Update(PlayerBase p)
         {
-            if (!p.Collider.IsGroundCollision())
+            if (!p.Collider.IsFootCollision())
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
@@ -166,8 +166,14 @@ public abstract class PlayerBase : ActorBase
             }
 
             p.InputMovementLR();
-            p.UpdatePos();
             p.CommonAir();
+            p.UpdatePos();
+            p.HandleCollision();
+
+            if (p.Collider.FootCollisionInfo.WasCollided)
+            {
+                p.StateMgr.ChangeState<StateWalk>();
+            }
         }
         public override void ExitState(PlayerBase p) { }
     }
@@ -181,8 +187,14 @@ public abstract class PlayerBase : ActorBase
         public override void Update(PlayerBase p)
         {
             p.InputMovementLR();
-            p.UpdatePos();
             p.CommonAir();
+            p.UpdatePos();
+            p.HandleCollision();
+
+            if (p.Collider.FootCollisionInfo.WasCollided)
+            {
+                p.StateMgr.ChangeState<StateWalk>();
+            }
         }
         public override void ExitState(PlayerBase p) { }
     }
@@ -205,27 +217,14 @@ public abstract class PlayerBase : ActorBase
                 p.StateMgr.ChangeState<StateIdle>();
             }
 
-            if (!p.Collider.IsGroundCollision())
+            if (!p.Collider.IsFootCollision())
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
 
             p.InputMovementLR();
             p.UpdatePos();
-
-            if (p.Collider.IsWallCollisionL())
-            {
-                p.Pos.X = p.Collider.WallLCollisionX;
-                p.Vel.X = 0f;
-                p.StateMgr.ChangeState<StateIdle>();
-            }
-            else if (p.Collider.IsWallCollisionR())
-            {
-                p.Pos.X = p.Collider.WallRCollisionX - p.Width;
-                p.Vel.X = 0f;
-                p.StateMgr.ChangeState<StateIdle>();
-            }
-
+            p.HandleCollision();
         }
         public override void ExitState(PlayerBase p) { }
     }

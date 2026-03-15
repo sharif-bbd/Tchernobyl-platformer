@@ -17,14 +17,20 @@ public class Collider(ActorBase owner, ColliderData foot, ColliderData wallL, Co
     public RectangleF WallSensorR { get { var tmp = WallSensorDataR.GetRect(); tmp.Offset(Owner.Pos); return tmp; } }
     public RectangleF HeadSensor { get { var tmp = HeadSensorData.GetRect(); tmp.Offset(Owner.Pos); return tmp; } }
 
-    public float FloorCollisionY;
-    public float WallLCollisionX;
-    public float WallRCollisionX;
-    public float HeadCollisionY;
+    public struct CollisionInfo
+    {
+        public float ResolveShift;
+        public bool WasCollided;
+    };
+
+    public CollisionInfo FootCollisionInfo;
+    public CollisionInfo WallLCollisionInfo;
+    public CollisionInfo WallRCollisionInfo;
+    public CollisionInfo HeadCollisionInfo;
 
     public void DebugRender()
     {
-        var footColor = IsGroundCollision() ? Color.Magenta : Color.Green;
+        var footColor = IsFootCollision() ? Color.Magenta : Color.Green;
         ActorGraphics.Instance.SpriteBatch.DrawRectangle(FootSensor, footColor);
         var wallLColor = IsWallCollisionL() ? Color.Magenta : Color.Green;
         ActorGraphics.Instance.SpriteBatch.DrawRectangle(WallSensorL, wallLColor);
@@ -34,16 +40,18 @@ public class Collider(ActorBase owner, ColliderData foot, ColliderData wallL, Co
         ActorGraphics.Instance.SpriteBatch.DrawRectangle(HeadSensor, headColor);
     }
 
-    public bool IsGroundCollision()
+    public bool IsFootCollision()
     {
         foreach (RectangleF r in GameState.Instance.Level.GetCollision())
         {
             if (r.Intersects(FootSensor))
             {
-                FloorCollisionY = r.Top;
+                FootCollisionInfo.ResolveShift = r.Top - FootSensor.Top;
+                FootCollisionInfo.WasCollided = true;
                 return true;
             }
         }
+        FootCollisionInfo.WasCollided = false;
         return false;
     }
 
@@ -53,10 +61,12 @@ public class Collider(ActorBase owner, ColliderData foot, ColliderData wallL, Co
         {
             if (r.Intersects(WallSensorL))
             {
-                WallLCollisionX = r.Right;
+                WallLCollisionInfo.ResolveShift = r.Right - WallSensorL.Right;
+                WallLCollisionInfo.WasCollided = true;
                 return true;
             }
         }
+        WallLCollisionInfo.WasCollided = false;
         return false;
     }
 
@@ -66,10 +76,12 @@ public class Collider(ActorBase owner, ColliderData foot, ColliderData wallL, Co
         {
             if (r.Intersects(WallSensorR))
             {
-                WallRCollisionX = r.Left;
+                WallRCollisionInfo.ResolveShift = r.Left - WallSensorR.Left;
+                WallRCollisionInfo.WasCollided = true;
                 return true;
             }
         }
+        WallRCollisionInfo.WasCollided = false;
         return false;
     }
 
@@ -79,10 +91,12 @@ public class Collider(ActorBase owner, ColliderData foot, ColliderData wallL, Co
         {
             if (r.Intersects(HeadSensor))
             {
-                HeadCollisionY = r.Bottom;
+                HeadCollisionInfo.ResolveShift = r.Bottom - HeadSensor.Bottom;
+                HeadCollisionInfo.WasCollided = true;
                 return true;
             }
         }
+        HeadCollisionInfo.WasCollided = false;
         return false;
     }
 }
