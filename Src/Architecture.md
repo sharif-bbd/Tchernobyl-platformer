@@ -72,3 +72,34 @@ foreach (InputState s in inputLog) {
     GameState.Tick();
 }
 ```
+
+## State Library
+
+The state library in `Utils/State` provides a way to implement the possible states an actor can be in.
+
+The basic idea is that you create a state for each possible action the actor can be in (e.g. idle, running, jumping).
+
+A state has three methods: `EnterState`, `Update`, and `ExitState`. `EnterState` is called when the actor enters the state, `Update` is called every frame while the actor is in the state, and `ExitState` is called when the actor leaves the state. The `EnterState` and `ExitState` methods can be used to set up and clean up any necessary state for the actor, while the `Update` method is where the main logic for the state is implemented.
+
+You can create a state for an actor by creating a new class that inherits from `StateImpl<Actor>`, where `Actor` is the type of actor you want to create the state for. For example, if you want to create a state for the `Player` actor, you would create a class that inherits from `StateImpl<Player>`.
+
+```csharp
+private class StateRight : StateImpl<Player>
+{
+    public override void EnterState(Player p) { }
+    public override void Update(Player p) { }
+    public override void ExitState(Player p) { }
+}
+```
+
+To make use of states, the actor must contain a `StateMgr` instance. This class is templated with the actor class and the initial state.
+
+```csharp
+public readonly StateMgr<Player, StateRight> StateMgr;
+```
+
+The state manager provides the following features:
+
+- `ChangeState<State>()`: changes the current state to the specified state. This will call the `ExitState` method of the current state and the `EnterState` method of the new state.
+
+- `IsState<State>()`: checks if the current state is equal to the specified state.

@@ -10,6 +10,7 @@
 
 #-------------------------------- References --------------------------------#
 
+/reference:..\PipelineReferences\MonoGame.Framework.Content.Pipeline.dll
 /reference:..\PipelineReferences\MonoGame.Extended.Content.Pipeline.dll
 
 #---------------------------------- Content ---------------------------------#
@@ -29,3 +30,17 @@
 #begin Fonts/SpaceMono-Regular.ttf
 /copy:Fonts/SpaceMono-Regular.ttf
 
+#begin Levels/00_TestingLevel.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:Levels/00_TestingLevel.tmx
+
+#begin Levels/Chernobyl.tsx
+/importer:TiledMapTilesetImporter
+/processor:TiledMapTilesetProcessor
+/build:Levels/Chernobyl.tsx
+
+#begin Levels/tile_sheet.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Levels/tile_sheet.png

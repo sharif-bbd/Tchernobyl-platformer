@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using Gamelab.Core;
+using MonoGame.Extended;
+using MonoGame.Extended.Tiled;
+using MonoGame.Extended.Tiled.Renderers;
+
+namespace Gamelab.Level;
+
+/// <summary>
+/// Handles drawing the level and actor collision with the level.
+/// </summary>
+public class LevelHandler(LevelData level)
+{
+    private readonly LevelData Data = level;
+    private readonly TiledMapRenderer Renderer = new(GamelabGame.Instance.GraphicsDevice, level.Map);
+    private List<RectangleF> CollisionData;
+
+    public void Draw()
+    {
+        Renderer.Draw(GameState.Instance.Camera.GetViewMatrix());
+    }
+
+    public List<RectangleF> GetCollision(bool rebuild = false)
+    {
+        if (rebuild || CollisionData == null)
+        {
+            CollisionData = ComputeCollision();
+        }
+
+        return CollisionData;
+    }
+
+    RectangleF? GetTileCollision(TiledMapTile tile)
+    {
+        if (tile.IsBlank)
+        {
+            return null;
+        }
+
+        // TODO: maybe do some caching here?
+        TiledMapTileset tileset = Data.Map.GetTilesetByTileGlobalIdentifier(tile.GlobalIdentifier);
+        Debug.Assert(tileset != null);
+        int firstGid = Data.Map.GetTilesetFirstGlobalIdentifier(tileset);
+        int localId = tile.GlobalIdentifier - firstGid;
+        var tilesetTile = tileset.Tiles.Find(x => x.LocalTileIdentifier == localId);
+        foreach (var obj in tilesetTile.Objects)
+        {
+            if (obj is TiledMapRectangleObject rect)
+            {
+                return new(rect.Position, rect.Size);
+            }
+        }
+        return null;
+    }
+
+    private List<RectangleF> ComputeCollision()
+    {
+        List<RectangleF> res = [];
+        var layer = Data.Map.GetLayer<TiledMapTileLayer>("BG");
+        foreach (TiledMapTile tile in layer.Tiles)
+        {
+            if (GetTileCollision(tile) is RectangleF coll)
+            {
+                coll.Offset(tile.X * layer.TileWidth, tile.Y * layer.TileHeight);
+                res.Add(coll);
+            }
+        }
+
+        return res;
+    }
+}

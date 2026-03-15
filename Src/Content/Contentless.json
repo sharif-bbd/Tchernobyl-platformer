@@ -1,8 +1,5 @@
 {
-    "exclude": [
-        "obj/*",
-        "bin/*"
-    ],
+    "exclude": ["obj/*", "bin/*", "*.aseprite"],
     "logSkipped": true,
     "overrides": {
         "*.ogg": {
@@ -22,6 +19,10 @@
         },
         "*.ttf": {
             "copy": true
+        },
+        "Levels/*.tmx": {
+            "importer": "TiledMapImporter",
+            "processor": "TiledMapProcessor"
         }
     }
 }

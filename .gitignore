@@ -42,6 +42,10 @@ _ReSharper*/
 *.resharper
 [Tt]est[Rr]esult*
 
+# Tiled temporary files
+*.tiled-project
+*.tiled-session
+
 #Project files
 [Bb]uild/
 

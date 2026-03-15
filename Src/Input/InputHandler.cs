@@ -17,18 +17,17 @@ public class InputHandler
     public static InputHandler Instance { get; } = new();
     private InputHandler()
     {
-        // Initialize input devices by checking connected gamepads. 
-        // If none are connected, default to keyboard controls. 
+        // Initialize input devices by checking connected gamepads.
+        // If none are connected, default to keyboard controls.
         // If one gamepad is connected, assign it to Player A and use keyboard for Player B.
         for (int i = 0; i < GamePad.MaximumGamePadCount; i++)
         {
-            var playerIndex = (PlayerIndex)i;
-            var capabilities = GamePad.GetCapabilities(playerIndex);
+            var capabilities = GamePad.GetCapabilities(i);
             if (capabilities.IsConnected)
             {
                 if (DevicePlayerA == null)
                     DevicePlayerA = new Controller(i);
-                else if (DevicePlayerB == null) 
+                else if (DevicePlayerB == null)
                 {
                     DevicePlayerB = new Controller(i);
                     break;
@@ -60,7 +59,7 @@ public class InputHandler
                 gamePads[i] = GamePad.GetState(playerIndex);
             }
         }
-        
+
 
         State = new InputState
         {
@@ -92,12 +91,12 @@ public class InputHandler
             else
                 actions[action] = false;
         }
-        
+
         return new ControllerState
         {
             Actions = actions,
-            LeftStick = new FixedMathSharp.Vector2d(gamePad.ThumbSticks.Left.X, gamePad.ThumbSticks.Left.Y),
-            RightStick = new FixedMathSharp.Vector2d(gamePad.ThumbSticks.Right.X, gamePad.ThumbSticks.Right.Y),
+            LeftStick = gamePad.ThumbSticks.Left,
+            RightStick = gamePad.ThumbSticks.Right,
         };
     }
 
@@ -106,7 +105,7 @@ public class InputHandler
         var actions = new Dictionary<InputAction, bool>();
         var input_bindings = is_primary ? InputBindings.Instance.Keyboard0 : InputBindings.Instance.Keyboard1;
         foreach (InputAction action in Enum.GetValues<InputAction>())
-        {   
+        {
             if (input_bindings.TryGetValue(action, out var key))
                 actions[action] = keyboard.IsKeyDown(key);
             else
@@ -114,12 +113,12 @@ public class InputHandler
         }
         var leftStickX = (actions[InputAction.MoveRight] ? 1 : 0) - (actions[InputAction.MoveLeft] ? 1 : 0);
         var leftStickY = (actions[InputAction.MoveUp] ? 1 : 0) - (actions[InputAction.MoveDown] ? 1 : 0);
-        
+
         return new ControllerState
         {
             Actions = actions,
-            LeftStick = new FixedMathSharp.Vector2d(leftStickX, leftStickY),
-            RightStick = FixedMathSharp.Vector2d.Zero,
+            LeftStick = new Vector2(leftStickX, leftStickY),
+            RightStick = Vector2.Zero,
         };
     }
 }
