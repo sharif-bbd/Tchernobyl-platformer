@@ -1,124 +1,151 @@
-using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+
 namespace Gamelab.Input;
 
-public interface IInputDevice;
-public record KeyboardLeft : IInputDevice;
-public record KeyboardRight : IInputDevice;
-public record Controller(int Idx) : IInputDevice;
+public class PlayerInput
+{
+    private ControllerState Current;
+    private int _heldA, _heldB, _heldX, _heldY;
+
+    // Face buttons
+    public bool A => Current.A;
+    public bool B => Current.B;
+    public bool X => Current.X;
+    public bool Y => Current.Y;
+
+    // Menu
+    public bool Start => Current.Start;
+    public bool Back => Current.Back;
+
+    // Shoulders
+    public bool LeftShoulder => Current.LeftShoulder;
+    public bool RightShoulder => Current.RightShoulder;
+
+    // Stick buttons
+    public bool LeftStickButton => Current.LeftStickButton;
+    public bool RightStickButton => Current.RightStickButton;
+
+    // DPad
+    public bool DPadUp => Current.DPadUp;
+    public bool DPadDown => Current.DPadDown;
+    public bool DPadLeft => Current.DPadLeft;
+    public bool DPadRight => Current.DPadRight;
+
+    // Triggers + Sticks
+    public float LeftTrigger => Current.LeftTrigger;
+    public float RightTrigger => Current.RightTrigger;
+    public Vector2 LeftStick => Current.LeftStick;
+    public Vector2 RightStick => Current.RightStick;
+
+    // Hold counters — 0 = not held, 1 = just pressed, N = held for N frames
+    public int HeldA => _heldA;
+    public int HeldB => _heldB;
+    public int HeldX => _heldX;
+    public int HeldY => _heldY;
+
+    // Edge detection
+    public bool APressed => _heldA == 1;
+    public bool BPressed => _heldB == 1;
+    public bool XPressed => _heldX == 1;
+    public bool YPressed => _heldY == 1;
+
+    public void Update(ControllerState state)
+    {
+        Current = state;
+        _heldA = state.A ? _heldA + 1 : 0;
+        _heldB = state.B ? _heldB + 1 : 0;
+        _heldX = state.X ? _heldX + 1 : 0;
+        _heldY = state.Y ? _heldY + 1 : 0;
+    }
+}
 
 public class InputHandler
 {
-    public InputState State { get; set; }
-    public IInputDevice DevicePlayerA { get; set; }
-    public IInputDevice DevicePlayerB { get; set; }
-    public static InputHandler Instance { get; } = new();
-    private InputHandler()
-    {
-        // Initialize input devices by checking connected gamepads.
-        // If none are connected, default to keyboard controls.
-        // If one gamepad is connected, assign it to Player A and use keyboard for Player B.
-        for (int i = 0; i < GamePad.MaximumGamePadCount; i++)
-        {
-            var capabilities = GamePad.GetCapabilities(i);
-            if (capabilities.IsConnected)
-            {
-                if (DevicePlayerA == null)
-                    DevicePlayerA = new Controller(i);
-                else if (DevicePlayerB == null)
-                {
-                    DevicePlayerB = new Controller(i);
-                    break;
-                }
-            }
-        }
-        DevicePlayerA ??= new KeyboardLeft();
+    private static readonly PlayerInput Input1 = new();
+    private static readonly PlayerInput Input2 = new();
+    private static bool Swapped;
 
-        if (DevicePlayerB == null)
+    public static PlayerInput PlayerA => Swapped ? Input2 : Input1;
+    public static PlayerInput PlayerB => Swapped ? Input1 : Input2;
+
+    public static void Swap() => Swapped = !Swapped;
+
+    public static void Update(ControllerState state1, ControllerState state2)
+    {
+        Input1.Update(state1);
+        Input2.Update(state2);
+    }
+
+    public static void SampleInput()
+    {
+        var pads = new List<GamePadState>();
+        for (int i = 0; i < GamePad.MaximumGamePadCount && pads.Count < 2; i++)
         {
-            if (DevicePlayerA is KeyboardLeft)
-                DevicePlayerB = new KeyboardRight();
-            else
-                DevicePlayerB = new KeyboardLeft();
+            if (GamePad.GetCapabilities(i).IsConnected)
+                pads.Add(GamePad.GetState((PlayerIndex)i));
+        }
+
+        if (pads.Count >= 2)
+        {
+            Update(FromGamePad(pads[0]), FromGamePad(pads[1]));
+        }
+        else if (pads.Count == 1)
+        {
+            Update(FromGamePad(pads[0]), FromKeyboard(Keyboard.GetState()));
+        }
+        else
+        {
+            Update(FromKeyboard(Keyboard.GetState()), new ControllerState());
         }
     }
 
-    // Sample the current state of the input devices and update the InputState accordingly.
-    public InputState SampleAndUpdate()
+    private static ControllerState FromGamePad(GamePadState gp)
     {
-        var keyboard = Keyboard.GetState();
-        var gamePads = new Dictionary<int, GamePadState>();
-        for (int i = 0; i < GamePad.MaximumGamePadCount; i++)
-        {
-            var playerIndex = (PlayerIndex)i;
-            var capabilities = GamePad.GetCapabilities(playerIndex);
-            if (capabilities.IsConnected)
-            {
-                gamePads[i] = GamePad.GetState(playerIndex);
-            }
-        }
-
-
-        State = new InputState
-        {
-            InputPlayerA = DevicePlayerA switch
-            {
-                KeyboardLeft => GetControllerStateKeyboard(keyboard, true),
-                KeyboardRight => GetControllerStateKeyboard(keyboard, false),
-                Controller c when gamePads.ContainsKey(c.Idx) => GetControllerStateGamePad(gamePads[c.Idx]),
-                _ => new ControllerState(),
-            },
-            InputPlayerB = DevicePlayerB switch
-            {
-                KeyboardLeft => GetControllerStateKeyboard(keyboard, true),
-                KeyboardRight => GetControllerStateKeyboard(keyboard, false),
-                Controller c when gamePads.ContainsKey(c.Idx) => GetControllerStateGamePad(gamePads[c.Idx]),
-                _ => new ControllerState(),
-            }
-        };
-        return State;
-    }
-
-    private ControllerState GetControllerStateGamePad(GamePadState gamePad)
-    {
-        var actions = new Dictionary<InputAction, bool>();
-        foreach (InputAction action in Enum.GetValues<InputAction>())
-        {
-            if (InputBindings.Instance.GamePad.TryGetValue(action, out var button))
-                actions[action] = gamePad.IsButtonDown(button);
-            else
-                actions[action] = false;
-        }
-
         return new ControllerState
         {
-            Actions = actions,
-            LeftStick = gamePad.ThumbSticks.Left,
-            RightStick = gamePad.ThumbSticks.Right,
+            A = gp.Buttons.A == ButtonState.Pressed,
+            B = gp.Buttons.B == ButtonState.Pressed,
+            X = gp.Buttons.X == ButtonState.Pressed,
+            Y = gp.Buttons.Y == ButtonState.Pressed,
+            Start = gp.Buttons.Start == ButtonState.Pressed,
+            Back = gp.Buttons.Back == ButtonState.Pressed,
+            LeftShoulder = gp.Buttons.LeftShoulder == ButtonState.Pressed,
+            RightShoulder = gp.Buttons.RightShoulder == ButtonState.Pressed,
+            LeftStickButton = gp.Buttons.LeftStick == ButtonState.Pressed,
+            RightStickButton = gp.Buttons.RightStick == ButtonState.Pressed,
+            DPadUp = gp.DPad.Up == ButtonState.Pressed,
+            DPadDown = gp.DPad.Down == ButtonState.Pressed,
+            DPadLeft = gp.DPad.Left == ButtonState.Pressed,
+            DPadRight = gp.DPad.Right == ButtonState.Pressed,
+            LeftTrigger = gp.Triggers.Left,
+            RightTrigger = gp.Triggers.Right,
+            LeftStick = gp.ThumbSticks.Left,
+            RightStick = gp.ThumbSticks.Right,
         };
     }
 
-    private ControllerState GetControllerStateKeyboard(KeyboardState keyboard, bool is_primary)
+    private static ControllerState FromKeyboard(KeyboardState kb)
     {
-        var actions = new Dictionary<InputAction, bool>();
-        var input_bindings = is_primary ? InputBindings.Instance.Keyboard0 : InputBindings.Instance.Keyboard1;
-        foreach (InputAction action in Enum.GetValues<InputAction>())
-        {
-            if (input_bindings.TryGetValue(action, out var key))
-                actions[action] = keyboard.IsKeyDown(key);
-            else
-                actions[action] = false;
-        }
-        var leftStickX = (actions[InputAction.MoveRight] ? 1 : 0) - (actions[InputAction.MoveLeft] ? 1 : 0);
-        var leftStickY = (actions[InputAction.MoveUp] ? 1 : 0) - (actions[InputAction.MoveDown] ? 1 : 0);
+        var right = kb.IsKeyDown(Keys.D) || kb.IsKeyDown(Keys.Right);
+        var left = kb.IsKeyDown(Keys.A) || kb.IsKeyDown(Keys.Left);
+        var up = kb.IsKeyDown(Keys.W) || kb.IsKeyDown(Keys.Up);
+        var down = kb.IsKeyDown(Keys.S) || kb.IsKeyDown(Keys.Down);
 
         return new ControllerState
         {
-            Actions = actions,
-            LeftStick = new Vector2(leftStickX, leftStickY),
-            RightStick = Vector2.Zero,
+            A = kb.IsKeyDown(Keys.Space),
+            B = kb.IsKeyDown(Keys.LeftShift),
+            X = kb.IsKeyDown(Keys.X),
+            Y = kb.IsKeyDown(Keys.C),
+            Start = kb.IsKeyDown(Keys.Escape),
+            Back = kb.IsKeyDown(Keys.Back),
+            DPadUp = up,
+            DPadDown = down,
+            DPadLeft = left,
+            DPadRight = right,
+            LeftStick = new Vector2((right ? 1 : 0) - (left ? 1 : 0), (up ? 1 : 0) - (down ? 1 : 0)),
         };
     }
 }

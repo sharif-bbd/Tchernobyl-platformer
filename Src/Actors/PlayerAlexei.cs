@@ -26,6 +26,6 @@ public class PlayerAlexei : PlayerBase
     public override ColliderData ColliderDataHead => new(ColliderData.ColliderFlags.Horizontal, 0, -Height / 2, Width - 6);
     public override Color Color => Color.CornflowerBlue;
 
-    public override ControllerState CurrentInput => InputHandler.Instance.State.InputPlayerA;
+    public override PlayerInput CurrentInput => InputHandler.PlayerA;
 
 }

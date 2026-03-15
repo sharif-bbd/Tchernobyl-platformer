@@ -30,7 +30,7 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
 
     public override void Update(GameTime gameTime)
     {
-        InputHandler.Instance.SampleAndUpdate();
+        InputHandler.SampleInput();
         Update();
     }
 

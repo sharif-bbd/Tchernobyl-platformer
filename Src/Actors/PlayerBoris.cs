@@ -26,5 +26,5 @@ public class PlayerBoris : PlayerBase
     public override ColliderData ColliderDataHead => new(ColliderData.ColliderFlags.Horizontal, 0, -Height / 2, Width - 6);
     public override Color Color => Color.OrangeRed;
 
-    public override ControllerState CurrentInput => InputHandler.Instance.State.InputPlayerB;
+    public override PlayerInput CurrentInput => InputHandler.PlayerB;
 }
