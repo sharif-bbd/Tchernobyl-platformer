@@ -73,16 +73,18 @@ public abstract class PlayerBase : ActorBase
 
     private void HandleCollision()
     {
-        if (Collider.IsFootCollision())
-        {
-            Pos.Y += Collider.FootCollisionInfo.ResolveShift;
-            Vel.Y = 0f;
-        }
+        OnGround = false;
 
         if (Collider.IsHeadCollision())
         {
             Pos.Y += Collider.HeadCollisionInfo.ResolveShift;
             Vel.Y = 0f;
+        }
+        else if (Collider.IsFootCollision())
+        {
+            Pos.Y += Collider.FootCollisionInfo.ResolveShift;
+            Vel.Y = 0f;
+            OnGround = true;
         }
 
         if (Collider.IsWallCollisionL())
@@ -123,10 +125,7 @@ public abstract class PlayerBase : ActorBase
 
     public class StateIdle : StateImpl<PlayerBase>
     {
-        public override void EnterState(PlayerBase p)
-        {
-            p.OnGround = true;
-        }
+        public override void EnterState(PlayerBase p) { }
         public override void Update(PlayerBase p)
         {
             if (!p.Collider.IsFootCollision())
@@ -180,10 +179,7 @@ public abstract class PlayerBase : ActorBase
 
     public class StateFall : StateImpl<PlayerBase>
     {
-        public override void EnterState(PlayerBase p)
-        {
-            p.OnGround = false;
-        }
+        public override void EnterState(PlayerBase p) { }
         public override void Update(PlayerBase p)
         {
             p.InputMovementLR();
@@ -191,7 +187,7 @@ public abstract class PlayerBase : ActorBase
             p.UpdatePos();
             p.HandleCollision();
 
-            if (p.Collider.FootCollisionInfo.WasCollided)
+            if (p.OnGround)
             {
                 p.StateMgr.ChangeState<StateWalk>();
             }
@@ -201,30 +197,26 @@ public abstract class PlayerBase : ActorBase
 
     public class StateWalk : StateImpl<PlayerBase>
     {
-        public override void EnterState(PlayerBase p)
-        {
-            p.OnGround = true;
-        }
+        public override void EnterState(PlayerBase p) { }
         public override void Update(PlayerBase p)
         {
-            if (p.OnGround && p.CurrentInput.Actions[InputAction.Jump])
-            {
-                p.StateMgr.ChangeState<StateJump>();
-            }
-
             if (Math.Abs(p.Vel.X) < 0.1f)
             {
                 p.StateMgr.ChangeState<StateIdle>();
             }
 
-            if (!p.Collider.IsFootCollision())
-            {
-                p.StateMgr.ChangeState<StateFall>();
-            }
-
             p.InputMovementLR();
             p.UpdatePos();
             p.HandleCollision();
+
+            if (!p.OnGround)
+            {
+                p.StateMgr.ChangeState<StateFall>();
+            }
+            else if (p.CurrentInput.Actions[InputAction.Jump])
+            {
+                p.StateMgr.ChangeState<StateJump>();
+            }
         }
         public override void ExitState(PlayerBase p) { }
     }
