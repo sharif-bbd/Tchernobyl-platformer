@@ -2,12 +2,16 @@ namespace Gamelab.Utils.State;
 
 using Gamelab.Core;
 
-public class StateMgr<Actor, InitialState>(Actor self)
-    where Actor : IActor
-    where InitialState : StateImpl<Actor>, new()
+/// <summary>
+/// A class to manage state of an actor. The basic idea is that every actor is a certain state at any given time.
+/// This state determines the behavior of the actor.
+/// </summary>
+/// <typeparam name="TActor">The type of the actor for which this state manager is implemented.</typeparam>
+/// <param name="self">The actor instance for which to manage states.</param>
+public class StateMgr<TActor>(TActor self) where TActor : IActor
 {
-    private readonly Actor self = self;
-    public StateImpl<Actor> CurrentState { get; private set; } = new InitialState();
+    private readonly TActor self = self;
+    public IStateImpl CurrentState { get; private set; } = new StateNull();
     public string CurrentStateName => CurrentState.GetType().Name;
 
     public void Update()
@@ -15,14 +19,22 @@ public class StateMgr<Actor, InitialState>(Actor self)
         CurrentState.Update(self);
     }
 
-    public void ChangeState<T>() where T : StateImpl<Actor>, new()
+    /// <summary>
+    /// Changes to the specified state.
+    /// </summary>
+    /// <typeparam name="T">The state to change to.</typeparam>
+    public void ChangeState<T>() where T : IStateImpl, new()
     {
         CurrentState.ExitState(self);
         CurrentState = new T();
         CurrentState.EnterState(self);
     }
 
-    public bool IsState<T>() where T : StateImpl<Actor>
+    /// <summary>
+    /// Checks if the current state is the specified state.
+    /// </summary>
+    /// <typeparam name="T">The state to check for.</typeparam>
+    public bool IsState<T>() where T : IStateImpl
     {
         return CurrentState is T;
     }

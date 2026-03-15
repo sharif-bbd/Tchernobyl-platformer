@@ -9,7 +9,7 @@ namespace Gamelab.Actors;
 
 public abstract class PlayerBase : ActorBase
 {
-    public readonly StateMgr<PlayerBase, StateIdle> StateMgr;
+    public readonly StateMgr<PlayerBase> StateMgr;
 
     public Collider Collider;
     public int JumpBoostFramesLeft;
@@ -37,6 +37,7 @@ public abstract class PlayerBase : ActorBase
     public PlayerBase()
     {
         StateMgr = new(this);
+        StateMgr.ChangeState<StateIdle>();
         Collider = new(
             this,
             ColliderDataFoot,
