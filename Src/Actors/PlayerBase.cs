@@ -132,7 +132,7 @@ public abstract class PlayerBase : ActorBase
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.A())
+            else if (p.CurrentInput.A(3))
             {
                 p.StateMgr.ChangeState<StateJump>();
             }
@@ -213,7 +213,7 @@ public abstract class PlayerBase : ActorBase
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.A())
+            else if (p.CurrentInput.A(3))
             {
                 p.StateMgr.ChangeState<StateJump>();
             }

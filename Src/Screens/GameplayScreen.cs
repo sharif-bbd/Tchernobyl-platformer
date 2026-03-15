@@ -32,14 +32,18 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Update()
     {
-        if (InputHandler.PlayerA.Start() || (!Game.IsDebug && !Game.IsActive))
+        if (InputHandler.PlayerA.Start(1) || (!Game.IsDebug && !Game.IsActive))
         {
-            Game.SwitchToScreen(new PausedScreen(Game));
+            Game.screenManager.ShowScreen(new PausedScreen(Game));
         }
-        else
+
+        if (InputHandler.PlayerA.LeftShoulder(1) || InputHandler.PlayerB.LeftShoulder(1))
         {
-            gameState.ActorManager.Update();
+            InputHandler.Swap();
+            Game.logger.Info("Swapped Players");
         }
+
+        gameState.ActorManager.Update();
     }
 
     protected override void Draw()
