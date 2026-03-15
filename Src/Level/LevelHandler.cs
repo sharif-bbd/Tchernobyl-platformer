@@ -57,7 +57,7 @@ public class LevelHandler(LevelData level)
     private List<RectangleF> ComputeCollision()
     {
         List<RectangleF> res = [];
-        var layer = Data.Map.GetLayer<TiledMapTileLayer>("BG");
+        var layer = Data.Map.GetLayer<TiledMapTileLayer>("main");
         foreach (TiledMapTile tile in layer.Tiles)
         {
             if (GetTileCollision(tile) is RectangleF coll)

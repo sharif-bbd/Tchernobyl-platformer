@@ -25,9 +25,9 @@ public class GameplayScreen : GamelabGameScreen
         actorGraphics = new ActorGraphics(spriteBatch);
         gameState.Camera = new OrthographicCamera(viewportAdapter);
         gameState.CameraPosition = gameState.Camera.Origin;
-        gameState.ActorManager.actors.Add(new PlayerAlexei());
-        gameState.ActorManager.actors.Add(new PlayerBoris());
-        gameState.Level = new(new LevelData("00_TestingLevel"));
+        gameState.ActorManager.actors.Add(new PlayerAlexei() { Pos = new Vector2(300, 100) });
+        gameState.ActorManager.actors.Add(new PlayerBoris() { Pos = new Vector2(300, 100) });
+        gameState.Level = new(new LevelData("level00"));
     }
 
     protected override void Update()

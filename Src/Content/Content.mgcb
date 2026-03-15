@@ -44,3 +44,18 @@
 /importer:TextureImporter
 /processor:TextureProcessor
 /build:Levels/tile_sheet.png
+#begin Levels/level00.tmx
+/importer:TiledMapImporter
+/processor:TiledMapProcessor
+/build:Levels/level00.tmx
+
+#begin Levels/tiles.tsx
+/importer:TiledMapTilesetImporter
+/processor:TiledMapTilesetProcessor
+/build:Levels/tiles.tsx
+
+#begin Textures/tiles.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Textures/tiles.png
+

@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tileset version="1.10" tiledversion="1.12.0" name="tiles" tilewidth="16" tileheight="16" tilecount="4096" columns="64">
+ <image source="../Textures/tiles.png" width="1024" height="1024"/>
+ <tile id="0">
+  <objectgroup draworder="index" id="2">
+   <object id="6" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="1">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="2">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="3">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="4">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="5">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="6">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="64">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="65">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="66">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="67">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="68">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="69">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="70">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="128">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="129">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="130">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="131">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="132">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="133">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="134">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="192">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="193">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="194">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="195">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="196">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="197">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="198">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="256">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="257">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="258">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="259">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="260">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="261">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="262">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="320">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="321">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="322">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="323">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="324">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="325">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="326">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="384">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="385">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="386">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="387">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="388">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="389">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="390">
+  <objectgroup>
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <wangsets>
+  <wangset name="terrains" type="mixed" tile="195">
+   <wangcolor name="snowy" color="#00ffff" tile="195" probability="1"/>
+   <wangtile tileid="0" wangid="0,0,1,1,1,0,0,0"/>
+   <wangtile tileid="1" wangid="0,0,1,1,1,1,1,0"/>
+   <wangtile tileid="2" wangid="0,0,0,0,1,1,1,0"/>
+   <wangtile tileid="3" wangid="0,0,0,0,1,0,0,0"/>
+   <wangtile tileid="4" wangid="1,1,1,0,1,1,1,1"/>
+   <wangtile tileid="5" wangid="1,1,1,1,1,0,1,1"/>
+   <wangtile tileid="6" wangid="1,0,1,1,1,1,1,0"/>
+   <wangtile tileid="64" wangid="1,1,1,1,1,0,0,0"/>
+   <wangtile tileid="65" wangid="1,1,1,1,1,1,1,1"/>
+   <wangtile tileid="66" wangid="1,0,0,0,1,1,1,1"/>
+   <wangtile tileid="67" wangid="1,0,0,0,1,0,0,0"/>
+   <wangtile tileid="68" wangid="1,0,1,1,1,1,1,1"/>
+   <wangtile tileid="69" wangid="1,1,1,1,1,1,1,0"/>
+   <wangtile tileid="70" wangid="1,1,1,1,1,0,1,0"/>
+   <wangtile tileid="128" wangid="1,1,1,0,0,0,0,0"/>
+   <wangtile tileid="129" wangid="1,1,1,0,0,0,1,1"/>
+   <wangtile tileid="130" wangid="1,0,0,0,0,0,1,1"/>
+   <wangtile tileid="131" wangid="1,0,0,0,0,0,0,0"/>
+   <wangtile tileid="132" wangid="1,0,1,0,1,1,1,0"/>
+   <wangtile tileid="133" wangid="1,1,1,0,1,0,1,0"/>
+   <wangtile tileid="134" wangid="1,0,1,0,1,1,1,1"/>
+   <wangtile tileid="192" wangid="0,0,1,0,0,0,0,0"/>
+   <wangtile tileid="193" wangid="0,0,1,0,0,0,1,0"/>
+   <wangtile tileid="194" wangid="0,0,0,0,0,0,1,0"/>
+   <wangtile tileid="196" wangid="1,0,1,0,1,0,1,1"/>
+   <wangtile tileid="197" wangid="1,0,1,1,1,0,1,0"/>
+   <wangtile tileid="198" wangid="1,1,1,0,1,0,1,1"/>
+   <wangtile tileid="256" wangid="1,1,1,0,1,0,0,0"/>
+   <wangtile tileid="257" wangid="1,0,0,0,1,0,1,1"/>
+   <wangtile tileid="258" wangid="0,0,1,0,1,1,1,0"/>
+   <wangtile tileid="259" wangid="0,0,1,1,1,0,1,0"/>
+   <wangtile tileid="260" wangid="0,0,1,0,1,0,0,0"/>
+   <wangtile tileid="261" wangid="0,0,1,0,1,0,1,0"/>
+   <wangtile tileid="262" wangid="0,0,0,0,1,0,1,0"/>
+   <wangtile tileid="320" wangid="1,0,1,1,1,0,0,0"/>
+   <wangtile tileid="321" wangid="1,0,0,0,1,1,1,0"/>
+   <wangtile tileid="322" wangid="1,0,1,0,0,0,1,1"/>
+   <wangtile tileid="323" wangid="1,1,1,0,0,0,1,0"/>
+   <wangtile tileid="324" wangid="1,0,1,0,1,0,0,0"/>
+   <wangtile tileid="325" wangid="1,0,1,0,1,0,1,0"/>
+   <wangtile tileid="326" wangid="1,0,0,0,1,0,1,0"/>
+   <wangtile tileid="386" wangid="1,0,1,1,1,0,1,1"/>
+   <wangtile tileid="387" wangid="1,1,1,0,1,1,1,0"/>
+   <wangtile tileid="388" wangid="1,0,1,0,0,0,0,0"/>
+   <wangtile tileid="389" wangid="1,0,1,0,0,0,1,0"/>
+   <wangtile tileid="390" wangid="1,0,0,0,0,0,1,0"/>
+  </wangset>
+ </wangsets>
+</tileset>
