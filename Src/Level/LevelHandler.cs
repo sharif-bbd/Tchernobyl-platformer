@@ -42,7 +42,9 @@ public class LevelHandler(LevelData level)
         TiledMapTileset tileset = Data.Map.GetTilesetByTileGlobalIdentifier(tile.GlobalIdentifier);
         Debug.Assert(tileset != null);
         int firstGid = Data.Map.GetTilesetFirstGlobalIdentifier(tileset);
-        foreach (var obj in tileset.Tiles[tile.GlobalIdentifier - firstGid].Objects)
+        int localId = tile.GlobalIdentifier - firstGid;
+        var tilesetTile = tileset.Tiles.Find(x => x.LocalTileIdentifier == localId);
+        foreach (var obj in tilesetTile.Objects)
         {
             if (obj is TiledMapRectangleObject rect)
             {
