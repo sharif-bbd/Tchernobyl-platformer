@@ -7,6 +7,7 @@ public abstract class ActorBase : IActor
 {
     public Vector2 Pos;
     public Vector2 Vel;
+    public Vector2 BaseVel;
 
     public virtual void Update() { }
 

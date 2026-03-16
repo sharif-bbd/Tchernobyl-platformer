@@ -31,6 +31,11 @@ public class PlayerAlexei : PlayerBase
 
     public override PlayerInput CurrentInput => InputHandler.PlayerA;
 
+    public PlayerAlexei() : base()
+    {
+        PlayerBase.alexei = this;
+    }
+
     // Grapple state
     public Vector2 GrappleTarget;
     public bool GrappleAttached;

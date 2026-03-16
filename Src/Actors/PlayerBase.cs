@@ -36,6 +36,9 @@ public abstract class PlayerBase : ActorBase
     public abstract ColliderData ColliderDataHead { get; }
     public abstract Color Color { get; }
 
+    // Players
+    public static PlayerAlexei alexei;
+
     public PlayerBase()
     {
         StateMgr = new(this);
@@ -80,11 +83,16 @@ public abstract class PlayerBase : ActorBase
         {
             Pos.Y += Collider.HeadCollisionInfo.ResolveShift;
             Vel.Y = 0f;
+            BaseVel.Y = 0f;
         }
         else if (Collider.IsFootCollision())
         {
             Pos.Y += Collider.FootCollisionInfo.ResolveShift;
             Vel.Y = 0f;
+
+            //Set to ground velocity - which is at the moment always 0
+            BaseVel.Y = 0f;
+            BaseVel.X = 0f;
             OnGround = true;
         }
 
@@ -92,21 +100,20 @@ public abstract class PlayerBase : ActorBase
         {
             Pos.X += Collider.WallLCollisionInfo.ResolveShift;
             Vel.X = 0f;
+            BaseVel.X = 0f;
         }
 
         if (Collider.IsWallCollisionR())
         {
             Pos.X += Collider.WallRCollisionInfo.ResolveShift;
             Vel.X = 0f;
+            BaseVel.X = 0f;
         }
     }
 
     private void CommonAir()
     {
-        if (Vel.Y < MaxSpeedY)
-        {
-            Vel.Y += Gravity;
-        }
+        Vel.Y += Gravity;
     }
 
     private void InputMovementLR()
@@ -117,11 +124,12 @@ public abstract class PlayerBase : ActorBase
 
     private void UpdatePos()
     {
-        Vel.X = Math.Clamp(Vel.X, -MaxSpeedX, MaxSpeedX);
-        Vel.Y = Math.Clamp(Vel.Y, -MaxSpeedY, MaxSpeedY);
+        Vector2 TotalVel = Vel + BaseVel;
+        TotalVel.X = Math.Clamp(TotalVel.X, -MaxSpeedX, MaxSpeedX);
+        TotalVel.Y = Math.Clamp(TotalVel.Y, -MaxSpeedY, MaxSpeedY);
 
-        Pos.X += Vel.X;
-        Pos.Y += Vel.Y;
+        Pos.X += TotalVel.X;
+        Pos.Y += TotalVel.Y;
     }
 
     public class StateIdle : StateImpl<PlayerBase>
@@ -240,6 +248,7 @@ public abstract class PlayerBase : ActorBase
     {
         Pos = position;
         Vel = Vector2.Zero;
+        BaseVel = Vector2.Zero;
         StateMgr.ChangeState<StateIdle>();
     }
 }
