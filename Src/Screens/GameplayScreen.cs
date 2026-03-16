@@ -43,6 +43,30 @@ public class GameplayScreen : GamelabGameScreen
             Game.logger.Info("Swapped Players");
         }
 
+        if (InputHandler.PlayerA.X(1) )
+        {
+            foreach (var i in gameState.ActorManager.actors)
+            {
+                if (i is PlayerAlexei)
+                {
+                    var j = (PlayerBase)i;
+                    j.ResetTo(new Vector2(320,150));
+                }
+            }
+        }
+
+        if (InputHandler.PlayerB.X(1) )
+        {
+            foreach (var i in gameState.ActorManager.actors)
+            {
+                if (i is PlayerBoris)
+                {
+                    var j = (PlayerBase)i;
+                    j.ResetTo(new Vector2(320,150));
+                }
+            }
+        }
+
         gameState.ActorManager.Update();
     }
 
