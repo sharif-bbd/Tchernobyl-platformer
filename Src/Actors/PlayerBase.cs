@@ -72,7 +72,7 @@ public abstract class PlayerBase : ActorBase
         }
     }
 
-    private void HandleCollision()
+    protected void HandleCollision()
     {
         OnGround = false;
 
