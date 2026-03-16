@@ -15,7 +15,6 @@ public abstract class PlayerBase : ActorBase
     public Collider Collider;
     public int JumpBoostFramesLeft;
     public int CoyoteFrames;
-    public virtual int CoyoteTime => 5;
     public abstract PlayerInput CurrentInput { get; }
 
     // Status flags
@@ -188,13 +187,19 @@ public abstract class PlayerBase : ActorBase
     {
         public override void EnterState(PlayerBase p)
         {
-            if (p.CoyoteFrames <= 0)
-                p.CoyoteFrames = p.CoyoteTime;
+            p.CoyoteFrames = 5;
         }
         public override void Update(PlayerBase p)
         {
+
             if (p.CoyoteFrames > 0)
+            {
+                if (p.CurrentInput.A(1))
+                {
+                    p.StateMgr.ChangeState<StateJump>();
+                }
                 p.CoyoteFrames--;
+            }
 
             p.InputMovementLR();
             p.CommonAir();
