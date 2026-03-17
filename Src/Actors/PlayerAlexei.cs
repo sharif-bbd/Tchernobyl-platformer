@@ -147,8 +147,6 @@ public class PlayerAlexei : PlayerBase
                     a.Vel -= ropeDir * radialSpeed;
             }
 
-            a.HandleCollision();
-
             if (a.OnGround)
             {
                 a.GrappleAttached = false;

@@ -75,39 +75,105 @@ public abstract class PlayerBase : ActorBase
         }
     }
 
-    protected void HandleCollision()
+    protected void ResolveX()
     {
-        OnGround = false;
+        Collider.WallLCollisionInfo = default;
+        Collider.WallRCollisionInfo = default;
 
-        if (Collider.IsHeadCollision())
+        foreach (RectangleF tile in GameState.Instance.Level.GetCollision())
         {
-            Pos.Y += Collider.HeadCollisionInfo.ResolveShift;
-            Vel.Y = 0f;
-            BaseVel.Y = 0f;
+            var wallL = Collider.WallSensorL;
+            if (tile.Intersects(wallL))
+            {
+                float shift = tile.Right - wallL.Right;
+                if (!Collider.WallLCollisionInfo.WasCollided || shift > Collider.WallLCollisionInfo.ResolveShift)
+                {
+                    Collider.WallLCollisionInfo.ResolveShift = shift;
+                    Collider.WallLCollisionInfo.WasCollided = true;
+                }
+            }
+
+            var wallR = Collider.WallSensorR;
+            if (tile.Intersects(wallR))
+            {
+                float shift = tile.Left - wallR.Left;
+                if (!Collider.WallRCollisionInfo.WasCollided || shift < Collider.WallRCollisionInfo.ResolveShift)
+                {
+                    Collider.WallRCollisionInfo.ResolveShift = shift;
+                    Collider.WallRCollisionInfo.WasCollided = true;
+                }
+            }
         }
-        else if (Collider.IsFootCollision())
+
+        if (Collider.WallLCollisionInfo.WasCollided && Collider.WallRCollisionInfo.WasCollided)
         {
-            Pos.Y += Collider.FootCollisionInfo.ResolveShift;
-            Vel.Y = 0f;
-
-            //Set to ground velocity - which is at the moment always 0
-            BaseVel.Y = 0f;
-            BaseVel.X = 0f;
-            OnGround = true;
+            // Crushed horizontally — don't resolve, something is wrong
+            return;
         }
 
-        if (Collider.IsWallCollisionL())
+        if (Collider.WallLCollisionInfo.WasCollided)
         {
             Pos.X += Collider.WallLCollisionInfo.ResolveShift;
             Vel.X = 0f;
             BaseVel.X = 0f;
         }
-
-        if (Collider.IsWallCollisionR())
+        if (Collider.WallRCollisionInfo.WasCollided)
         {
             Pos.X += Collider.WallRCollisionInfo.ResolveShift;
             Vel.X = 0f;
             BaseVel.X = 0f;
+        }
+    }
+
+    protected void ResolveY()
+    {
+        Collider.FootCollisionInfo = default;
+        Collider.HeadCollisionInfo = default;
+
+        foreach (RectangleF tile in GameState.Instance.Level.GetCollision())
+        {
+            var head = Collider.HeadSensor;
+            if (tile.Intersects(head))
+            {
+                float shift = tile.Bottom - head.Bottom;
+                if (!Collider.HeadCollisionInfo.WasCollided || shift > Collider.HeadCollisionInfo.ResolveShift)
+                {
+                    Collider.HeadCollisionInfo.ResolveShift = shift;
+                    Collider.HeadCollisionInfo.WasCollided = true;
+                }
+            }
+
+            var foot = Collider.FootSensor;
+            if (tile.Intersects(foot))
+            {
+                float shift = tile.Top - foot.Top;
+                if (!Collider.FootCollisionInfo.WasCollided || shift < Collider.FootCollisionInfo.ResolveShift)
+                {
+                    Collider.FootCollisionInfo.ResolveShift = shift;
+                    Collider.FootCollisionInfo.WasCollided = true;
+                }
+            }
+        }
+
+        if (Collider.HeadCollisionInfo.WasCollided && Collider.FootCollisionInfo.WasCollided)
+        {
+            // Crushed vertically — don't resolve, something is wrong
+            return;
+        }
+
+        if (Collider.HeadCollisionInfo.WasCollided)
+        {
+            Pos.Y += Collider.HeadCollisionInfo.ResolveShift;
+            Vel.Y = 0f;
+            BaseVel.Y = 0f;
+        }
+        if (Collider.FootCollisionInfo.WasCollided)
+        {
+            Pos.Y += Collider.FootCollisionInfo.ResolveShift;
+            Vel.Y = 0f;
+            BaseVel.Y = 0f;
+            BaseVel.X = 0f;
+            OnGround = true;
         }
     }
 
@@ -122,14 +188,19 @@ public abstract class PlayerBase : ActorBase
         Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
     }
 
-    private void UpdatePos()
+    private void MoveAndCollide()
     {
-        Vector2 TotalVel = Vel + BaseVel;
-        TotalVel.X = Math.Clamp(TotalVel.X, -MaxSpeedX, MaxSpeedX);
-        TotalVel.Y = Math.Clamp(TotalVel.Y, -MaxSpeedY, MaxSpeedY);
+        OnGround = false;
 
-        Pos.X += TotalVel.X;
-        Pos.Y += TotalVel.Y;
+        // Move X, resolve X
+        float totalVelX = Math.Clamp(Vel.X + BaseVel.X, -MaxSpeedX, MaxSpeedX);
+        Pos.X += totalVelX;
+        ResolveX();
+
+        // Move Y, resolve Y
+        float totalVelY = Math.Clamp(Vel.Y + BaseVel.Y, -MaxSpeedY, MaxSpeedY);
+        Pos.Y += totalVelY;
+        ResolveY();
     }
 
     public class StateIdle : StateImpl<PlayerBase>
@@ -138,8 +209,7 @@ public abstract class PlayerBase : ActorBase
         public override void Update(PlayerBase p)
         {
             p.CommonAir();
-            p.UpdatePos();
-            p.HandleCollision();
+            p.MoveAndCollide();
 
             if (!p.OnGround)
             {
@@ -180,10 +250,9 @@ public abstract class PlayerBase : ActorBase
 
             p.InputMovementLR();
             p.CommonAir();
-            p.UpdatePos();
-            p.HandleCollision();
+            p.MoveAndCollide();
 
-            if (p.Collider.FootCollisionInfo.WasCollided)
+            if (p.OnGround)
             {
                 p.StateMgr.ChangeState<StateWalk>();
             }
@@ -211,8 +280,7 @@ public abstract class PlayerBase : ActorBase
 
             p.InputMovementLR();
             p.CommonAir();
-            p.UpdatePos();
-            p.HandleCollision();
+            p.MoveAndCollide();
 
             if (p.OnGround)
             {
@@ -229,8 +297,7 @@ public abstract class PlayerBase : ActorBase
         {
             p.InputMovementLR();
             p.CommonAir();
-            p.UpdatePos();
-            p.HandleCollision();
+            p.MoveAndCollide();
 
             if (!p.OnGround)
             {
