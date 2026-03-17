@@ -11,7 +11,7 @@ public class StartScreen(GamelabGame game) : GamelabGameScreen(game)
     {
         if (Game.IsDebug || InputHandler.Instance.GetFreshAny(InputAction.MenuSelect))
         {
-            Game.SwitchToScreen(new GameplayScreen(Game));
+            Game.screenManager.ShowScreen(new GameplayScreen(Game));
         }
     }
 

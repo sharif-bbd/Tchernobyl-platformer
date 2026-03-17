@@ -15,7 +15,7 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
     {
         if (InputHandler.Instance.GetFreshAny(InputAction.MenuSelect) && state == 0)
         {
-            Game.SwitchToScreen(new GameplayScreen(Game));
+            Game.screenManager.CloseScreen();
         }
         else if (InputHandler.Instance.GetFreshAny(InputAction.MenuSelect) && state == 1)
         {

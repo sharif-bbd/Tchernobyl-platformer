@@ -14,6 +14,7 @@ public abstract class PlayerBase : ActorBase
 
     public Collider Collider;
     public int JumpBoostFramesLeft;
+    public int CoyoteFrames;
     public abstract ControllerState CurrentInput { get; }
 
     // Status flags
@@ -34,6 +35,9 @@ public abstract class PlayerBase : ActorBase
     public abstract ColliderData ColliderDataWallR { get; }
     public abstract ColliderData ColliderDataHead { get; }
     public abstract Color Color { get; }
+
+    // Players
+    public static PlayerAlexei alexei;
 
     public PlayerBase()
     {
@@ -71,7 +75,7 @@ public abstract class PlayerBase : ActorBase
         }
     }
 
-    private void HandleCollision()
+    protected void HandleCollision()
     {
         OnGround = false;
 
@@ -79,11 +83,16 @@ public abstract class PlayerBase : ActorBase
         {
             Pos.Y += Collider.HeadCollisionInfo.ResolveShift;
             Vel.Y = 0f;
+            BaseVel.Y = 0f;
         }
         else if (Collider.IsFootCollision())
         {
             Pos.Y += Collider.FootCollisionInfo.ResolveShift;
             Vel.Y = 0f;
+
+            //Set to ground velocity - which is at the moment always 0
+            BaseVel.Y = 0f;
+            BaseVel.X = 0f;
             OnGround = true;
         }
 
@@ -91,21 +100,20 @@ public abstract class PlayerBase : ActorBase
         {
             Pos.X += Collider.WallLCollisionInfo.ResolveShift;
             Vel.X = 0f;
+            BaseVel.X = 0f;
         }
 
         if (Collider.IsWallCollisionR())
         {
             Pos.X += Collider.WallRCollisionInfo.ResolveShift;
             Vel.X = 0f;
+            BaseVel.X = 0f;
         }
     }
 
     private void CommonAir()
     {
-        if (Vel.Y < MaxSpeedY)
-        {
-            Vel.Y += Gravity;
-        }
+        Vel.Y += Gravity;
     }
 
     private void InputMovementLR()
@@ -116,11 +124,12 @@ public abstract class PlayerBase : ActorBase
 
     private void UpdatePos()
     {
-        Vel.X = Math.Clamp(Vel.X, -MaxSpeedX, MaxSpeedX);
-        Vel.Y = Math.Clamp(Vel.Y, -MaxSpeedY, MaxSpeedY);
+        Vector2 TotalVel = Vel + BaseVel;
+        TotalVel.X = Math.Clamp(TotalVel.X, -MaxSpeedX, MaxSpeedX);
+        TotalVel.Y = Math.Clamp(TotalVel.Y, -MaxSpeedY, MaxSpeedY);
 
-        Pos.X += Vel.X;
-        Pos.Y += Vel.Y;
+        Pos.X += TotalVel.X;
+        Pos.Y += TotalVel.Y;
     }
 
     public class StateIdle : StateImpl<PlayerBase>
@@ -128,11 +137,15 @@ public abstract class PlayerBase : ActorBase
         public override void EnterState(PlayerBase p) { }
         public override void Update(PlayerBase p)
         {
-            if (!p.Collider.IsFootCollision())
+            p.CommonAir();
+            p.UpdatePos();
+            p.HandleCollision();
+
+            if (!p.OnGround)
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.GetFresh(InputAction.Jump))
+            else if (p.CurrentInput.GetUint(InputAction.Jump) is > 0 and <= 3)
             {
                 p.StateMgr.ChangeState<StateJump>();
             }
@@ -149,6 +162,7 @@ public abstract class PlayerBase : ActorBase
         public override void EnterState(PlayerBase p)
         {
             p.OnGround = false;
+            p.CoyoteFrames = 0;
             p.Vel.Y = p.JumpVelocity;
             p.JumpBoostFramesLeft = p.JumpBoostFrames;
         }
@@ -179,9 +193,22 @@ public abstract class PlayerBase : ActorBase
 
     public class StateFall : StateImpl<PlayerBase>
     {
-        public override void EnterState(PlayerBase p) { }
+        public override void EnterState(PlayerBase p)
+        {
+            p.CoyoteFrames = 5;
+        }
         public override void Update(PlayerBase p)
         {
+
+            if (p.CoyoteFrames > 0)
+            {
+                if (p.CurrentInput.GetFresh(InputAction.Jump))
+                {
+                    p.StateMgr.ChangeState<StateJump>();
+                }
+                p.CoyoteFrames--;
+            }
+
             p.InputMovementLR();
             p.CommonAir();
             p.UpdatePos();
@@ -200,12 +227,8 @@ public abstract class PlayerBase : ActorBase
         public override void EnterState(PlayerBase p) { }
         public override void Update(PlayerBase p)
         {
-            if (Math.Abs(p.Vel.X) < 0.1f)
-            {
-                p.StateMgr.ChangeState<StateIdle>();
-            }
-
             p.InputMovementLR();
+            p.CommonAir();
             p.UpdatePos();
             p.HandleCollision();
 
@@ -213,7 +236,7 @@ public abstract class PlayerBase : ActorBase
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.GetFresh(InputAction.Jump))
+            else if (p.CurrentInput.GetUint(InputAction.Jump) is > 0 and <= 3)
             {
                 p.StateMgr.ChangeState<StateJump>();
             }
@@ -225,6 +248,7 @@ public abstract class PlayerBase : ActorBase
     {
         Pos = position;
         Vel = Vector2.Zero;
+        BaseVel = Vector2.Zero;
         StateMgr.ChangeState<StateIdle>();
     }
 }
