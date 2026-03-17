@@ -29,7 +29,7 @@ public class PlayerAlexei : PlayerBase
     public override ColliderData ColliderDataHead => new(ColliderData.ColliderFlags.Horizontal, 0, -Height / 2, Width - 6);
     public override Color Color => Color.CornflowerBlue;
 
-    public override PlayerInput CurrentInput => InputHandler.PlayerA;
+    public override ControllerState CurrentInput => InputHandler.Instance.State.InputPlayerA;
 
     public PlayerAlexei() : base()
     {
@@ -49,7 +49,7 @@ public class PlayerAlexei : PlayerBase
 
     public override void Update()
     {
-        if (!StateMgr.IsState<StateGrapple>() && CurrentInput.B(1))
+        if (!StateMgr.IsState<StateGrapple>() && CurrentInput.GetFresh(InputAction.Trigger))
         {
             Vector2 aimDir = new(CurrentInput.LeftStick.X, -CurrentInput.LeftStick.Y);
             if (aimDir.LengthSquared() >= 0.01f)
@@ -118,7 +118,7 @@ public class PlayerAlexei : PlayerBase
             var a = (PlayerAlexei)p;
 
             // Release grapple
-            if (!a.CurrentInput.B())
+            if (!a.CurrentInput.GetBool(InputAction.Trigger))
             {
                 a.GrappleAttached = false;
                 a.StateMgr.ChangeState<StateFall>();

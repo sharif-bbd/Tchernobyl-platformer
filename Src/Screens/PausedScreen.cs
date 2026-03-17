@@ -13,20 +13,20 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
 
     protected override void Update()
     {
-        if (InputHandler.PlayerA.A() && state == 0)
+        if (InputHandler.Instance.GetFreshAny(InputAction.MenuSelect) && state == 0)
         {
             Game.screenManager.CloseScreen();
         }
-        else if (InputHandler.PlayerA.A() && state == 1)
+        else if (InputHandler.Instance.GetFreshAny(InputAction.MenuSelect) && state == 1)
         {
             Game.Exit();
         }
-        else if (InputHandler.PlayerA.LeftStick.Y > 0.5f && timeout == 0)
+        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.Y > 0.5f && timeout == 0)
         {
             state = Math.Max(state - 1, 0);
             timeout = 8;
         }
-        else if (InputHandler.PlayerA.LeftStick.Y < -0.5f && timeout == 0)
+        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.Y < -0.5f && timeout == 0)
         {
             state = Math.Min(state + 1, 1);
             timeout = 8;

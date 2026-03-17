@@ -30,11 +30,11 @@ public class PlayerBoris : PlayerBase
     public override ColliderData ColliderDataHead => new(ColliderData.ColliderFlags.Horizontal, 0, -Height / 2, Width - 6);
     public override Color Color => Color.OrangeRed;
 
-    public override PlayerInput CurrentInput => InputHandler.PlayerB;
+    public override ControllerState CurrentInput => InputHandler.Instance.State.InputPlayerB;
 
     public override void Update()
     {
-        if (StateMgr.IsState<StateWalk>() && CurrentInput.B(1))
+        if (StateMgr.IsState<StateWalk>() && CurrentInput.GetFresh(InputAction.Trigger))
         {
             StateMgr.ChangeState<StateShovel>();
         }
@@ -54,7 +54,7 @@ public class PlayerBoris : PlayerBase
             var b = (PlayerBoris)p;
             var a = (PlayerAlexei)PlayerBase.alexei;
 
-            if (!b.CurrentInput.B())
+            if (!b.CurrentInput.GetBool(InputAction.Trigger))
             {
                 Vector2 aimDir = new(b.CurrentInput.LeftStick.X, -b.CurrentInput.LeftStick.Y);
                 if (aimDir.LengthSquared() >= 0.01f && (b.Pos - a.Pos).LengthSquared()<=b.ShovelRangeSq)

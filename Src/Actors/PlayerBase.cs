@@ -15,7 +15,7 @@ public abstract class PlayerBase : ActorBase
     public Collider Collider;
     public int JumpBoostFramesLeft;
     public int CoyoteFrames;
-    public abstract PlayerInput CurrentInput { get; }
+    public abstract ControllerState CurrentInput { get; }
 
     // Status flags
     public bool OnGround;
@@ -145,7 +145,7 @@ public abstract class PlayerBase : ActorBase
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.A(3))
+            else if (p.CurrentInput.GetUint(InputAction.Jump) is > 0 and <= 3)
             {
                 p.StateMgr.ChangeState<StateJump>();
             }
@@ -168,7 +168,7 @@ public abstract class PlayerBase : ActorBase
         }
         public override void Update(PlayerBase p)
         {
-            if (!p.CurrentInput.A())
+            if (!p.CurrentInput.GetBool(InputAction.Jump))
             {
                 p.JumpBoostFramesLeft = 0;
             }
@@ -202,7 +202,7 @@ public abstract class PlayerBase : ActorBase
 
             if (p.CoyoteFrames > 0)
             {
-                if (p.CurrentInput.A(1))
+                if (p.CurrentInput.GetFresh(InputAction.Jump))
                 {
                     p.StateMgr.ChangeState<StateJump>();
                 }
@@ -236,7 +236,7 @@ public abstract class PlayerBase : ActorBase
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.A(3))
+            else if (p.CurrentInput.GetUint(InputAction.Jump) is > 0 and <= 3)
             {
                 p.StateMgr.ChangeState<StateJump>();
             }

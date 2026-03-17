@@ -32,18 +32,12 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Update()
     {
-        if (InputHandler.PlayerA.Start(1) || (!Game.IsDebug && !Game.IsActive))
+        if (InputHandler.Instance.GetFreshAny(InputAction.Pause) || (!Game.IsDebug && !Game.IsActive))
         {
             Game.screenManager.ShowScreen(new PausedScreen(Game));
         }
 
-        if (InputHandler.PlayerA.LeftShoulder(1) || InputHandler.PlayerB.LeftShoulder(1))
-        {
-            InputHandler.Swap();
-            Game.logger.Info("Swapped Players");
-        }
-
-        if (InputHandler.PlayerA.X(1) )
+        if (InputHandler.Instance.GetFreshA(InputAction.Equip))
         {
             foreach (var i in gameState.ActorManager.actors)
             {
@@ -55,7 +49,7 @@ public class GameplayScreen : GamelabGameScreen
             }
         }
 
-        if (InputHandler.PlayerB.X(1) )
+        if (InputHandler.Instance.GetFreshB(InputAction.Equip))
         {
             foreach (var i in gameState.ActorManager.actors)
             {
