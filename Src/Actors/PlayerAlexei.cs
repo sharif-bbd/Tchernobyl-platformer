@@ -37,11 +37,8 @@ public class PlayerAlexei : PlayerBase
         PlayerBase.alexei = this;
     }
 
-    // Grapple state
-    public Vector2 GrappleTarget;
-    public bool GrappleAttached;
-
-    public float GrappleRopeLength;
+    // Hook
+    public readonly Hook Hook = new();
 
     // Grapple constants
     public float GrappleRange => 160f;
@@ -50,16 +47,14 @@ public class PlayerAlexei : PlayerBase
 
     public override void Update()
     {
-        if (!StateMgr.IsState<StateGrapple>() && CurrentInput.GetFresh(InputAction.Grapple))
+        if (!Hook.IsAttached && CurrentInput.GetFresh(InputAction.Grapple))
         {
             Vector2 aimDir = new(CurrentInput.LeftStick.X, -CurrentInput.LeftStick.Y);
             if (aimDir.LengthSquared() >= 0.01f)
             {
                 if (TryFindGrappleTarget(aimDir, out Vector2 target))
                 {
-                    GrappleTarget = target;
-                    GrappleRopeLength = Vector2.Distance(Pos, target);
-                    GrappleAttached = true;
+                    Hook.Attach(target, Pos);
                     StateMgr.ChangeState<StateGrapple>();
                 }
             }
@@ -72,12 +67,20 @@ public class PlayerAlexei : PlayerBase
     {
         base.Draw();
 
-        if (GrappleAttached)
+        if (Hook.IsAttached)
         {
-            ActorGraphics.Instance.SpriteBatch.DrawLine(
-                Pos, GrappleTarget, Color.LightGray, 2f);
-            ActorGraphics.Instance.SpriteBatch.FillRectangle(
-                GrappleTarget.X - 3, GrappleTarget.Y - 3, 6, 6, Color.White);
+            var sb = ActorGraphics.Instance.SpriteBatch;
+            var anchors = Hook.Anchors;
+
+            // Draw each rope segment
+            for (int i = 0; i < anchors.Count - 1; i++)
+                sb.DrawLine(anchors[i], anchors[i + 1], Color.LightGray, 2f);
+
+            // Last segment: final anchor to player
+            sb.DrawLine(anchors[^1], Pos, Color.LightGray, 2f);
+
+            // Draw grapple point marker
+            sb.FillRectangle(anchors[0].X - 3, anchors[0].Y - 3, 6, 6, Color.White);
         }
     }
 
@@ -119,7 +122,7 @@ public class PlayerAlexei : PlayerBase
             // Release grapple
             if (!a.CurrentInput.GetBool(InputAction.Grapple))
             {
-                a.GrappleAttached = false;
+                a.Hook.Detach();
                 a.StateMgr.ChangeState<StateFall>();
                 return;
             }
@@ -129,32 +132,20 @@ public class PlayerAlexei : PlayerBase
 
             a.MoveAndCollide();
 
-            // Enforce rope constraint
-            Vector2 ropeVec = a.Pos - a.GrappleTarget;
-            float dist = ropeVec.Length();
-
-            if (dist > a.GrappleRopeLength && dist > 0f)
-            {
-                // Snap back to rope length
-                Vector2 ropeDir = ropeVec / dist;
-                a.Pos = a.GrappleTarget + ropeDir * a.GrappleRopeLength;
-
-                // Remove radial velocity, keep tangential
-                float radialSpeed = Vector2.Dot(a.Vel, ropeDir);
-                if (radialSpeed > 0f)
-                    a.Vel -= ropeDir * radialSpeed;
-            }
+            // Rope physics: wrap/unwrap around tile corners + pendulum constraint
+            var tiles = GameState.Instance.Level.GetCollision();
+            a.Hook.Update(ref a.Pos, ref a.Vel, tiles);
 
             if (a.OnGround)
             {
-                a.GrappleAttached = false;
+                a.Hook.Detach();
                 a.StateMgr.ChangeState<StateWalk>();
             }
         }
 
         public override void ExitState(PlayerAlexei a)
         {
-            a.GrappleAttached = false;
+            a.Hook.Detach();
         }
     }
 }
