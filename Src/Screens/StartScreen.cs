@@ -1,5 +1,6 @@
 using FontStashSharp;
 using Gamelab.Input;
+using Gamelab.Utils;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 
@@ -24,8 +25,8 @@ public class StartScreen(GamelabGame game) : GamelabGameScreen(game)
 
         spriteBatch.FillRectangle(new RectangleF(0, 0, width, height), Color.Lime);
 
-        SpriteFontBase promptFont = Game.SpaceMonoRegular.GetFont(80);
-        SpriteFontBase titleFont = Game.SpaceMonoBold.GetFont(200);
+        SpriteFontBase promptFont = FontManager.Get(80);
+        SpriteFontBase titleFont = FontManager.Get(200, FontWeight.Bold);
 
         string titleText = "Chernobyl";
         Vector2 titleSize = titleFont.MeasureString(titleText);

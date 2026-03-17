@@ -2,6 +2,7 @@ using System;
 using FontStashSharp;
 using Gamelab.Core;
 using Gamelab.Input;
+using Gamelab.Utils;
 using Gamelab.Utils.State;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
@@ -72,7 +73,7 @@ public abstract class PlayerBase : ActorBase
             info += $"pos    [{Pos.X:F1},{Pos.Y:F1}]\n";
             info += $"vel    [{Vel.X:F1},{Vel.Y:F1}]\n";
 
-            SpriteFontBase font = GamelabGame.Instance.SpaceMonoRegular.GetFont(12);
+            SpriteFontBase font = FontManager.Get(12);
             Vector2 textPos = new(Pos.X + Width / 2 + 4, Pos.Y - Height / 2);
             ActorGraphics.Instance.SpriteBatch.DrawString(font, info, textPos, Color.White);
         }
@@ -196,12 +197,12 @@ public abstract class PlayerBase : ActorBase
         OnGround = false;
 
         // Move X, resolve X
-        float totalVelX = Math.Clamp(Vel.X + BaseVel.X, -MaxSpeedX, MaxSpeedX);
+        float totalVelX = System.Math.Clamp(Vel.X + BaseVel.X, -MaxSpeedX, MaxSpeedX);
         Pos.X += totalVelX;
         ResolveX();
 
         // Move Y, resolve Y
-        float totalVelY = Math.Clamp(Vel.Y + BaseVel.Y, -MaxSpeedY, MaxSpeedY);
+        float totalVelY = System.Math.Clamp(Vel.Y + BaseVel.Y, -MaxSpeedY, MaxSpeedY);
         Pos.Y += totalVelY;
         ResolveY();
     }

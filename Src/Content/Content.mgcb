@@ -18,17 +18,53 @@
 #begin Fonts/OFL.txt
 /copy:Fonts/OFL.txt
 
-#begin Fonts/SpaceMono-Bold.ttf
-/copy:Fonts/SpaceMono-Bold.ttf
+#begin Fonts/SourceCodePro-ExtraLight.ttf
+/copy:Fonts/SourceCodePro-ExtraLight.ttf
 
-#begin Fonts/SpaceMono-BoldItalic.ttf
-/copy:Fonts/SpaceMono-BoldItalic.ttf
+#begin Fonts/SourceCodePro-ExtraLightItalic.ttf
+/copy:Fonts/SourceCodePro-ExtraLightItalic.ttf
 
-#begin Fonts/SpaceMono-Italic.ttf
-/copy:Fonts/SpaceMono-Italic.ttf
+#begin Fonts/SourceCodePro-Light.ttf
+/copy:Fonts/SourceCodePro-Light.ttf
 
-#begin Fonts/SpaceMono-Regular.ttf
-/copy:Fonts/SpaceMono-Regular.ttf
+#begin Fonts/SourceCodePro-LightItalic.ttf
+/copy:Fonts/SourceCodePro-LightItalic.ttf
+
+#begin Fonts/SourceCodePro-Regular.ttf
+/copy:Fonts/SourceCodePro-Regular.ttf
+
+#begin Fonts/SourceCodePro-Italic.ttf
+/copy:Fonts/SourceCodePro-Italic.ttf
+
+#begin Fonts/SourceCodePro-Medium.ttf
+/copy:Fonts/SourceCodePro-Medium.ttf
+
+#begin Fonts/SourceCodePro-MediumItalic.ttf
+/copy:Fonts/SourceCodePro-MediumItalic.ttf
+
+#begin Fonts/SourceCodePro-SemiBold.ttf
+/copy:Fonts/SourceCodePro-SemiBold.ttf
+
+#begin Fonts/SourceCodePro-SemiBoldItalic.ttf
+/copy:Fonts/SourceCodePro-SemiBoldItalic.ttf
+
+#begin Fonts/SourceCodePro-Bold.ttf
+/copy:Fonts/SourceCodePro-Bold.ttf
+
+#begin Fonts/SourceCodePro-BoldItalic.ttf
+/copy:Fonts/SourceCodePro-BoldItalic.ttf
+
+#begin Fonts/SourceCodePro-ExtraBold.ttf
+/copy:Fonts/SourceCodePro-ExtraBold.ttf
+
+#begin Fonts/SourceCodePro-ExtraBoldItalic.ttf
+/copy:Fonts/SourceCodePro-ExtraBoldItalic.ttf
+
+#begin Fonts/SourceCodePro-Black.ttf
+/copy:Fonts/SourceCodePro-Black.ttf
+
+#begin Fonts/SourceCodePro-BlackItalic.ttf
+/copy:Fonts/SourceCodePro-BlackItalic.ttf
 
 #begin Levels/00_TestingLevel.tmx
 /importer:TiledMapImporter

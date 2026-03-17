@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using FontStashSharp;
 using Gamelab.Screens;
 using Gamelab.Utils;
 using Gamelab.Utils.Logging;
@@ -24,16 +23,6 @@ public class GamelabGame : Game
     public readonly GraphicsDeviceManager graphics;
     public readonly ScreenManager screenManager;
 
-    private static readonly FontSystemSettings FontSettings = new()
-    {
-        FontResolutionFactor = 2,
-        KernelWidth = 2,
-        KernelHeight = 2,
-    };
-    public readonly FontSystem SpaceMonoRegular = new(FontSettings);
-    public readonly FontSystem SpaceMonoBold = new(FontSettings);
-    public readonly FontSystem SpaceMonoItalic = new(FontSettings);
-    public readonly FontSystem SpaceMonoBoldItalic = new(FontSettings);
 
 
     /// <summary>
@@ -101,10 +90,7 @@ public class GamelabGame : Game
         }
         graphics.ApplyChanges();
 
-        SpaceMonoRegular.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-Regular.ttf")));
-        SpaceMonoBold.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-Bold.ttf")));
-        SpaceMonoItalic.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-Italic.ttf")));
-        SpaceMonoBoldItalic.AddFont(File.ReadAllBytes(Path.Combine(contentDir, "Fonts", "SpaceMono-BoldItalic.ttf")));
+        FontManager.Init(Path.Combine(contentDir, "Fonts"));
 
         screenManager.ShowScreen(new StartScreen(this));
         logger.Info("Game initialized");

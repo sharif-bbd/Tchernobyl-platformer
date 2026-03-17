@@ -1,5 +1,6 @@
 using FontStashSharp;
 using Gamelab.Input;
+using Gamelab.Utils;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 using System;
@@ -40,8 +41,8 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
 
         spriteBatch.FillRectangle(new RectangleF(0, 0, width, height), Color.Black);
 
-        SpriteFontBase titleFont = Game.SpaceMonoBold.GetFont(200);
-        SpriteFontBase buttonFont = Game.SpaceMonoRegular.GetFont(80);
+        SpriteFontBase titleFont = FontManager.Get(200, FontWeight.Bold);
+        SpriteFontBase buttonFont = FontManager.Get(80);
 
         string titleText = "Paused";
         Vector2 titleSize = titleFont.MeasureString(titleText);
