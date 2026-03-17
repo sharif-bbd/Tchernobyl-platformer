@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+using static Gamelab.Input.InputAction;
+
+
 namespace Gamelab.Input;
 
 public interface IInputDevice;
@@ -122,10 +125,10 @@ public class InputHandler
                 actions[(int)action] = gamePad.IsButtonDown(button) ? 1u : 0u;
 
         // Map thumbstick directions to menu navigation if not already triggered by buttons
-        if (actions[(int)InputAction.MenuDown] == 0 && actions[(int)InputAction.MenuUp] == 0)
+        if (actions[(int)MenuDown] == 0 && actions[(int)MenuUp] == 0)
         {
-            actions[(int)InputAction.MenuDown] = gamePad.ThumbSticks.Left.Y < -0.5f ? 1u : 0u;
-            actions[(int)InputAction.MenuUp] = gamePad.ThumbSticks.Left.Y > 0.5f ? 1u : 0u;
+            actions[(int)MenuDown] = gamePad.ThumbSticks.Left.Y < -0.5f ? 1u : 0u;
+            actions[(int)MenuUp] = gamePad.ThumbSticks.Left.Y > 0.5f ? 1u : 0u;
         }
 
         return new ControllerState
@@ -144,7 +147,7 @@ public class InputHandler
             if (input_bindings.TryGetValue(action, out var key))
                 actions[(int)action] = keyboard.IsKeyDown(key) ? 1u : 0u;
 
-        var leftStickX = (actions[(int)InputAction.MoveRight] == 1u ? 1 : 0) - (actions[(int)InputAction.MoveLeft] == 1u ? 1 : 0);
+        var leftStickX = (actions[(int)MoveRight] == 1u ? 1 : 0) - (actions[(int)MoveLeft] == 1u ? 1 : 0);
 
         return new ControllerState
         {

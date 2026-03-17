@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework.Input;
+using static Gamelab.Input.InputAction;
 
 namespace Gamelab.Input;
 
@@ -7,45 +8,45 @@ public class InputBindings
 {
     public Dictionary<InputAction, Buttons> GamePad { get; private set; } = new()
     {
-        { InputAction.Pause, Buttons.Start },
-        { InputAction.MoveLeft, Buttons.DPadLeft },
-        { InputAction.MoveRight, Buttons.DPadRight },
-        { InputAction.Jump, Buttons.A },
-        { InputAction.Trigger, Buttons.RightTrigger },
-        { InputAction.Equip, Buttons.X },
-        { InputAction.MenuUp, Buttons.DPadUp },
-        { InputAction.MenuDown, Buttons.DPadDown },
-        { InputAction.MenuSelect, Buttons.A },
-        { InputAction.DebugReset, Buttons.Back },
-        { InputAction.DebugSwapControls, Buttons.LeftShoulder }
+        { Pause, Buttons.Start },
+        { MoveLeft, Buttons.DPadLeft },
+        { MoveRight, Buttons.DPadRight },
+        { Jump, Buttons.A },
+        { Trigger, Buttons.RightTrigger },
+        { Equip, Buttons.X },
+        { MenuUp, Buttons.DPadUp },
+        { MenuDown, Buttons.DPadDown },
+        { MenuSelect, Buttons.A },
+        { DebugReset, Buttons.Back },
+        { DebugSwapControls, Buttons.LeftShoulder }
     };
     public Dictionary<InputAction, Keys> Keyboard0 { get; private set; } = new()
     {
-        { InputAction.Pause, Keys.Escape },
-        { InputAction.MoveLeft, Keys.A },
-        { InputAction.MoveRight, Keys.D },
-        { InputAction.Jump, Keys.Space },
-        { InputAction.Trigger, Keys.LeftShift },
-        { InputAction.Equip, Keys.X },
-        { InputAction.MenuUp, Keys.Up },
-        { InputAction.MenuDown, Keys.Down },
-        { InputAction.MenuSelect, Keys.Enter },
-        { InputAction.DebugReset, Keys.R },
-        { InputAction.DebugSwapControls, Keys.Tab }
+        { Pause, Keys.Escape },
+        { MoveLeft, Keys.A },
+        { MoveRight, Keys.D },
+        { Jump, Keys.Space },
+        { Trigger, Keys.LeftShift },
+        { Equip, Keys.X },
+        { MenuUp, Keys.Up },
+        { MenuDown, Keys.Down },
+        { MenuSelect, Keys.Enter },
+        { DebugReset, Keys.R },
+        { DebugSwapControls, Keys.Tab }
     };
     public Dictionary<InputAction, Keys> Keyboard1 { get; private set; } = new()
     {
-        { InputAction.Pause, Keys.Escape },
-        { InputAction.MoveLeft, Keys.Left },
-        { InputAction.MoveRight, Keys.Right },
-        { InputAction.Jump, Keys.NumPad0 },
-        { InputAction.Trigger, Keys.NumPad1 },
-        { InputAction.Equip, Keys.NumPad2 },
-        { InputAction.MenuUp, Keys.Up },
-        { InputAction.MenuDown, Keys.Down },
-        { InputAction.MenuSelect, Keys.Enter },
-        { InputAction.DebugReset, Keys.R },
-        { InputAction.DebugSwapControls, Keys.Tab }
+        { Pause, Keys.Escape },
+        { MoveLeft, Keys.Left },
+        { MoveRight, Keys.Right },
+        { Jump, Keys.NumPad0 },
+        { Trigger, Keys.NumPad1 },
+        { Equip, Keys.NumPad2 },
+        { MenuUp, Keys.Up },
+        { MenuDown, Keys.Down },
+        { MenuSelect, Keys.Enter },
+        { DebugReset, Keys.R },
+        { DebugSwapControls, Keys.Tab }
     };
     public static InputBindings Instance { get; } = new();
 }
