@@ -42,22 +42,18 @@ public class PlayerBoris : PlayerBase
         base.Update();
     }
 
-    public class StateShovel : StateImpl<PlayerBase>
+    public class StateShovel : StateImpl<PlayerBoris>
     {
-        public override void EnterState(PlayerBase p)
-        {
+        public override void EnterState(PlayerBoris b) { }
 
-        }
-
-        public override void Update(PlayerBase p)
+        public override void Update(PlayerBoris b)
         {
-            var b = (PlayerBoris)p;
-            var a = (PlayerAlexei)PlayerBase.alexei;
+            var a = PlayerBase.alexei;
 
             if (!b.CurrentInput.GetBool(InputAction.Trigger))
             {
                 Vector2 aimDir = new(b.CurrentInput.LeftStick.X, -b.CurrentInput.LeftStick.Y);
-                if (aimDir.LengthSquared() >= 0.01f && (b.Pos - a.Pos).LengthSquared()<=b.ShovelRangeSq)
+                if (aimDir.LengthSquared() >= 0.01f && (b.Pos - a.Pos).LengthSquared() <= b.ShovelRangeSq)
                 {
                     if (a.StateMgr.IsState<StateFall>() || a.StateMgr.IsState<StateJump>())
                     {
@@ -73,10 +69,7 @@ public class PlayerBoris : PlayerBase
             }
         }
 
-        public override void ExitState(PlayerBase p)
-        { 
-            
-        }
+        public override void ExitState(PlayerBoris b) { }
     }
 
 }

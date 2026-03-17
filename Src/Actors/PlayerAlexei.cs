@@ -105,18 +105,16 @@ public class PlayerAlexei : PlayerBase
         return false;
     }
 
-    public class StateGrapple : StateImpl<PlayerBase>
+    public class StateGrapple : StateImpl<PlayerAlexei>
     {
-        public override void EnterState(PlayerBase p)
+        public override void EnterState(PlayerAlexei a)
         {
-            p.OnGround = false;
-            p.CoyoteFrames = 0;
+            a.OnGround = false;
+            a.CoyoteFrames = 0;
         }
 
-        public override void Update(PlayerBase p)
+        public override void Update(PlayerAlexei a)
         {
-            var a = (PlayerAlexei)p;
-
             // Release grapple
             if (!a.CurrentInput.GetBool(InputAction.Grapple))
             {
@@ -154,9 +152,8 @@ public class PlayerAlexei : PlayerBase
             }
         }
 
-        public override void ExitState(PlayerBase p)
+        public override void ExitState(PlayerAlexei a)
         {
-            var a = (PlayerAlexei)p;
             a.GrappleAttached = false;
         }
     }
