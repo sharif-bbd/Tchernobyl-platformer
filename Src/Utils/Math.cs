@@ -21,4 +21,14 @@ public static class Math
             return current + step;
         }
     }
+
+    public static uint SaturatingUpdate(uint fresh, uint old)
+    {
+        if (fresh == 0)
+            return 0;
+        else if (uint.MaxValue - fresh < old)
+            return uint.MaxValue;
+        else
+            return fresh + old;
+    }
 }

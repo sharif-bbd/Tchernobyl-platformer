@@ -132,7 +132,7 @@ public abstract class PlayerBase : ActorBase
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.Actions[InputAction.Jump])
+            else if (p.CurrentInput.GetFresh(InputAction.Jump))
             {
                 p.StateMgr.ChangeState<StateJump>();
             }
@@ -154,7 +154,7 @@ public abstract class PlayerBase : ActorBase
         }
         public override void Update(PlayerBase p)
         {
-            if (!p.CurrentInput.Actions[InputAction.Jump])
+            if (!p.CurrentInput.GetBool(InputAction.Jump))
             {
                 p.JumpBoostFramesLeft = 0;
             }
@@ -213,7 +213,7 @@ public abstract class PlayerBase : ActorBase
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.Actions[InputAction.Jump])
+            else if (p.CurrentInput.GetFresh(InputAction.Jump))
             {
                 p.StateMgr.ChangeState<StateJump>();
             }

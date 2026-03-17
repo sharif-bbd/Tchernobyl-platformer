@@ -9,30 +9,26 @@ namespace Gamelab.Screens;
 public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
 {
     private int state = 0;
-    private int timeout = 0;
+    private const int numOptions = 2;
 
     protected override void Update()
     {
-        if (InputHandler.Instance.State.InputPlayerA.Actions[InputAction.Jump] && state == 0)
+        if (InputHandler.Instance.GetFreshAny(InputAction.MenuSelect) && state == 0)
         {
             Game.SwitchToScreen(new GameplayScreen(Game));
         }
-        else if (InputHandler.Instance.State.InputPlayerA.Actions[InputAction.Jump] && state == 1)
+        else if (InputHandler.Instance.GetFreshAny(InputAction.MenuSelect) && state == 1)
         {
             Game.Exit();
         }
-        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.Y > 0.5f && timeout == 0)
+        else if (InputHandler.Instance.GetUintAny(InputAction.MenuUp) % 30 == 1)
         {
-            state = Math.Max(state - 1, 0);
-            timeout = 8;
+            state = (state - 1 + numOptions) % numOptions;
         }
-        else if (InputHandler.Instance.State.InputPlayerA.LeftStick.Y < -0.5f && timeout == 0)
+        else if (InputHandler.Instance.GetUintAny(InputAction.MenuDown) % 30 == 1)
         {
-            state = Math.Min(state + 1, 1);
-            timeout = 8;
+            state = (state + 1) % numOptions;
         }
-
-        if (timeout > 0) timeout--;
     }
 
     protected override void Draw()
