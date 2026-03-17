@@ -195,12 +195,19 @@ public abstract class PlayerBase : ActorBase
         Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
     }
 
+    private void InputMovementLRGround()
+    {
+        float targetX = CurrentInput.LeftStick.X * GroundSpeed;
+        Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
+        Vel.X = System.Math.Clamp(Vel.X, -MaxSpeedX, MaxSpeedX);
+    }
+
     protected void MoveAndCollide()
     {
         OnGround = false;
 
         // Move X, resolve X
-        float totalVelX = System.Math.Clamp(Vel.X + BaseVel.X, -MaxSpeedX, MaxSpeedX);
+        float totalVelX = Vel.X + BaseVel.X;
         Pos.X += totalVelX;
         ResolveX();
 
@@ -302,7 +309,7 @@ public abstract class PlayerBase : ActorBase
         public override void EnterState(PlayerBase p) { }
         public override void Update(PlayerBase p)
         {
-            p.InputMovementLR();
+            p.InputMovementLRGround();
             p.CommonAir();
             p.MoveAndCollide();
 
