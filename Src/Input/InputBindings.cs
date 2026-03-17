@@ -18,7 +18,8 @@ public class InputBindings
         { MenuDown, Buttons.DPadDown },
         { MenuSelect, Buttons.A },
         { DebugReset, Buttons.Back },
-        { DebugSwapControls, Buttons.LeftShoulder }
+        { DebugSwapControls, Buttons.LeftShoulder },
+        { Grapple, Buttons.B }
     };
     public Dictionary<InputAction, Keys> Keyboard0 { get; private set; } = new()
     {
@@ -32,7 +33,8 @@ public class InputBindings
         { MenuDown, Keys.Down },
         { MenuSelect, Keys.Enter },
         { DebugReset, Keys.R },
-        { DebugSwapControls, Keys.Tab }
+        { DebugSwapControls, Keys.Tab },
+        { Grapple, Keys.LeftShift }
     };
     public Dictionary<InputAction, Keys> Keyboard1 { get; private set; } = new()
     {
@@ -46,7 +48,8 @@ public class InputBindings
         { MenuDown, Keys.Down },
         { MenuSelect, Keys.Enter },
         { DebugReset, Keys.R },
-        { DebugSwapControls, Keys.Tab }
+        { DebugSwapControls, Keys.Tab },
+        { Grapple, Keys.NumPad3 }
     };
     public static InputBindings Instance { get; } = new();
 }

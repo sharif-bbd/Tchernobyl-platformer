@@ -49,7 +49,7 @@ public class PlayerAlexei : PlayerBase
 
     public override void Update()
     {
-        if (!StateMgr.IsState<StateGrapple>() && CurrentInput.GetFresh(InputAction.Trigger))
+        if (!StateMgr.IsState<StateGrapple>() && CurrentInput.GetFresh(InputAction.Grapple))
         {
             Vector2 aimDir = new(CurrentInput.LeftStick.X, -CurrentInput.LeftStick.Y);
             if (aimDir.LengthSquared() >= 0.01f)
@@ -118,7 +118,7 @@ public class PlayerAlexei : PlayerBase
             var a = (PlayerAlexei)p;
 
             // Release grapple
-            if (!a.CurrentInput.GetBool(InputAction.Trigger))
+            if (!a.CurrentInput.GetBool(InputAction.Grapple))
             {
                 a.GrappleAttached = false;
                 a.StateMgr.ChangeState<StateFall>();

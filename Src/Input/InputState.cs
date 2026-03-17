@@ -40,4 +40,5 @@ public enum InputAction
     MenuSelect,
     DebugReset,
     DebugSwapControls,
+    Grapple,
 }
