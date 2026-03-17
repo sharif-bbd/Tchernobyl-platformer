@@ -14,6 +14,7 @@ public class PlayerAlexei : PlayerBase
     public override float AirAcceleration => 0.5f;
     public override float JumpVelocity => -7f;
     public override int JumpBoostFrames => 5;
+    public override int CoyoteFrames => 5;
     public override float Gravity => 0.8f;
     public override float MaxSpeedX => 5f;
     public override float MaxSpeedY => 10f;
@@ -110,7 +111,7 @@ public class PlayerAlexei : PlayerBase
         public override void EnterState(PlayerAlexei a)
         {
             a.OnGround = false;
-            a.CoyoteFrames = 0;
+            a.Coyote = 0;
         }
 
         public override void Update(PlayerAlexei a)
@@ -126,8 +127,7 @@ public class PlayerAlexei : PlayerBase
             // Apply gravity
             a.Vel.Y += a.GrappleSwingGravity;
 
-            // Update position
-            a.Pos += a.Vel;
+            a.MoveAndCollide();
 
             // Enforce rope constraint
             Vector2 ropeVec = a.Pos - a.GrappleTarget;

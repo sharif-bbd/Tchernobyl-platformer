@@ -12,6 +12,7 @@ public class PlayerBoris : PlayerBase
     public override float AirAcceleration => 0.5f;
     public override float JumpVelocity => -10f;
     public override int JumpBoostFrames => 8;
+    public override int CoyoteFrames => 5;
     public override float Gravity => 1.2f;
     public override float MaxSpeedX => 5f;
     public override float MaxSpeedY => 10f;

@@ -14,8 +14,10 @@ public abstract class PlayerBase : ActorBase
     public readonly StateMgr<PlayerBase> StateMgr;
 
     public Collider Collider;
-    public int JumpBoostFramesLeft;
-    public int CoyoteFrames;
+    public int JumpBoost;
+    public abstract int JumpBoostFrames { get; }
+    public int Coyote;
+    public abstract int CoyoteFrames { get; }
     public abstract ControllerState CurrentInput { get; }
 
     // Status flags
@@ -25,7 +27,6 @@ public abstract class PlayerBase : ActorBase
     public abstract float AirSpeed { get; }
     public abstract float AirAcceleration { get; }
     public abstract float JumpVelocity { get; }
-    public abstract int JumpBoostFrames { get; }
     public abstract float Gravity { get; }
     public abstract float MaxSpeedX { get; }
     public abstract float MaxSpeedY { get; }
@@ -69,11 +70,13 @@ public abstract class PlayerBase : ActorBase
             Collider.DebugRender();
 
             string info = "";
-            info += $"state  [{StateMgr.CurrentStateName}]\n";
-            info += $"pos    [{Pos.X:F1},{Pos.Y:F1}]\n";
-            info += $"vel    [{Vel.X:F1},{Vel.Y:F1}]\n";
+            info += $"State  [{StateMgr.CurrentStateName}]\n";
+            info += $"Pos    [{Pos.X:F1},{Pos.Y:F1}]\n";
+            info += $"Vel    [{Vel.X:F1},{Vel.Y:F1}]\n";
+            info += $"Jboost [{JumpBoost}]\n";
+            info += $"Coyote [{Coyote}]\n";
 
-            SpriteFontBase font = FontManager.Get(12);
+            SpriteFontBase font = FontManager.Get(10);
             Vector2 textPos = new(Pos.X + Width / 2 + 4, Pos.Y - Height / 2);
             ActorGraphics.Instance.SpriteBatch.DrawString(font, info, textPos, Color.White);
         }
@@ -192,7 +195,7 @@ public abstract class PlayerBase : ActorBase
         Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
     }
 
-    private void MoveAndCollide()
+    protected void MoveAndCollide()
     {
         OnGround = false;
 
@@ -236,20 +239,20 @@ public abstract class PlayerBase : ActorBase
         public override void EnterState(PlayerBase p)
         {
             p.OnGround = false;
-            p.CoyoteFrames = 0;
+            p.Coyote = 0;
             p.Vel.Y = p.JumpVelocity;
-            p.JumpBoostFramesLeft = p.JumpBoostFrames;
+            p.JumpBoost = p.JumpBoostFrames;
         }
         public override void Update(PlayerBase p)
         {
             if (!p.CurrentInput.GetBool(InputAction.Jump))
             {
-                p.JumpBoostFramesLeft = 0;
+                p.JumpBoost = 0;
             }
-            if (p.JumpBoostFramesLeft > 0)
+            if (p.JumpBoost > 0)
             {
                 p.Vel.Y = p.JumpVelocity;
-                p.JumpBoostFramesLeft--;
+                p.JumpBoost--;
             }
 
             p.InputMovementLR();
@@ -268,18 +271,18 @@ public abstract class PlayerBase : ActorBase
     {
         public override void EnterState(PlayerBase p)
         {
-            p.CoyoteFrames = 5;
+            p.Coyote = p.CoyoteFrames;
         }
         public override void Update(PlayerBase p)
         {
-
-            if (p.CoyoteFrames > 0)
+            if (p.Coyote > 0)
             {
                 if (p.CurrentInput.GetFresh(InputAction.Jump))
                 {
                     p.StateMgr.ChangeState<StateJump>();
+                    return;
                 }
-                p.CoyoteFrames--;
+                p.Coyote--;
             }
 
             p.InputMovementLR();
