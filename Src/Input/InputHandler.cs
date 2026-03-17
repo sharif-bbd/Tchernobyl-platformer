@@ -12,13 +12,12 @@ public record KeyboardLeft : IInputDevice;
 public record KeyboardRight : IInputDevice;
 public record Controller(int Idx) : IInputDevice;
 
-public class InputHandler
+public static class InputHandler
 {
-    public InputState State { get; set; }
-    public IInputDevice DevicePlayerA { get; set; }
-    public IInputDevice DevicePlayerB { get; set; }
-    public static InputHandler Instance { get; } = new();
-    private InputHandler()
+    public static InputState State { get; set; }
+    public static IInputDevice DevicePlayerA { get; set; }
+    public static IInputDevice DevicePlayerB { get; set; }
+    static InputHandler()
     {
         State = new InputState
         {
@@ -55,7 +54,7 @@ public class InputHandler
     }
 
     // Sample the current state of the input devices and update the InputState accordingly.
-    public InputState SampleAndUpdate()
+    public static InputState SampleAndUpdate()
     {
         var keyboard = Keyboard.GetState();
         var gamePads = new Dictionary<int, GamePadState>();
@@ -102,33 +101,33 @@ public class InputHandler
         return State;
     }
 
-    public void SwapControls()
+    public static void SwapControls()
     {
         (DevicePlayerA, DevicePlayerB) = (DevicePlayerB, DevicePlayerA);
     }
 
-    public bool GetBoolA(InputAction action) => State.InputPlayerA.GetBool(action);
-    public bool GetBoolB(InputAction action) => State.InputPlayerB.GetBool(action);
-    public bool GetBoolAny(InputAction action) => GetBoolA(action) || GetBoolB(action);
-    public bool GetFreshA(InputAction action) => State.InputPlayerA.GetFresh(action);
-    public bool GetFreshB(InputAction action) => State.InputPlayerB.GetFresh(action);
-    public bool GetFreshAny(InputAction action) => GetFreshA(action) || GetFreshB(action);
-    public uint GetUintA(InputAction action) => State.InputPlayerA.GetUint(action);
-    public uint GetUintB(InputAction action) => State.InputPlayerB.GetUint(action);
-    public uint GetUintAny(InputAction action) => Math.Max(GetUintA(action), GetUintB(action));
+    public static bool GetBoolA(InputAction action) => State.InputPlayerA.GetBool(action);
+    public static bool GetBoolB(InputAction action) => State.InputPlayerB.GetBool(action);
+    public static bool GetBoolAny(InputAction action) => GetBoolA(action) || GetBoolB(action);
+    public static bool GetFreshA(InputAction action) => State.InputPlayerA.GetFresh(action);
+    public static bool GetFreshB(InputAction action) => State.InputPlayerB.GetFresh(action);
+    public static bool GetFreshAny(InputAction action) => GetFreshA(action) || GetFreshB(action);
+    public static int GetIntA(InputAction action) => State.InputPlayerA.GetInt(action);
+    public static int GetIntB(InputAction action) => State.InputPlayerB.GetInt(action);
+    public static int GetIntAny(InputAction action) => Math.Max(GetIntA(action), GetIntB(action));
 
-    private ControllerState GetControllerStateGamePad(GamePadState gamePad)
+    private static ControllerState GetControllerStateGamePad(GamePadState gamePad)
     {
-        var actions = new uint[Enum.GetValues<InputAction>().Length];
+        var actions = new int[Enum.GetValues<InputAction>().Length];
         foreach (InputAction action in Enum.GetValues<InputAction>())
             if (InputBindings.Instance.GamePad.TryGetValue(action, out var button))
-                actions[(int)action] = gamePad.IsButtonDown(button) ? 1u : 0u;
+                actions[(int)action] = gamePad.IsButtonDown(button) ? 1 : 0;
 
         // Map thumbstick directions to menu navigation if not already triggered by buttons
         if (actions[(int)MenuDown] == 0 && actions[(int)MenuUp] == 0)
         {
-            actions[(int)MenuDown] = gamePad.ThumbSticks.Left.Y < -0.5f ? 1u : 0u;
-            actions[(int)MenuUp] = gamePad.ThumbSticks.Left.Y > 0.5f ? 1u : 0u;
+            actions[(int)MenuDown] = gamePad.ThumbSticks.Left.Y < -0.5f ? 1 : 0;
+            actions[(int)MenuUp] = gamePad.ThumbSticks.Left.Y > 0.5f ? 1 : 0;
         }
 
         return new ControllerState
@@ -139,15 +138,15 @@ public class InputHandler
         };
     }
 
-    private ControllerState GetControllerStateKeyboard(KeyboardState keyboard, bool is_primary)
+    private static ControllerState GetControllerStateKeyboard(KeyboardState keyboard, bool is_primary)
     {
-        var actions = new uint[Enum.GetValues<InputAction>().Length];
+        var actions = new int[Enum.GetValues<InputAction>().Length];
         var input_bindings = is_primary ? InputBindings.Instance.Keyboard0 : InputBindings.Instance.Keyboard1;
         foreach (InputAction action in Enum.GetValues<InputAction>())
             if (input_bindings.TryGetValue(action, out var key))
-                actions[(int)action] = keyboard.IsKeyDown(key) ? 1u : 0u;
+                actions[(int)action] = keyboard.IsKeyDown(key) ? 1 : 0;
 
-        var leftStickX = (actions[(int)MoveRight] == 1u ? 1 : 0) - (actions[(int)MoveLeft] == 1u ? 1 : 0);
+        var leftStickX = actions[(int)MoveRight] - actions[(int)MoveLeft];
 
         return new ControllerState
         {

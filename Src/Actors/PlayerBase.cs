@@ -229,7 +229,7 @@ public abstract class PlayerBase : ActorBase
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.GetUint(InputAction.Jump) is > 0 and <= 3)
+            else if (p.CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
             {
                 p.StateMgr.ChangeState<StateJump>();
             }
@@ -317,7 +317,7 @@ public abstract class PlayerBase : ActorBase
             {
                 p.StateMgr.ChangeState<StateFall>();
             }
-            else if (p.CurrentInput.GetUint(InputAction.Jump) is > 0 and <= 3)
+            else if (p.CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
             {
                 p.StateMgr.ChangeState<StateJump>();
             }

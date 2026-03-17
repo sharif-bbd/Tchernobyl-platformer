@@ -22,13 +22,17 @@ public static class Math
         }
     }
 
-    public static uint SaturatingUpdate(uint fresh, uint old)
+    public static int SaturatingUpdate(int fresh, int old)
     {
         if (fresh == 0)
             return 0;
-        else if (uint.MaxValue - fresh < old)
-            return uint.MaxValue;
-        else
-            return fresh + old;
+        try
+        {
+            return checked(fresh + old);
+        }
+        catch (System.OverflowException)
+        {
+            return fresh > 0 ? int.MaxValue : int.MinValue;
+        }
     }
 }

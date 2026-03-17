@@ -32,31 +32,31 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Update()
     {
-        if (InputHandler.Instance.GetFreshAny(InputAction.Pause) || (!Game.IsDebug && !Game.IsActive))
+        if (InputHandler.GetFreshAny(InputAction.Pause) || (!Game.IsDebug && !Game.IsActive))
         {
             Game.screenManager.ShowScreen(new PausedScreen(Game));
         }
 
-        if (InputHandler.Instance.GetFreshA(InputAction.Equip))
+        if (InputHandler.GetFreshA(InputAction.Equip))
         {
             foreach (var i in gameState.ActorManager.actors)
             {
                 if (i is PlayerAlexei)
                 {
                     var j = (PlayerBase)i;
-                    j.ResetTo(new Vector2(320,150));
+                    j.ResetTo(new Vector2(320, 150));
                 }
             }
         }
 
-        if (InputHandler.Instance.GetFreshB(InputAction.Equip))
+        if (InputHandler.GetFreshB(InputAction.Equip))
         {
             foreach (var i in gameState.ActorManager.actors)
             {
                 if (i is PlayerBoris)
                 {
                     var j = (PlayerBase)i;
-                    j.ResetTo(new Vector2(320,150));
+                    j.ResetTo(new Vector2(320, 150));
                 }
             }
         }

@@ -5,20 +5,20 @@ namespace Gamelab.Input;
 
 public struct ControllerState
 {
-    public uint[] Actions { get; set; }
+    public int[] Actions { get; set; }
     public Vector2 LeftStick { get; set; }
     public Vector2 RightStick { get; set; }
 
     public ControllerState()
     {
-        Actions = new uint[Enum.GetValues<InputAction>().Length];
+        Actions = new int[Enum.GetValues<InputAction>().Length];
         LeftStick = Vector2.Zero;
         RightStick = Vector2.Zero;
     }
 
     public readonly bool GetBool(InputAction action) => Actions[(int)action] != 0;
     public readonly bool GetFresh(InputAction action) => Actions[(int)action] == 1;
-    public readonly uint GetUint(InputAction action) => Actions[(int)action];
+    public readonly int GetInt(InputAction action) => Actions[(int)action];
 }
 
 

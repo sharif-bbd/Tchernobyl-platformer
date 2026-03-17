@@ -30,9 +30,9 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
 
     public override void Update(GameTime gameTime)
     {
-        InputHandler.Instance.SampleAndUpdate();
-        if (InputHandler.Instance.GetUintAny(InputAction.DebugSwapControls) == 30)
-            InputHandler.Instance.SwapControls();
+        InputHandler.SampleAndUpdate();
+        if (InputHandler.GetIntAny(InputAction.DebugSwapControls) == 30)
+            InputHandler.SwapControls();
         Update();
     }
 

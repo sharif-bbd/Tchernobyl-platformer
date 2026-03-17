@@ -10,7 +10,7 @@ public class StartScreen(GamelabGame game) : GamelabGameScreen(game)
 {
     protected override void Update()
     {
-        if (Game.IsDebug || InputHandler.Instance.GetFreshAny(InputAction.MenuSelect))
+        if (Game.IsDebug || InputHandler.GetFreshAny(InputAction.MenuSelect))
         {
             Game.screenManager.ShowScreen(new GameplayScreen(Game));
         }

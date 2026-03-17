@@ -14,19 +14,19 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
 
     protected override void Update()
     {
-        if (InputHandler.Instance.GetFreshAny(InputAction.MenuSelect) && state == 0)
+        if (InputHandler.GetFreshAny(InputAction.MenuSelect) && state == 0)
         {
             Game.screenManager.CloseScreen();
         }
-        else if (InputHandler.Instance.GetFreshAny(InputAction.MenuSelect) && state == 1)
+        else if (InputHandler.GetFreshAny(InputAction.MenuSelect) && state == 1)
         {
             Game.Exit();
         }
-        else if (InputHandler.Instance.GetUintAny(InputAction.MenuUp) % 30 == 1)
+        else if (InputHandler.GetIntAny(InputAction.MenuUp) % 30 == 1)
         {
             state = (state - 1 + numOptions) % numOptions;
         }
-        else if (InputHandler.Instance.GetUintAny(InputAction.MenuDown) % 30 == 1)
+        else if (InputHandler.GetIntAny(InputAction.MenuDown) % 30 == 1)
         {
             state = (state + 1) % numOptions;
         }
