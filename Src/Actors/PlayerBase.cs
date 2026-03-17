@@ -66,12 +66,15 @@ public abstract class PlayerBase : ActorBase
         if (Program.IsDebugMode)
         {
             Collider.DebugRender();
-            SpriteFontBase debugFont = GamelabGame.Instance.SpaceMonoRegular.GetFont(20);
-            ActorGraphics.Instance.SpriteBatch.DrawString(debugFont,
-                StateMgr.CurrentStateName,
-                new Vector2(Pos.X, Pos.Y - Height),
-                Color.White
-            );
+
+            string info = "";
+            info += $"state  [{StateMgr.CurrentStateName}]\n";
+            info += $"pos    [{Pos.X:F1},{Pos.Y:F1}]\n";
+            info += $"vel    [{Vel.X:F1},{Vel.Y:F1}]\n";
+
+            SpriteFontBase font = GamelabGame.Instance.SpaceMonoRegular.GetFont(12);
+            Vector2 textPos = new(Pos.X + Width / 2 + 4, Pos.Y - Height / 2);
+            ActorGraphics.Instance.SpriteBatch.DrawString(font, info, textPos, Color.White);
         }
     }
 
