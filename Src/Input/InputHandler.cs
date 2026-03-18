@@ -73,8 +73,8 @@ public static class InputHandler
 
         foreach (InputAction action in Enum.GetValues<InputAction>())
         {
-            newInputPlayerA.Actions[(int)action] = Utils.Math.SaturatingUpdate(newInputPlayerA.Actions[(int)action], InputPlayerA.Actions[(int)action]);
-            newInputPlayerB.Actions[(int)action] = Utils.Math.SaturatingUpdate(newInputPlayerB.Actions[(int)action], InputPlayerB.Actions[(int)action]);
+            ((int[])newInputPlayerA.Actions)[(int)action] = Utils.Math.SaturatingUpdate(newInputPlayerA.Actions[(int)action], InputPlayerA.Actions[(int)action]);
+            ((int[])newInputPlayerB.Actions)[(int)action] = Utils.Math.SaturatingUpdate(newInputPlayerB.Actions[(int)action], InputPlayerB.Actions[(int)action]);
         }
 
         InputPlayerA = newInputPlayerA;

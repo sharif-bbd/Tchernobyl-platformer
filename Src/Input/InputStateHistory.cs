@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Xna.Framework;
 using System.Collections.Generic;
+using static Gamelab.Input.InputAction;
 
 namespace Gamelab.Input;
 
@@ -22,14 +23,14 @@ public readonly struct InputState
 
 public static class InputStateHistory
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { Converters = { new Vector2Converter() } };
+    private static readonly JsonSerializerOptions JsonOptions = new() { Converters = { new Vector2Converter(), new ControllerStateConverter() } };
     private static readonly List<InputState> History = new(capacity: 60 * 60);
     private static InputState[] ReplayHistory;
     private static ulong ReplayFrame = 0;
 
     public static void AddCurrentState()
     {
-        History.Add(new InputState(InputHandler.InputPlayerA, InputHandler.InputPlayerB));
+        History.Add(new InputState(InputHandler.InputPlayerA.GetCopy(), InputHandler.InputPlayerB.GetCopy()));
     }
 
     public static void ClearHistory() => History.Clear();
@@ -37,7 +38,17 @@ public static class InputStateHistory
     public static void PersistToFile(string name)
     {
         string path = $"./InputHistory/{name}.json";
-        InputState[] historyArray = [.. History[..^1]];
+        InputState[] historyArray = [.. History];
+
+        // Clear out debug actions from the persisted input history to avoid unintended consequences when replaying (e.g. swapping controls or resetting input devices in the middle of a replay)
+        foreach (var state in historyArray)
+        {
+            foreach (var action in new InputAction[] { Pause, MenuUp, MenuDown, MenuSelect, DebugReset, DebugSwapControls, DebugInitInputDevices, DebugPersistInputHistory, DebugToggleReplay })
+            {
+                ((int[])state.InputPlayerA.Actions)[(int)action] = 0;
+                ((int[])state.InputPlayerB.Actions)[(int)action] = 0;
+            }
+        }
         string json = JsonSerializer.Serialize(historyArray, JsonOptions);
         System.Diagnostics.Debug.WriteLine($"Persisting input history with {History.Count} entries to file...");
         Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -81,5 +92,60 @@ public class Vector2Converter : JsonConverter<Vector2>
     public override void Write(Utf8JsonWriter writer, Vector2 value, JsonSerializerOptions options)
     {
         JsonSerializer.Serialize(writer, new { value.X, value.Y });
+    }
+}
+
+// Serializer for ControllerState record type (needed due to the private setter of the Actions property)
+public class ControllerStateConverter : JsonConverter<ControllerState>
+{
+    public override ControllerState Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        int[] actions = null;
+        Vector2 leftStick = default;
+        Vector2 rightStick = default;
+
+        while (reader.Read())
+        {
+            if (reader.TokenType == JsonTokenType.EndObject)
+                break;
+
+            if (reader.TokenType != JsonTokenType.PropertyName)
+                continue;
+
+            string propName = reader.GetString();
+            reader.Read();
+
+            switch (propName)
+            {
+                case "Actions":
+                    actions = JsonSerializer.Deserialize<int[]>(ref reader, options);
+                    break;
+
+                case "LeftStick":
+                    leftStick = JsonSerializer.Deserialize<Vector2>(ref reader, options);
+                    break;
+
+                case "RightStick":
+                    rightStick = JsonSerializer.Deserialize<Vector2>(ref reader, options);
+                    break;
+            }
+        }
+        return new ControllerState(actions, leftStick, rightStick);
+    }
+
+    public override void Write(Utf8JsonWriter writer, ControllerState value, JsonSerializerOptions options)
+    {
+        writer.WriteStartObject();
+
+        writer.WritePropertyName("Actions");
+        JsonSerializer.Serialize(writer, value.Actions, options);
+
+        writer.WritePropertyName("LeftStick");
+        JsonSerializer.Serialize(writer, value.LeftStick, options);
+
+        writer.WritePropertyName("RightStick");
+        JsonSerializer.Serialize(writer, value.RightStick, options);
+
+        writer.WriteEndObject();
     }
 }
