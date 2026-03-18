@@ -7,7 +7,7 @@ using MonoGame.Extended;
 
 namespace Gamelab.Actors;
 
-public class PlayerAlexei : PlayerBase
+public class Alexei : Character
 {
     public override float GroundSpeed => 3f;
     public override float AirSpeed => 3.5f;
@@ -31,11 +31,6 @@ public class PlayerAlexei : PlayerBase
     public override Color Color => Color.CornflowerBlue;
 
     public override ControllerState CurrentInput => InputHandler.InputPlayerA;
-
-    public PlayerAlexei() : base()
-    {
-        PlayerBase.alexei = this;
-    }
 
     // Hook
     public readonly Hook Hook = new();
@@ -109,15 +104,15 @@ public class PlayerAlexei : PlayerBase
         return false;
     }
 
-    public class StateGrapple : StateImpl<PlayerAlexei>
+    public class StateGrapple : StateImpl<Alexei>
     {
-        public override void EnterState(PlayerAlexei a)
+        public override void EnterState(Alexei a)
         {
             a.OnGround = false;
             a.Coyote = 0;
         }
 
-        public override void Update(PlayerAlexei a)
+        public override void Update(Alexei a)
         {
             // Release grapple
             if (!a.CurrentInput.GetBool(InputAction.Grapple))
@@ -143,7 +138,7 @@ public class PlayerAlexei : PlayerBase
             }
         }
 
-        public override void ExitState(PlayerAlexei a)
+        public override void ExitState(Alexei a)
         {
             a.Hook.Detach();
         }

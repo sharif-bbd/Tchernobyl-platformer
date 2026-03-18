@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using Gamelab.Actors;
 using Gamelab.Core;
 using Microsoft.Xna.Framework;
@@ -28,14 +29,11 @@ public class LevelHandler()
     public void LoadActors()
     {
         var actorLayer = Data.Map.Layers["actors"] as TilemapObjectLayer;
-        foreach (var obj in actorLayer.Objects)
-        {
-            int actorID = obj.Properties["ActorID"].AsInt();
-            var spawnData = ActorSpawnList.Data[actorID];
-            ActorBase actor = (ActorBase)Activator.CreateInstance(spawnData.ActorType);
-            actor.Pos = obj.Position + spawnData.CenterOffset;
-            GameState.Instance.ActorManager.actors.Add(actor);
-        }
+
+        GameState.Instance.Alexei.Pos = actorLayer.Objects.Single(o => o.Name == "Alexei").Position;
+        GameState.Instance.Boris.Pos = actorLayer.Objects.Single(o => o.Name == "Boris").Position;
+        GameState.Instance.Alexei.Pos.Y -= GameState.Instance.Alexei.Height / 2;
+        GameState.Instance.Boris.Pos.Y -= GameState.Instance.Boris.Height / 2;
     }
 
     public int GetWidth() => Data.Map.Width * Data.Map.TileWidth;

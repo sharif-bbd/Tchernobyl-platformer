@@ -1,3 +1,4 @@
+using Gamelab.Actors;
 using Gamelab.Level;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
@@ -13,7 +14,9 @@ public class GameState
 
     public ulong Frame { get; private set; }
 
-    public ActorManager ActorManager = new();
+    public Alexei Alexei = new();
+    public Boris Boris = new();
+
     public OrthographicCamera Camera;
     public Vector2 CameraPosition;
 

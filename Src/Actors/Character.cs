@@ -9,9 +9,12 @@ using MonoGame.Extended;
 
 namespace Gamelab.Actors;
 
-public abstract class PlayerBase : ActorBase
+public abstract class Character : IActor
 {
-    public readonly StateMgr<PlayerBase> StateMgr;
+    public Vector2 Pos;
+    public Vector2 Vel;
+    public Vector2 BaseVel;
+    public readonly StateMgr<Character> StateMgr;
 
     public Collider Collider;
     public int JumpBoost;
@@ -38,10 +41,7 @@ public abstract class PlayerBase : ActorBase
     public abstract ColliderData ColliderDataHead { get; }
     public abstract Color Color { get; }
 
-    // Players
-    public static PlayerAlexei alexei;
-
-    public PlayerBase()
+    public Character()
     {
         StateMgr = new(this);
         StateMgr.ChangeState<StateIdle>();
@@ -54,15 +54,13 @@ public abstract class PlayerBase : ActorBase
         );
     }
 
-    public override void Update()
+    public virtual void Update()
     {
-        base.Update();
         StateMgr.Update();
     }
 
-    public override void Draw()
+    public virtual void Draw()
     {
-        base.Draw();
         ActorGraphics.Instance.SpriteBatch.FillRectangle(Pos.X - Width / 2, Pos.Y - Height / 2, Width, Height, Color);
 
         if (Program.IsDebugMode)
@@ -165,10 +163,10 @@ public abstract class PlayerBase : ActorBase
         ResolveY();
     }
 
-    public class StateIdle : StateImpl<PlayerBase>
+    public class StateIdle : StateImpl<Character>
     {
-        public override void EnterState(PlayerBase p) { }
-        public override void Update(PlayerBase p)
+        public override void EnterState(Character p) { }
+        public override void Update(Character p)
         {
             p.CommonAir();
             p.MoveAndCollide();
@@ -186,19 +184,19 @@ public abstract class PlayerBase : ActorBase
                 p.StateMgr.ChangeState<StateWalk>();
             }
         }
-        public override void ExitState(PlayerBase p) { }
+        public override void ExitState(Character p) { }
     }
 
-    public class StateJump : StateImpl<PlayerBase>
+    public class StateJump : StateImpl<Character>
     {
-        public override void EnterState(PlayerBase p)
+        public override void EnterState(Character p)
         {
             p.OnGround = false;
             p.Coyote = 0;
             p.Vel.Y = p.JumpVelocity;
             p.JumpBoost = p.JumpBoostFrames;
         }
-        public override void Update(PlayerBase p)
+        public override void Update(Character p)
         {
             if (!p.CurrentInput.GetBool(InputAction.Jump))
             {
@@ -219,16 +217,16 @@ public abstract class PlayerBase : ActorBase
                 p.StateMgr.ChangeState<StateWalk>();
             }
         }
-        public override void ExitState(PlayerBase p) { }
+        public override void ExitState(Character p) { }
     }
 
-    public class StateFall : StateImpl<PlayerBase>
+    public class StateFall : StateImpl<Character>
     {
-        public override void EnterState(PlayerBase p)
+        public override void EnterState(Character p)
         {
             p.Coyote = p.CoyoteFrames;
         }
-        public override void Update(PlayerBase p)
+        public override void Update(Character p)
         {
             if (p.Coyote > 0)
             {
@@ -249,13 +247,13 @@ public abstract class PlayerBase : ActorBase
                 p.StateMgr.ChangeState<StateWalk>();
             }
         }
-        public override void ExitState(PlayerBase p) { }
+        public override void ExitState(Character p) { }
     }
 
-    public class StateWalk : StateImpl<PlayerBase>
+    public class StateWalk : StateImpl<Character>
     {
-        public override void EnterState(PlayerBase p) { }
-        public override void Update(PlayerBase p)
+        public override void EnterState(Character p) { }
+        public override void Update(Character p)
         {
             p.InputMovementLRGround();
             p.CommonAir();
@@ -270,7 +268,7 @@ public abstract class PlayerBase : ActorBase
                 p.StateMgr.ChangeState<StateJump>();
             }
         }
-        public override void ExitState(PlayerBase p) { }
+        public override void ExitState(Character p) { }
     }
 
     public void ResetTo(Vector2 position)

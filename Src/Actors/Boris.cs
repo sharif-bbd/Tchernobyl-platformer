@@ -6,7 +6,7 @@ using MonoGame.Extended;
 
 namespace Gamelab.Actors;
 
-public class PlayerBoris : PlayerBase
+public class Boris : Character
 {
     public override float GroundSpeed => 4f;
     public override float AirSpeed => 5f;
@@ -93,14 +93,14 @@ public class PlayerBoris : PlayerBase
         }
     }
 
-    public class StateClimb : StateImpl<PlayerBoris>
+    public class StateClimb : StateImpl<Boris>
     {
-        public override void EnterState(PlayerBoris b)
+        public override void EnterState(Boris b)
         {
 
         }
 
-        public override void Update(PlayerBoris b)
+        public override void Update(Boris b)
         {
             if (b.CurrentInput.RightStick.LengthSquared() <= 0.01)
             {
@@ -116,27 +116,27 @@ public class PlayerBoris : PlayerBase
             }
         }
 
-        public override void ExitState(PlayerBoris b)
+        public override void ExitState(Boris b)
         {
 
         }
     }
 
-    public class StateShovel : StateImpl<PlayerBoris>
+    public class StateShovel : StateImpl<Boris>
     {
         private Vector2 lastExtreme;
-        public override void EnterState(PlayerBoris b)
+        public override void EnterState(Boris b)
         {
             lastExtreme = Vector2.Zero;
         }
 
-        public override void Update(PlayerBoris b)
+        public override void Update(Boris b)
         {
             b.InputMovementLRGroundShovel();
             b.CommonAir();
             b.MoveAndCollide();
 
-            var a = PlayerBase.alexei;
+            var a = GameState.Instance.Alexei;
             if (b.CurrentInput.RightStick.LengthSquared() >= 0.9)
             {
                 lastExtreme = b.CurrentInput.RightStick;
@@ -168,7 +168,7 @@ public class PlayerBoris : PlayerBase
             }
         }
 
-        public override void ExitState(PlayerBoris b) { }
+        public override void ExitState(Boris b) { }
     }
 
 }

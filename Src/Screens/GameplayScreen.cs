@@ -50,22 +50,24 @@ public class GameplayScreen : GamelabGameScreen
 
         if (InputHandler.GetFreshA(InputAction.DebugReset))
         {
-            GameState.Instance.ActorManager.actors.OfType<PlayerAlexei>().FirstOrDefault()?.ResetTo(GameState.Instance.Camera.ScreenToWorld(new Vector2(320, 150)));
+            GameState.Instance.Alexei.ResetTo(GameState.Instance.Camera.ScreenToWorld(new Vector2(320, 150)));
         }
 
         if (InputHandler.GetFreshB(InputAction.DebugReset))
         {
-            GameState.Instance.ActorManager.actors.OfType<PlayerBoris>().FirstOrDefault()?.ResetTo(GameState.Instance.Camera.ScreenToWorld(new Vector2(320, 150)));
+            GameState.Instance.Boris.ResetTo(GameState.Instance.Camera.ScreenToWorld(new Vector2(320, 150)));
         }
 
         // Update camera position
-        Vector2 pos_alexei = GameState.Instance.ActorManager.actors.OfType<PlayerAlexei>().FirstOrDefault()?.Pos ?? Vector2.Zero;
-        Vector2 pos_boris = GameState.Instance.ActorManager.actors.OfType<PlayerBoris>().FirstOrDefault()?.Pos ?? Vector2.Zero;
+        Vector2 pos_alexei = GameState.Instance.Alexei.Pos;
+        Vector2 pos_boris = GameState.Instance.Boris.Pos;
         float pos_x = (pos_alexei.X + pos_boris.X) / 2;
         float pos_y = (pos_alexei.Y + pos_boris.Y) / 2;
         GameState.Instance.CameraPosition = new Vector2(pos_x, pos_y);
 
-        gameState.ActorManager.Update();
+        //gameState.ActorManager.Update();
+        GameState.Instance.Alexei.Update();
+        GameState.Instance.Boris.Update();
     }
 
     protected override void Draw()
@@ -82,7 +84,9 @@ public class GameplayScreen : GamelabGameScreen
         {
             gameState.Level.DebugDrawCollision();
         }
-        gameState.ActorManager.Draw();
+        //gameState.ActorManager.Draw();
+        gameState.Alexei.Draw();
+        gameState.Boris.Draw();
         spriteBatch.End();
     }
 }
