@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Gamelab.Actors;
+using Hexa.NET.ImGui;
 
 namespace Gamelab.Core;
 
@@ -22,6 +23,17 @@ public class ActorManager
         foreach (var actor in actors)
         {
             actor.Draw();
+        }
+
+        if (GamelabGame.Instance.IsDebug)
+        {
+            foreach (var actor in actors)
+            {
+                if (ImGui.CollapsingHeader(actor.GetType().Name))
+                {
+                    actor.ImGuiDebug();
+                }
+            }
         }
     }
 

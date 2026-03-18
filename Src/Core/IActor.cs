@@ -4,4 +4,5 @@ public interface IActor
 {
     void Update();
     void Draw();
+    void ImGuiDebug() { }
 }
