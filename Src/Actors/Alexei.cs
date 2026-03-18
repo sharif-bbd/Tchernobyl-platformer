@@ -87,7 +87,7 @@ public class Alexei : Character
             return false;
 
         aimDir /= len;
-        var collisions = GameState.Instance.Level.GetCollision();
+        var collisions = GameState.Instance.ActiveLevel.GetCollision();
 
         for (float dist = GrappleRayStep; dist <= GrappleRange; dist += GrappleRayStep)
         {
@@ -128,7 +128,7 @@ public class Alexei : Character
             a.MoveAndCollide();
 
             // Rope physics: wrap/unwrap around tile corners + pendulum constraint
-            var tiles = GameState.Instance.Level.GetCollision();
+            var tiles = GameState.Instance.ActiveLevel.GetCollision();
             a.Hook.Update(ref a.Pos, ref a.Vel, tiles);
 
             if (a.OnGround)

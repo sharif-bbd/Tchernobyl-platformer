@@ -9,35 +9,40 @@ using MonoGame.Extended;
 using MonoGame.Extended.Tilemaps;
 using MonoGame.Extended.Tilemaps.Rendering;
 
-namespace Gamelab.Level;
+namespace Gamelab.Core;
 
 /// <summary>
-/// Handles drawing the level and actor collision with the level.
+/// de lävl
 /// </summary>
-public class LevelHandler()
+public class Level
 {
-    private LevelData Data;
+    public Tilemap Tilemap;
+    public Vector2 SpawnpointAlexei;
+    public Vector2 SpawnpointBoris;
+
     private readonly TilemapSpriteBatchRenderer Renderer = new();
     private List<BoundingBox2D> CollisionData;
 
-    public void LoadLevel(string levelName)
+    public Level(string levelName)
     {
-        Data = new LevelData(levelName);
-        Renderer.LoadTilemap(Data.Map);
+        Tilemap = GamelabGame.Instance.Content.Load<Tilemap>($"Levels/{levelName}");
+        Renderer.LoadTilemap(Tilemap);
+
+        var actorLayer = Tilemap.Layers["actors"] as TilemapObjectLayer;
+        SpawnpointAlexei = actorLayer.Objects.Single(o => o.Name == "Alexei").Position;
+        SpawnpointBoris = actorLayer.Objects.Single(o => o.Name == "Boris").Position;
+        SpawnpointAlexei.Y -= GameState.Instance.Alexei.Height / 2;
+        SpawnpointBoris.Y -= GameState.Instance.Boris.Height / 2;
     }
 
-    public void LoadActors()
+    public void SpawnActors()
     {
-        var actorLayer = Data.Map.Layers["actors"] as TilemapObjectLayer;
-
-        GameState.Instance.Alexei.Pos = actorLayer.Objects.Single(o => o.Name == "Alexei").Position;
-        GameState.Instance.Boris.Pos = actorLayer.Objects.Single(o => o.Name == "Boris").Position;
-        GameState.Instance.Alexei.Pos.Y -= GameState.Instance.Alexei.Height / 2;
-        GameState.Instance.Boris.Pos.Y -= GameState.Instance.Boris.Height / 2;
+        GameState.Instance.Alexei.Pos = SpawnpointAlexei;
+        GameState.Instance.Boris.Pos = SpawnpointBoris;
     }
 
-    public int GetWidth() => Data.Map.Width * Data.Map.TileWidth;
-    public int GetHeight() => Data.Map.Height * Data.Map.TileHeight;
+    public int GetWidth() => Tilemap.Width * Tilemap.TileWidth;
+    public int GetHeight() => Tilemap.Height * Tilemap.TileHeight;
 
     public void Draw()
     {
@@ -65,7 +70,7 @@ public class LevelHandler()
     BoundingBox2D? GetTileCollision(TilemapTile tile)
     {
         // TODO: maybe do some caching here?
-        TilemapTileset tileset = Data.Map.Tilesets.GetTilesetForGid(tile.GlobalId);
+        TilemapTileset tileset = Tilemap.Tilesets.GetTilesetForGid(tile.GlobalId);
         Debug.Assert(tileset != null);
         int localId = tile.GlobalId - tileset.FirstGlobalId;
         var tilesetTile = tileset.GetTileData(localId);
@@ -82,7 +87,7 @@ public class LevelHandler()
     private List<BoundingBox2D> ComputeCollision()
     {
         List<BoundingBox2D> res = [];
-        var layer = Data.Map.Layers["main"] as TilemapTileLayer;
+        var layer = Tilemap.Layers["main"] as TilemapTileLayer;
         foreach (TilemapTileEntry tile in layer.GetTiles())
         {
             if (GetTileCollision(tile.Tile) is BoundingBox2D coll)

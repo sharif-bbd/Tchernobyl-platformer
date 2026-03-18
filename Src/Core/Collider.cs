@@ -58,7 +58,7 @@ public class Collider(Character owner, ColliderData foot, ColliderData wallL, Co
     {
         WallLCollisionInfo.WasCollided = false;
         WallRCollisionInfo.WasCollided = false;
-        foreach (BoundingBox2D r in GameState.Instance.Level.GetCollision())
+        foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision())
         {
             if (r.Contains(WallSensorL.GetBounds()) != ContainmentType.Disjoint)
             {
@@ -77,7 +77,7 @@ public class Collider(Character owner, ColliderData foot, ColliderData wallL, Co
     {
         FootCollisionInfo.WasCollided = false;
         HeadCollisionInfo.WasCollided = false;
-        foreach (BoundingBox2D r in GameState.Instance.Level.GetCollision())
+        foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision())
         {
             if (r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint)
             {

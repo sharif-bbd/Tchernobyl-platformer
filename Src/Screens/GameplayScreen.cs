@@ -1,7 +1,6 @@
 using Gamelab.Actors;
 using Gamelab.Core;
 using Gamelab.Input;
-using Gamelab.Level;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -25,9 +24,8 @@ public class GameplayScreen : GamelabGameScreen
         actorGraphics = new ActorGraphics(spriteBatch);
         gameState.Camera = new OrthographicCamera(viewportAdapter);
         gameState.CameraPosition = gameState.Camera.Origin;
-        gameState.Level.LoadLevel("level00");
-        gameState.Level.LoadActors();
-        gameState.Camera.EnableWorldBounds(new Rectangle(0, 0, gameState.Level.GetWidth(), gameState.Level.GetHeight()));
+        gameState.ActiveLevel.SpawnActors();
+        gameState.Camera.EnableWorldBounds(new Rectangle(0, 0, gameState.ActiveLevel.GetWidth(), gameState.ActiveLevel.GetHeight()));
     }
 
     protected override void Update()
@@ -77,12 +75,12 @@ public class GameplayScreen : GamelabGameScreen
         gameState.Camera.LookAt(gameState.CameraPosition);
 
         GraphicsDevice.Clear(Color.BurlyWood);
-        gameState.Level.Draw();
+        gameState.ActiveLevel.Draw();
 
         spriteBatch.Begin(transformMatrix: gameState.Camera.GetViewMatrix());
         if (Program.IsDebugMode)
         {
-            gameState.Level.DebugDrawCollision();
+            gameState.ActiveLevel.DebugDrawCollision();
         }
         //gameState.ActorManager.Draw();
         gameState.Alexei.Draw();
