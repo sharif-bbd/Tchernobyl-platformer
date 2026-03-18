@@ -35,7 +35,7 @@ public class PlayerBoris : PlayerBase
 
     public override void Update()
     {
-        if (StateMgr.IsState<StateWalk>() && CurrentInput.GetFresh(InputAction.Trigger))
+        if (StateMgr.IsState<StateWalk>() && CurrentInput.RightStick.LengthSquared() >= 0.25 && CurrentInput.RightStick.Y < 0)
         {
             StateMgr.ChangeState<StateShovel>();
         }
@@ -44,13 +44,16 @@ public class PlayerBoris : PlayerBase
 
         Vector2 left = new Vector2(-1, 0);
         Vector2 right = new Vector2(1, 0);
-        if (base.Collider.IsWallCollisionL() && Vector2.Dot(CurrentInput.RightStick, left) >= 0.5)
-        {
-            StateMgr.ChangeState<StateClimb>();
-        }
-        if (base.Collider.IsWallCollisionR() && Vector2.Dot(CurrentInput.RightStick, right) >= 0.5)
-        {
-            StateMgr.ChangeState<StateClimb>();
+        if (StateMgr.IsState<StateJump>() || StateMgr.IsState<StateFall>())
+        {      
+            if (base.Collider.IsWallCollisionL() && Vector2.Dot(CurrentInput.RightStick, left) >= 0.5)
+            {
+                StateMgr.ChangeState<StateClimb>();
+            }
+            if (base.Collider.IsWallCollisionR() && Vector2.Dot(CurrentInput.RightStick, right) >= 0.5)
+            {
+                StateMgr.ChangeState<StateClimb>();
+            }
         }
     }
 
@@ -85,17 +88,32 @@ public class PlayerBoris : PlayerBase
 
     public class StateShovel : StateImpl<PlayerBoris>
     {
-        public override void EnterState(PlayerBoris b) { }
+        private Vector2 lastExtreme;
+        public override void EnterState(PlayerBoris b)
+        {
+            lastExtreme = Vector2.Zero;
+        }
 
         public override void Update(PlayerBoris b)
         {
             var a = PlayerBase.alexei;
-
-            if (!b.CurrentInput.GetBool(InputAction.Trigger))
+            if (b.CurrentInput.RightStick.LengthSquared() >= 0.9)
             {
-                Vector2 aimDir = new(b.CurrentInput.LeftStick.X, -b.CurrentInput.LeftStick.Y);
-                if (aimDir.LengthSquared() >= 0.01f && (b.Pos - a.Pos).LengthSquared() <= b.ShovelRangeSq)
-                {
+                lastExtreme = b.CurrentInput.RightStick;
+                lastExtreme.Normalize();
+            }
+
+            if (b.CurrentInput.RightStick.Y > 0.1)
+            {
+                b.StateMgr.ChangeState<StateWalk>();
+            }
+
+            if (b.CurrentInput.RightStick.LengthSquared() <= 0.01)
+            {
+                if ((b.Pos - a.Pos).LengthSquared() <= b.ShovelRangeSq)
+                { 
+                    Vector2 aimDir = lastExtreme;
+                    aimDir.X *= -1;
                     if (a.StateMgr.IsState<StateFall>() || a.StateMgr.IsState<StateJump>())
                     {
                         a.BaseVel += aimDir * b.ShovelVelAir;
@@ -103,7 +121,7 @@ public class PlayerBoris : PlayerBase
                     else if (a.StateMgr.IsState<StateIdle>() || a.StateMgr.IsState<StateWalk>())
                     {
                         a.BaseVel += aimDir * b.ShovelVel;
-                    }
+                    }    
                 }
                 b.StateMgr.ChangeState<StateWalk>();
                 return;
