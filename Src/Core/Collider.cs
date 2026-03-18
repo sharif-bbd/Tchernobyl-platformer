@@ -12,10 +12,12 @@ public class Collider(ActorBase owner, ColliderData foot, ColliderData wallL, Co
     public readonly ColliderData WallSensorDataR = wallR;
     public readonly ColliderData HeadSensorData = head;
 
-    public RectangleF FootSensor { get { var tmp = FootSensorData.GetRect(); tmp.Offset(Owner.Pos); return tmp; } }
-    public RectangleF WallSensorL { get { var tmp = WallSensorDataL.GetRect(); tmp.Offset(Owner.Pos); return tmp; } }
-    public RectangleF WallSensorR { get { var tmp = WallSensorDataR.GetRect(); tmp.Offset(Owner.Pos); return tmp; } }
-    public RectangleF HeadSensor { get { var tmp = HeadSensorData.GetRect(); tmp.Offset(Owner.Pos); return tmp; } }
+    private LineSegment2D OffsetLine(LineSegment2D line) => new(line.Start + Owner.Pos, line.End + Owner.Pos);
+
+    public LineSegment2D FootSensor => OffsetLine(FootSensorData.GetLine());
+    public LineSegment2D WallSensorL => OffsetLine(WallSensorDataL.GetLine());
+    public LineSegment2D WallSensorR => OffsetLine(WallSensorDataR.GetLine());
+    public LineSegment2D HeadSensor => OffsetLine(HeadSensorData.GetLine());
 
     public struct CollisionInfo
     {
@@ -30,73 +32,63 @@ public class Collider(ActorBase owner, ColliderData foot, ColliderData wallL, Co
 
     public void DebugRender()
     {
-        var footColor = IsFootCollision() ? Color.Magenta : Color.Green;
-        ActorGraphics.Instance.SpriteBatch.DrawRectangle(FootSensor, footColor);
-        var wallLColor = IsWallCollisionL() ? Color.Magenta : Color.Green;
-        ActorGraphics.Instance.SpriteBatch.DrawRectangle(WallSensorL, wallLColor);
-        var wallRColor = IsWallCollisionR() ? Color.Magenta : Color.Green;
-        ActorGraphics.Instance.SpriteBatch.DrawRectangle(WallSensorR, wallRColor);
-        var headColor = IsHeadCollision() ? Color.Magenta : Color.Green;
-        ActorGraphics.Instance.SpriteBatch.DrawRectangle(HeadSensor, headColor);
+        CollisionCheck();
+        var footColor = FootCollisionInfo.WasCollided ? Color.Magenta : Color.Green;
+        ActorGraphics.Instance.SpriteBatch.DrawLine(FootSensor.Start, FootSensor.End, footColor);
+        var wallLColor = WallLCollisionInfo.WasCollided ? Color.Magenta : Color.Green;
+        ActorGraphics.Instance.SpriteBatch.DrawLine(WallSensorL.Start, WallSensorL.End, wallLColor);
+        var wallRColor = WallRCollisionInfo.WasCollided ? Color.Magenta : Color.Green;
+        ActorGraphics.Instance.SpriteBatch.DrawLine(WallSensorR.Start, WallSensorR.End, wallRColor);
+        var headColor = HeadCollisionInfo.WasCollided ? Color.Magenta : Color.Green;
+        ActorGraphics.Instance.SpriteBatch.DrawLine(HeadSensor.Start, HeadSensor.End, headColor);
     }
 
-    public bool IsFootCollision()
+    private float ShiftCalcFoot(BoundingBox2D collision) => collision.Min.Y - FootSensor.Midpoint.Y;
+    private float ShiftCalcWallL(BoundingBox2D collision) => collision.Max.X - WallSensorL.Midpoint.X;
+    private float ShiftCalcWallR(BoundingBox2D collision) => collision.Min.X - WallSensorR.Midpoint.X;
+    private float ShiftCalcHead(BoundingBox2D collision) => collision.Max.Y - HeadSensor.Midpoint.Y;
+
+    public void CollisionCheck()
     {
-        foreach (RectangleF r in GameState.Instance.Level.GetCollision())
-        {
-            if (r.Intersects(FootSensor))
-            {
-                FootCollisionInfo.ResolveShift = r.Top - FootSensor.Top;
-                FootCollisionInfo.WasCollided = true;
-                return true;
-            }
-        }
-        FootCollisionInfo.WasCollided = false;
-        return false;
+        CollisionCheckX();
+        CollisionCheckY();
     }
 
-    public bool IsWallCollisionL()
+    public void CollisionCheckX()
     {
-        foreach (RectangleF r in GameState.Instance.Level.GetCollision())
-        {
-            if (r.Intersects(WallSensorL))
-            {
-                WallLCollisionInfo.ResolveShift = r.Right - WallSensorL.Right;
-                WallLCollisionInfo.WasCollided = true;
-                return true;
-            }
-        }
         WallLCollisionInfo.WasCollided = false;
-        return false;
-    }
-
-    public bool IsWallCollisionR()
-    {
-        foreach (RectangleF r in GameState.Instance.Level.GetCollision())
-        {
-            if (r.Intersects(WallSensorR))
-            {
-                WallRCollisionInfo.ResolveShift = r.Left - WallSensorR.Left;
-                WallRCollisionInfo.WasCollided = true;
-                return true;
-            }
-        }
         WallRCollisionInfo.WasCollided = false;
-        return false;
-    }
-
-    public bool IsHeadCollision()
-    {
-        foreach (RectangleF r in GameState.Instance.Level.GetCollision())
+        foreach (BoundingBox2D r in GameState.Instance.Level.GetCollision())
         {
-            if (r.Intersects(HeadSensor))
+            if (r.Contains(WallSensorL.GetBounds()) != ContainmentType.Disjoint)
             {
-                HeadCollisionInfo.ResolveShift = r.Bottom - HeadSensor.Bottom;
-                HeadCollisionInfo.WasCollided = true;
-                return true;
+                WallLCollisionInfo.ResolveShift = ShiftCalcWallL(r);
+                WallLCollisionInfo.WasCollided = true;
+            }
+            if (r.Contains(WallSensorR.GetBounds()) != ContainmentType.Disjoint)
+            {
+                WallRCollisionInfo.ResolveShift = ShiftCalcWallR(r);
+                WallRCollisionInfo.WasCollided = true;
             }
         }
+    }
+
+    public void CollisionCheckY()
+    {
+        FootCollisionInfo.WasCollided = false;
         HeadCollisionInfo.WasCollided = false;
-        return false;
+        foreach (BoundingBox2D r in GameState.Instance.Level.GetCollision())
+        {
+            if (r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint)
+            {
+                FootCollisionInfo.ResolveShift = ShiftCalcFoot(r);
+                FootCollisionInfo.WasCollided = true;
+            }
+            if (r.Contains(HeadSensor.GetBounds()) != ContainmentType.Disjoint)
+            {
+                HeadCollisionInfo.ResolveShift = ShiftCalcHead(r);
+                HeadCollisionInfo.WasCollided = true;
+            }
+        }
     }
 }

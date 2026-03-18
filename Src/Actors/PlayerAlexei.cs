@@ -99,7 +99,7 @@ public class PlayerAlexei : PlayerBase
             Vector2 point = Pos + aimDir * dist;
             foreach (var rect in collisions)
             {
-                if (rect.Contains(point))
+                if (rect.Contains(point) != ContainmentType.Disjoint)
                 {
                     target = Pos + aimDir * (dist - GrappleRayStep);
                     return true;

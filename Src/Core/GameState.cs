@@ -17,7 +17,7 @@ public class GameState
     public OrthographicCamera Camera;
     public Vector2 CameraPosition;
 
-    public LevelHandler Level;
+    public LevelHandler Level = new();
 
     public static GameState Instance { get; private set; }
 }

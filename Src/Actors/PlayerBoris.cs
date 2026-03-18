@@ -34,7 +34,7 @@ public class PlayerBoris : PlayerBase
     public override Color Color => Color.OrangeRed;
 
     public override ControllerState CurrentInput => InputHandler.InputPlayerB;
-    
+
     public void InputMovementLRGroundShovel()
     {
         float targetX = CurrentInput.LeftStick.X * GroundSpeed * 0.5f;
@@ -55,11 +55,12 @@ public class PlayerBoris : PlayerBase
         Vector2 right = new Vector2(1, 0);
         if (StateMgr.IsState<StateJump>() || StateMgr.IsState<StateFall>())
         {
-            if (base.Collider.IsWallCollisionL() && Vector2.Dot(CurrentInput.RightStick, left) >= 0.5)
+            Collider.CollisionCheckX();
+            if (Collider.WallLCollisionInfo.WasCollided && Vector2.Dot(CurrentInput.RightStick, left) >= 0.5)
             {
                 StateMgr.ChangeState<StateClimb>();
             }
-            if (base.Collider.IsWallCollisionR() && Vector2.Dot(CurrentInput.RightStick, right) >= 0.5)
+            if (Collider.WallRCollisionInfo.WasCollided && Vector2.Dot(CurrentInput.RightStick, right) >= 0.5)
             {
                 StateMgr.ChangeState<StateClimb>();
             }
@@ -79,12 +80,13 @@ public class PlayerBoris : PlayerBase
         }
         if (StateMgr.IsState<StateClimb>())
         {
+            Collider.CollisionCheckX();
             var sb = ActorGraphics.Instance.SpriteBatch;
-            if (base.Collider.IsWallCollisionR())
+            if (Collider.WallRCollisionInfo.WasCollided)
             {
                 sb.DrawLine(Pos, Pos + new Vector2(ShovelRange, 0), Color.LightGray, 2f);
             }
-            else if (base.Collider.IsWallCollisionL())
+            else if (Collider.WallLCollisionInfo.WasCollided)
             {
                 sb.DrawLine(Pos, Pos + new Vector2(-ShovelRange, 0), Color.LightGray, 2f);
             }
@@ -149,7 +151,7 @@ public class PlayerBoris : PlayerBase
             if (b.CurrentInput.RightStick.LengthSquared() <= 0.01)
             {
                 if ((b.Pos - a.Pos).LengthSquared() <= b.ShovelRangeSq)
-                { 
+                {
                     Vector2 aimDir = lastExtreme;
                     aimDir.X *= -1;
                     if (a.StateMgr.IsState<StateFall>() || a.StateMgr.IsState<StateJump>())
@@ -159,7 +161,7 @@ public class PlayerBoris : PlayerBase
                     else if (a.StateMgr.IsState<StateIdle>() || a.StateMgr.IsState<StateWalk>())
                     {
                         a.BaseVel += aimDir * b.ShovelVel;
-                    }    
+                    }
                 }
                 b.StateMgr.ChangeState<StateWalk>();
                 return;

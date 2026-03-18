@@ -66,17 +66,12 @@
 #begin Fonts/SourceCodePro-BlackItalic.ttf
 /copy:Fonts/SourceCodePro-BlackItalic.ttf
 
-#begin Levels/level00.tmx
-/importer:TiledMapImporter
-/processor:TiledMapProcessor
-/build:Levels/level00.tmx
-
-#begin Levels/tiles.tsx
-/importer:TiledMapTilesetImporter
-/processor:TiledMapTilesetProcessor
-/build:Levels/tiles.tsx
-
 #begin Textures/tiles.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /build:Textures/tiles.png
+
+#begin Levels/level00.tmx
+/importer:TiledTilemapImporter
+/processor:TilemapProcessor
+/build:Levels/level00.tmx

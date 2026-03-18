@@ -25,7 +25,7 @@ public class GameplayScreen : GamelabGameScreen
         actorGraphics = new ActorGraphics(spriteBatch);
         gameState.Camera = new OrthographicCamera(viewportAdapter);
         gameState.CameraPosition = gameState.Camera.Origin;
-        gameState.Level = new(new LevelData("level00"));
+        gameState.Level.LoadLevel("level00");
         gameState.Level.LoadActors();
         gameState.Camera.EnableWorldBounds(new Rectangle(0, 0, gameState.Level.GetWidth(), gameState.Level.GetHeight()));
     }

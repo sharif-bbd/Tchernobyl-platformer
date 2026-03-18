@@ -1,28 +1,24 @@
 {
-    "exclude": ["obj/*", "bin/*", "*.aseprite"],
-    "logSkipped": true,
-    "overrides": {
-        "*.ogg": {
-            "processor": "SoundEffectProcessor"
-        },
-        "*.mp3": {
-            "processor": "SoundEffectProcessor"
-        },
-        "*.wav": {
-            "processor": "SoundEffectProcessor"
-        },
-        "*.txt": {
-            "copy": true
-        },
-        "*.json": {
-            "copy": true
-        },
-        "*.ttf": {
-            "copy": true
-        },
-        "Levels/*.tmx": {
-            "importer": "TiledMapImporter",
-            "processor": "TiledMapProcessor"
-        }
+  "exclude": ["obj/*", "bin/*", "*.aseprite", "*.tsx"],
+  "logSkipped": true,
+  "overrides": {
+    "*.ogg": {
+      "processor": "SoundEffectProcessor"
+    },
+    "*.mp3": {
+      "processor": "SoundEffectProcessor"
+    },
+    "*.wav": {
+      "processor": "SoundEffectProcessor"
+    },
+    "*.txt": {
+      "copy": true
+    },
+    "*.json": {
+      "copy": true
+    },
+    "*.ttf": {
+      "copy": true
     }
+  }
 }
