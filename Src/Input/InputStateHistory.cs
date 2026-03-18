@@ -43,7 +43,7 @@ public static class InputStateHistory
         // Clear out debug actions from the persisted input history to avoid unintended consequences when replaying (e.g. swapping controls or resetting input devices in the middle of a replay)
         foreach (var state in historyArray)
         {
-            foreach (var action in new InputAction[] { Pause, MenuUp, MenuDown, MenuSelect, DebugReset, DebugSwapControls, DebugInitInputDevices, DebugPersistInputHistory, DebugToggleReplay })
+            foreach (var action in new InputAction[] { Pause, MenuUp, MenuDown, MenuSelect, DebugSwapControls, DebugInitInputDevices, DebugPersistInputHistory, DebugToggleReplay })
             {
                 ((int[])state.InputPlayerA.Actions)[(int)action] = 0;
                 ((int[])state.InputPlayerB.Actions)[(int)action] = 0;

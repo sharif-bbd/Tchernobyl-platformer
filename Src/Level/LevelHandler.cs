@@ -31,6 +31,9 @@ public class LevelHandler(LevelData level)
         }
     }
 
+    public int GetWidth() => Data.Map.Width * Data.Map.TileWidth;
+    public int GetHeight() => Data.Map.Height * Data.Map.TileHeight;
+
     public void Draw()
     {
         Renderer.Draw(GameState.Instance.Camera.GetViewMatrix());
