@@ -41,6 +41,46 @@ public class PlayerBoris : PlayerBase
         }
 
         base.Update();
+
+        Vector2 left = new Vector2(-1, 0);
+        Vector2 right = new Vector2(1, 0);
+        if (base.Collider.IsWallCollisionL() && Vector2.Dot(CurrentInput.RightStick,left) >= 0.5)
+        {
+            StateMgr.ChangeState<StateClimb>();
+        }
+        if (base.Collider.IsWallCollisionR() && Vector2.Dot(CurrentInput.RightStick,right) >= 0.5)
+        {
+            StateMgr.ChangeState<StateClimb>();
+        }
+    }
+
+    public class StateClimb : StateImpl<PlayerBoris>
+    {
+        public override void EnterState(PlayerBoris b)
+        {
+
+        }
+
+        public override void Update(PlayerBoris b)
+        {
+            if (b.CurrentInput.RightStick.LengthSquared() <= 0.01)
+            {
+                if (b.OnGround)
+                {
+                    b.StateMgr.ChangeState<StateWalk>();
+                }
+                else
+                { 
+                    b.StateMgr.ChangeState<StateFall>();
+                }
+                return;
+            }
+        }
+
+        public override void ExitState(PlayerBoris b)
+        { 
+            
+        }
     }
 
     public class StateShovel : StateImpl<PlayerBoris>
