@@ -2,6 +2,7 @@ using Gamelab.Core;
 using Gamelab.Input;
 using Gamelab.Utils.State;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended;
 
 namespace Gamelab.Actors;
 
@@ -20,7 +21,8 @@ public class PlayerBoris : PlayerBase
     public override float Height => 40f;
     public float ShovelVel => 15;
     public float ShovelVelAir => 20;
-    public float ShovelRangeSq => 20 * 20;
+    public float ShovelRange => 20;
+    public float ShovelRangeSq => ShovelRange * ShovelRange;
 
     public override ColliderData ColliderDataFoot => new(ColliderData.ColliderFlags.Horizontal, 0, Height / 2, Width - 4);
 
@@ -32,6 +34,13 @@ public class PlayerBoris : PlayerBase
     public override Color Color => Color.OrangeRed;
 
     public override ControllerState CurrentInput => InputHandler.InputPlayerB;
+    
+    public void InputMovementLRGroundShovel()
+    {
+        float targetX = CurrentInput.LeftStick.X * GroundSpeed * 0.5f;
+        Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
+        Vel.X = System.Math.Clamp(Vel.X, -MaxSpeedX, MaxSpeedX);
+    }
 
     public override void Update()
     {
@@ -45,7 +54,7 @@ public class PlayerBoris : PlayerBase
         Vector2 left = new Vector2(-1, 0);
         Vector2 right = new Vector2(1, 0);
         if (StateMgr.IsState<StateJump>() || StateMgr.IsState<StateFall>())
-        {      
+        {
             if (base.Collider.IsWallCollisionL() && Vector2.Dot(CurrentInput.RightStick, left) >= 0.5)
             {
                 StateMgr.ChangeState<StateClimb>();
@@ -53,6 +62,31 @@ public class PlayerBoris : PlayerBase
             if (base.Collider.IsWallCollisionR() && Vector2.Dot(CurrentInput.RightStick, right) >= 0.5)
             {
                 StateMgr.ChangeState<StateClimb>();
+            }
+        }
+    }
+
+    public override void Draw()
+    {
+        base.Draw();
+
+        if (StateMgr.IsState<StateShovel>())
+        {
+            var sb = ActorGraphics.Instance.SpriteBatch;
+            Vector2 Dir = CurrentInput.RightStick;
+            Dir.Y *= -1;
+            sb.DrawLine(Pos, Pos + Dir * ShovelRange, Color.LightGray, 1.2f);
+        }
+        if (StateMgr.IsState<StateClimb>())
+        {
+            var sb = ActorGraphics.Instance.SpriteBatch;
+            if (base.Collider.IsWallCollisionR())
+            {
+                sb.DrawLine(Pos, Pos + new Vector2(ShovelRange, 0), Color.LightGray, 2f);
+            }
+            else if (base.Collider.IsWallCollisionL())
+            {
+                sb.DrawLine(Pos, Pos + new Vector2(-ShovelRange, 0), Color.LightGray, 2f);
             }
         }
     }
@@ -96,6 +130,10 @@ public class PlayerBoris : PlayerBase
 
         public override void Update(PlayerBoris b)
         {
+            b.InputMovementLRGroundShovel();
+            b.CommonAir();
+            b.MoveAndCollide();
+
             var a = PlayerBase.alexei;
             if (b.CurrentInput.RightStick.LengthSquared() >= 0.9)
             {

@@ -184,7 +184,7 @@ public abstract class PlayerBase : ActorBase
         }
     }
 
-    private void CommonAir()
+    protected void CommonAir()
     {
         Vel.Y += Gravity;
     }
