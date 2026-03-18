@@ -18,15 +18,15 @@ public struct ColliderData(ColliderData.ColliderFlags flags, float offsetX, floa
 
     public readonly bool IsVertical() => Flags.HasFlag(ColliderFlags.Vertical);
 
-    public readonly RectangleF GetRect()
+    public readonly LineSegment2D GetLine()
     {
         if (IsVertical())
         {
-            return new RectangleF(OffsetX, OffsetY - Size / 2, 0.001f, Size);
+            return new LineSegment2D(new(OffsetX, OffsetY - Size / 2), new(OffsetX, OffsetY + Size / 2));
         }
         else
         {
-            return new RectangleF(OffsetX - Size / 2, OffsetY, Size, 0.001f);
+            return new LineSegment2D(new(OffsetX - Size / 2, OffsetY), new(OffsetX + Size / 2, OffsetY));
         }
     }
 }

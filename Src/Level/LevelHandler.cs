@@ -17,7 +17,7 @@ public class LevelHandler()
 {
     private LevelData Data;
     private readonly TilemapSpriteBatchRenderer Renderer = new();
-    private List<RectangleF> CollisionData;
+    private List<BoundingBox2D> CollisionData;
 
     public void LoadLevel(string levelName)
     {
@@ -48,13 +48,13 @@ public class LevelHandler()
 
     public void DebugDrawCollision()
     {
-        foreach (var rect in GetCollision())
+        foreach (var bb in GetCollision())
         {
-            ActorGraphics.Instance.SpriteBatch.DrawRectangle(rect, Color.Red);
+            ActorGraphics.Instance.SpriteBatch.DrawRectangle(new(bb.Min, bb.Size), Color.Red);
         }
     }
 
-    public List<RectangleF> GetCollision(bool rebuild = false)
+    public List<BoundingBox2D> GetCollision(bool rebuild = false)
     {
         if (rebuild || CollisionData == null)
         {
@@ -64,7 +64,7 @@ public class LevelHandler()
         return CollisionData;
     }
 
-    RectangleF? GetTileCollision(TilemapTile tile)
+    BoundingBox2D? GetTileCollision(TilemapTile tile)
     {
         // TODO: maybe do some caching here?
         TilemapTileset tileset = Data.Map.Tilesets.GetTilesetForGid(tile.GlobalId);
@@ -81,15 +81,15 @@ public class LevelHandler()
         return null;
     }
 
-    private List<RectangleF> ComputeCollision()
+    private List<BoundingBox2D> ComputeCollision()
     {
-        List<RectangleF> res = [];
+        List<BoundingBox2D> res = [];
         var layer = Data.Map.Layers["main"] as TilemapTileLayer;
         foreach (TilemapTileEntry tile in layer.GetTiles())
         {
-            if (GetTileCollision(tile.Tile) is RectangleF coll)
+            if (GetTileCollision(tile.Tile) is BoundingBox2D coll)
             {
-                coll.Offset(tile.X * layer.TileWidth, tile.Y * layer.TileHeight);
+                coll = coll.Translate(new(tile.X * layer.TileWidth, tile.Y * layer.TileHeight));
                 res.Add(coll);
             }
         }

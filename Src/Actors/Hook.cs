@@ -31,7 +31,7 @@ public class Hook
         IsAttached = false;
     }
 
-    public void Update(ref Vector2 pos, ref Vector2 vel, List<RectangleF> tiles)
+    public void Update(ref Vector2 pos, ref Vector2 vel, List<BoundingBox2D> tiles)
     {
         if (!IsAttached) return;
 
@@ -58,7 +58,7 @@ public class Hook
         }
     }
 
-    private void CheckWrap(Vector2 playerPos, List<RectangleF> tiles)
+    private void CheckWrap(Vector2 playerPos, List<BoundingBox2D> tiles)
     {
         Vector2 anchor = ActiveAnchor;
         float bestT = float.MaxValue;
@@ -68,10 +68,10 @@ public class Hook
         {
             var tile = tiles[ti];
 
-            Vector2 tl = new(tile.Left, tile.Top);
-            Vector2 tr = new(tile.Right, tile.Top);
-            Vector2 bl = new(tile.Left, tile.Bottom);
-            Vector2 br = new(tile.Right, tile.Bottom);
+            Vector2 tl = new(tile.Min.X, tile.Min.Y);
+            Vector2 tr = new(tile.Max.X, tile.Min.Y);
+            Vector2 bl = new(tile.Min.X, tile.Max.Y);
+            Vector2 br = new(tile.Max.X, tile.Max.Y);
 
             // 4 edges: top, bottom, left, right
             CheckEdge(anchor, playerPos, tl, tr, tile, tiles, ref bestT, ref bestCorner);
@@ -95,7 +95,7 @@ public class Hook
     private static void CheckEdge(
         Vector2 anchor, Vector2 playerPos,
         Vector2 e0, Vector2 e1,
-        RectangleF tile, List<RectangleF> tiles,
+        BoundingBox2D tile, List<BoundingBox2D> tiles,
         ref float bestT, ref Vector2 bestCorner)
     {
         if (!SegmentIntersect(anchor, playerPos, e0, e1, out float t, out _))
@@ -143,15 +143,15 @@ public class Hook
         }
     }
 
-    private static bool IsInsideOtherTile(Vector2 point, RectangleF exclude, List<RectangleF> tiles)
+    private static bool IsInsideOtherTile(Vector2 point, BoundingBox2D exclude, List<BoundingBox2D> tiles)
     {
         const float eps = 0.5f;
         for (int i = 0; i < tiles.Count; i++)
         {
             var tile = tiles[i];
             if (tile.Equals(exclude)) continue;
-            if (point.X > tile.Left + eps && point.X < tile.Right - eps &&
-                point.Y > tile.Top + eps && point.Y < tile.Bottom - eps)
+            if (point.X > tile.Min.X + eps && point.X < tile.Max.X - eps &&
+                point.Y > tile.Min.Y + eps && point.Y < tile.Max.Y - eps)
                 return true;
         }
         return false;

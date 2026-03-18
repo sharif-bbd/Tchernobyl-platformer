@@ -84,33 +84,7 @@ public abstract class PlayerBase : ActorBase
 
     protected void ResolveX()
     {
-        Collider.WallLCollisionInfo = default;
-        Collider.WallRCollisionInfo = default;
-
-        foreach (RectangleF tile in GameState.Instance.Level.GetCollision())
-        {
-            var wallL = Collider.WallSensorL;
-            if (tile.Intersects(wallL))
-            {
-                float shift = tile.Right - wallL.Right;
-                if (!Collider.WallLCollisionInfo.WasCollided || shift > Collider.WallLCollisionInfo.ResolveShift)
-                {
-                    Collider.WallLCollisionInfo.ResolveShift = shift;
-                    Collider.WallLCollisionInfo.WasCollided = true;
-                }
-            }
-
-            var wallR = Collider.WallSensorR;
-            if (tile.Intersects(wallR))
-            {
-                float shift = tile.Left - wallR.Left;
-                if (!Collider.WallRCollisionInfo.WasCollided || shift < Collider.WallRCollisionInfo.ResolveShift)
-                {
-                    Collider.WallRCollisionInfo.ResolveShift = shift;
-                    Collider.WallRCollisionInfo.WasCollided = true;
-                }
-            }
-        }
+        Collider.CollisionCheckX();
 
         if (Collider.WallLCollisionInfo.WasCollided && Collider.WallRCollisionInfo.WasCollided)
         {
@@ -134,33 +108,7 @@ public abstract class PlayerBase : ActorBase
 
     protected void ResolveY()
     {
-        Collider.FootCollisionInfo = default;
-        Collider.HeadCollisionInfo = default;
-
-        foreach (RectangleF tile in GameState.Instance.Level.GetCollision())
-        {
-            var head = Collider.HeadSensor;
-            if (tile.Intersects(head))
-            {
-                float shift = tile.Bottom - head.Bottom;
-                if (!Collider.HeadCollisionInfo.WasCollided || shift > Collider.HeadCollisionInfo.ResolveShift)
-                {
-                    Collider.HeadCollisionInfo.ResolveShift = shift;
-                    Collider.HeadCollisionInfo.WasCollided = true;
-                }
-            }
-
-            var foot = Collider.FootSensor;
-            if (tile.Intersects(foot))
-            {
-                float shift = tile.Top - foot.Top;
-                if (!Collider.FootCollisionInfo.WasCollided || shift < Collider.FootCollisionInfo.ResolveShift)
-                {
-                    Collider.FootCollisionInfo.ResolveShift = shift;
-                    Collider.FootCollisionInfo.WasCollided = true;
-                }
-            }
-        }
+        Collider.CollisionCheckY();
 
         if (Collider.HeadCollisionInfo.WasCollided && Collider.FootCollisionInfo.WasCollided)
         {
