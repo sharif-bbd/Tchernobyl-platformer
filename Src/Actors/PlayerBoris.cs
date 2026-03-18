@@ -31,7 +31,7 @@ public class PlayerBoris : PlayerBase
     public override ColliderData ColliderDataHead => new(ColliderData.ColliderFlags.Horizontal, 0, -Height / 2, Width - 6);
     public override Color Color => Color.OrangeRed;
 
-    public override ControllerState CurrentInput => InputHandler.State.InputPlayerB;
+    public override ControllerState CurrentInput => InputHandler.InputPlayerB;
 
     public override void Update()
     {
@@ -44,11 +44,11 @@ public class PlayerBoris : PlayerBase
 
         Vector2 left = new Vector2(-1, 0);
         Vector2 right = new Vector2(1, 0);
-        if (base.Collider.IsWallCollisionL() && Vector2.Dot(CurrentInput.RightStick,left) >= 0.5)
+        if (base.Collider.IsWallCollisionL() && Vector2.Dot(CurrentInput.RightStick, left) >= 0.5)
         {
             StateMgr.ChangeState<StateClimb>();
         }
-        if (base.Collider.IsWallCollisionR() && Vector2.Dot(CurrentInput.RightStick,right) >= 0.5)
+        if (base.Collider.IsWallCollisionR() && Vector2.Dot(CurrentInput.RightStick, right) >= 0.5)
         {
             StateMgr.ChangeState<StateClimb>();
         }
@@ -70,7 +70,7 @@ public class PlayerBoris : PlayerBase
                     b.StateMgr.ChangeState<StateWalk>();
                 }
                 else
-                { 
+                {
                     b.StateMgr.ChangeState<StateFall>();
                 }
                 return;
@@ -78,8 +78,8 @@ public class PlayerBoris : PlayerBase
         }
 
         public override void ExitState(PlayerBoris b)
-        { 
-            
+        {
+
         }
     }
 

@@ -46,6 +46,9 @@ _ReSharper*/
 *.tiled-project
 *.tiled-session
 
+# Input history files
+InputHistory/*
+
 #Project files
 [Bb]uild/
 

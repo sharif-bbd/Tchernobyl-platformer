@@ -32,6 +32,7 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Update()
     {
+        InputStateHistory.AddCurrentState();
         if (InputHandler.GetFreshAny(InputAction.Pause) || (!Game.IsDebug && !Game.IsActive))
         {
             Game.screenManager.ShowScreen(new PausedScreen(Game));

@@ -31,8 +31,17 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
     public override void Update(GameTime gameTime)
     {
         InputHandler.SampleAndUpdate();
-        if (InputHandler.GetIntAny(InputAction.DebugSwapControls) == 30)
+        if (InputHandler.GetFreshAny(InputAction.DebugSwapControls))
             InputHandler.SwapControls();
+        if (InputHandler.GetFreshAny(InputAction.DebugInitInputDevices))
+            InputHandler.InitInputDevices();
+        if (InputHandler.GetFreshAny(InputAction.DebugPersistInputHistory))
+            InputStateHistory.PersistToFile("example");
+        if (InputHandler.GetFreshAny(InputAction.DebugToggleReplay))
+        {
+            InputHandler.StartReplay();
+            Game.screenManager.ShowScreen(new GameplayScreen(Game));
+        }
         Update();
     }
 

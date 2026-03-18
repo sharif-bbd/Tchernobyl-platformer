@@ -9,23 +9,19 @@ public struct ControllerState
     public Vector2 LeftStick { get; set; }
     public Vector2 RightStick { get; set; }
 
-    public ControllerState()
+    public ControllerState(int[] actions, Vector2 leftStick, Vector2 rightStick)
     {
-        Actions = new int[Enum.GetValues<InputAction>().Length];
-        LeftStick = Vector2.Zero;
-        RightStick = Vector2.Zero;
+        Actions = actions;
+        LeftStick = leftStick;
+        RightStick = rightStick;
     }
+    public ControllerState() : this(new int[Enum.GetValues(typeof(InputAction)).Length], Vector2.Zero, Vector2.Zero) { }
 
     public readonly bool GetBool(InputAction action) => Actions[(int)action] != 0;
     public readonly bool GetFresh(InputAction action) => Actions[(int)action] == 1;
     public readonly int GetInt(InputAction action) => Actions[(int)action];
 }
 
-
-public struct InputState
-{
-    public ControllerState InputPlayerA, InputPlayerB;
-}
 
 public enum InputAction
 {
@@ -35,10 +31,13 @@ public enum InputAction
     Jump,
     Trigger,
     Equip,
+    Grapple,
     MenuUp,
     MenuDown,
     MenuSelect,
     DebugReset,
     DebugSwapControls,
-    Grapple,
+    DebugInitInputDevices,
+    DebugPersistInputHistory,
+    DebugToggleReplay,
 }
