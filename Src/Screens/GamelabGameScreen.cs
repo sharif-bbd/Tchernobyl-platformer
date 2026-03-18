@@ -35,13 +35,6 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
             InputHandler.SwapControls();
         if (InputHandler.GetFreshAny(InputAction.DebugInitInputDevices))
             InputHandler.InitInputDevices();
-        if (InputHandler.GetFreshAny(InputAction.DebugPersistInputHistory))
-            InputStateHistory.PersistToFile("example");
-        if (InputHandler.GetFreshAny(InputAction.DebugToggleReplay))
-        {
-            InputHandler.StartReplay();
-            Game.screenManager.ShowScreen(new GameplayScreen(Game));
-        }
         Update();
     }
 

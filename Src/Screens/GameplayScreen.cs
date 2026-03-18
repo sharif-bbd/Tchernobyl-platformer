@@ -32,6 +32,16 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Update()
     {
+        if (InputHandler.GetFreshAny(InputAction.DebugPersistInputHistory))
+        {
+            InputStateHistory.PersistToFile("example");
+            Game.screenManager.ShowScreen(new GameplayScreen(Game));
+        }
+        if (InputHandler.GetFreshAny(InputAction.DebugToggleReplay))
+        {
+            InputHandler.StartReplay();
+            Game.screenManager.ShowScreen(new GameplayScreen(Game));
+        }
         InputStateHistory.AddCurrentState();
         if (InputHandler.GetFreshAny(InputAction.Pause) || (!Game.IsDebug && !Game.IsActive))
         {
