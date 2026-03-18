@@ -1,4 +1,4 @@
-using MonoGame.Extended.Tiled;
+using MonoGame.Extended.Tilemaps;
 
 namespace Gamelab.Level;
 
@@ -7,5 +7,5 @@ namespace Gamelab.Level;
 /// </summary>
 public class LevelData(string levelName)
 {
-    public TiledMap Map = GamelabGame.Instance.Content.Load<TiledMap>($"Levels/{levelName}");
+    public Tilemap Map = GamelabGame.Instance.Content.Load<Tilemap>($"Levels/{levelName}");
 }

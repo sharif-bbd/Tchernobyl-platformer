@@ -5,25 +5,32 @@ using Gamelab.Actors;
 using Gamelab.Core;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
-using MonoGame.Extended.Tiled;
-using MonoGame.Extended.Tiled.Renderers;
+using MonoGame.Extended.Tilemaps;
+using MonoGame.Extended.Tilemaps.Rendering;
 
 namespace Gamelab.Level;
 
 /// <summary>
 /// Handles drawing the level and actor collision with the level.
 /// </summary>
-public class LevelHandler(LevelData level)
+public class LevelHandler()
 {
-    private readonly LevelData Data = level;
-    private readonly TiledMapRenderer Renderer = new(GamelabGame.Instance.GraphicsDevice, level.Map);
+    private LevelData Data;
+    private readonly TilemapSpriteBatchRenderer Renderer = new();
     private List<RectangleF> CollisionData;
+
+    public void LoadLevel(string levelName)
+    {
+        Data = new LevelData(levelName);
+        Renderer.LoadTilemap(Data.Map);
+    }
 
     public void LoadActors()
     {
-        foreach (var obj in Data.Map.GetLayer<TiledMapObjectLayer>("actors").Objects)
+        var actorLayer = Data.Map.Layers["actors"] as TilemapObjectLayer;
+        foreach (var obj in actorLayer.Objects)
         {
-            int actorID = int.Parse(obj.Properties["ActorID"].Value);
+            int actorID = obj.Properties["ActorID"].AsInt();
             var spawnData = ActorSpawnList.Data[actorID];
             ActorBase actor = (ActorBase)Activator.CreateInstance(spawnData.ActorType);
             actor.Pos = obj.Position + spawnData.CenterOffset;
@@ -36,7 +43,7 @@ public class LevelHandler(LevelData level)
 
     public void Draw()
     {
-        Renderer.Draw(GameState.Instance.Camera.GetViewMatrix());
+        Renderer.Draw(ActorGraphics.Instance.SpriteBatch, GameState.Instance.Camera);
     }
 
     public void DebugDrawCollision()
@@ -57,22 +64,16 @@ public class LevelHandler(LevelData level)
         return CollisionData;
     }
 
-    RectangleF? GetTileCollision(TiledMapTile tile)
+    RectangleF? GetTileCollision(TilemapTile tile)
     {
-        if (tile.IsBlank)
-        {
-            return null;
-        }
-
         // TODO: maybe do some caching here?
-        TiledMapTileset tileset = Data.Map.GetTilesetByTileGlobalIdentifier(tile.GlobalIdentifier);
+        TilemapTileset tileset = Data.Map.Tilesets.GetTilesetForGid(tile.GlobalId);
         Debug.Assert(tileset != null);
-        int firstGid = Data.Map.GetTilesetFirstGlobalIdentifier(tileset);
-        int localId = tile.GlobalIdentifier - firstGid;
-        var tilesetTile = tileset.Tiles.Find(x => x.LocalTileIdentifier == localId);
-        foreach (var obj in tilesetTile.Objects)
+        int localId = tile.GlobalId - tileset.FirstGlobalId;
+        var tilesetTile = tileset.GetTileData(localId);
+        foreach (var obj in tilesetTile.CollisionObjects)
         {
-            if (obj is TiledMapRectangleObject rect)
+            if (obj is TilemapRectangleObject rect)
             {
                 return new(rect.Position, rect.Size);
             }
@@ -83,10 +84,10 @@ public class LevelHandler(LevelData level)
     private List<RectangleF> ComputeCollision()
     {
         List<RectangleF> res = [];
-        var layer = Data.Map.GetLayer<TiledMapTileLayer>("main");
-        foreach (TiledMapTile tile in layer.Tiles)
+        var layer = Data.Map.Layers["main"] as TilemapTileLayer;
+        foreach (TilemapTileEntry tile in layer.GetTiles())
         {
-            if (GetTileCollision(tile) is RectangleF coll)
+            if (GetTileCollision(tile.Tile) is RectangleF coll)
             {
                 coll.Offset(tile.X * layer.TileWidth, tile.Y * layer.TileHeight);
                 res.Add(coll);
