@@ -28,5 +28,18 @@
 66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,69,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,7,2,2,2,7,2,2,2,7,2,2,2,7,2,2,2,7,2,2,2,2,2,2,2,2,2,2,2,2,2,2,70
 </data>
  </layer>
- <objectgroup color="#aaff00" id="2" name="actors" tintcolor="#aa0000"/>
+ <objectgroup color="#aaff00" id="2" name="actors" tintcolor="#aa0000">
+  <object id="8" name="Alexei" type="Actor" x="360" y="336">
+   <properties>
+    <property name="ActorID" type="int" propertytype="ActorID" value="1"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="10" name="Boris" type="Actor" x="168" y="192">
+   <properties>
+    <property name="ActorID" type="int" propertytype="ActorID" value="2"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
 </map>

@@ -43,7 +43,6 @@ _ReSharper*/
 [Tt]est[Rr]esult*
 
 # Tiled temporary files
-*.tiled-project
 *.tiled-session
 
 # Input history files

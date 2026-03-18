@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using Gamelab.Actors;
 
 namespace Gamelab.Core;
 
@@ -20,5 +23,12 @@ public class ActorManager
         {
             actor.Draw();
         }
+    }
+
+    public static ActorBase GetActor(string actorClassName)
+    {
+        Type type = Type.GetType($"Gamelab.Actors.{actorClassName}");
+        Debug.Assert(type != null, $"Actor class \"{actorClassName}\" not found.");
+        return (ActorBase)Activator.CreateInstance(type);
     }
 }

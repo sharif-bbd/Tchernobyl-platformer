@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Gamelab.Actors;
@@ -17,6 +18,18 @@ public class LevelHandler(LevelData level)
     private readonly LevelData Data = level;
     private readonly TiledMapRenderer Renderer = new(GamelabGame.Instance.GraphicsDevice, level.Map);
     private List<RectangleF> CollisionData;
+
+    public void LoadActors()
+    {
+        foreach (var obj in Data.Map.GetLayer<TiledMapObjectLayer>("actors").Objects)
+        {
+            int actorID = int.Parse(obj.Properties["ActorID"].Value);
+            var spawnData = ActorSpawnList.Data[actorID];
+            ActorBase actor = (ActorBase)Activator.CreateInstance(spawnData.ActorType);
+            actor.Pos = obj.Position + spawnData.CenterOffset;
+            GameState.Instance.ActorManager.actors.Add(actor);
+        }
+    }
 
     public void Draw()
     {
