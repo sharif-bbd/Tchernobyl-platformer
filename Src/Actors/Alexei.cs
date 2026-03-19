@@ -40,19 +40,21 @@ public class Alexei : Character
     public float GrappleSwingGravity => 0.6f;
     public float GrappleRayStep => 2f;
 
+    private void InputMovement()
+    {
+        float targetX = CurrentInput.LeftStick.X * AirSpeed;
+        Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
+    }
+
     public override void Update()
     {
-        if (!Hook.IsAttached && CurrentInput.GetFresh(InputAction.Grapple))
+        // Enter aim state when right stick is pushed — from any state except already aiming
+        if (!StateMgr.IsState<StateAim>() &&
+            CurrentInput.RightStick.LengthSquared() >= 0.25f)
         {
-            Vector2 aimDir = new(CurrentInput.LeftStick.X, -CurrentInput.LeftStick.Y);
-            if (aimDir.LengthSquared() >= 0.01f)
-            {
-                if (TryFindGrappleTarget(aimDir, out Vector2 target))
-                {
-                    Hook.Attach(target, Pos);
-                    StateMgr.ChangeState<StateGrapple>();
-                }
-            }
+            if (Hook.IsAttached)
+                Hook.Detach();
+            StateMgr.ChangeState<StateAim>();
         }
 
         base.Update();
@@ -61,6 +63,14 @@ public class Alexei : Character
     public override void Draw()
     {
         base.Draw();
+
+        // Draw aim line while aiming (inverted / slingshot direction)
+        if (StateMgr.IsState<StateAim>())
+        {
+            var sb = ActorGraphics.Instance.SpriteBatch;
+            Vector2 dir = new(-CurrentInput.RightStick.X, CurrentInput.RightStick.Y);
+            sb.DrawLine(Pos, Pos + dir * GrappleRange, Color.LightGray, 1.2f);
+        }
 
         if (Hook.IsAttached)
         {
@@ -104,6 +114,50 @@ public class Alexei : Character
         return false;
     }
 
+    public class StateAim : StateImpl<Alexei>
+    {
+        private Vector2 lastExtreme;
+
+        public override void EnterState(Alexei a)
+        {
+            lastExtreme = Vector2.Zero;
+        }
+
+        public override void Update(Alexei a)
+        {
+            // Normal movement + physics while aiming
+            a.InputMovement();
+            a.CommonAir();
+            a.MoveAndCollide();
+
+            // Track extreme stick direction
+            if (a.CurrentInput.RightStick.LengthSquared() >= 0.81f)
+            {
+                lastExtreme = a.CurrentInput.RightStick;
+                lastExtreme.Normalize();
+            }
+
+            // Release stick: fire grapple in inverted direction (slingshot)
+            if (a.CurrentInput.RightStick.LengthSquared() <= 0.01f)
+            {
+                Vector2 aimDir = new(-lastExtreme.X, lastExtreme.Y);
+
+                if (lastExtreme != Vector2.Zero && a.TryFindGrappleTarget(aimDir, out Vector2 target))
+                {
+                    a.Hook.Attach(target, a.Pos);
+                    a.StateMgr.ChangeState<StateGrapple>();
+                }
+                else if (a.OnGround)
+                    a.StateMgr.ChangeState<StateWalk>();
+                else
+                    a.StateMgr.ChangeState<StateFall>();
+                return;
+            }
+        }
+
+        public override void ExitState(Alexei a) { }
+    }
+
     public class StateGrapple : StateImpl<Alexei>
     {
         public override void EnterState(Alexei a)
@@ -114,8 +168,8 @@ public class Alexei : Character
 
         public override void Update(Alexei a)
         {
-            // Release grapple
-            if (!a.CurrentInput.GetBool(InputAction.Grapple))
+            // Jump off grapple with a boost
+            if (a.CurrentInput.GetFresh(InputAction.Jump))
             {
                 a.Hook.Detach();
                 a.StateMgr.ChangeState<StateFall>();

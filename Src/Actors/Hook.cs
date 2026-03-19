@@ -46,6 +46,10 @@ public class Hook
         Vector2 diff = pos - anchor;
         float dist = diff.Length();
 
+        // Rope can shorten but never lengthen
+        if (dist < ActiveLength)
+            ActiveLength = dist;
+
         if (dist > ActiveLength && dist > 0f)
         {
             Vector2 dir = diff / dist;
