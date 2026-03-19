@@ -1,5 +1,5 @@
 using Gamelab.Core;
-using Hexa.NET.ImGui;
+using Gamelab.ImGuiIntegration;
 using Microsoft.Xna.Framework;
 
 namespace Gamelab.Actors;
@@ -16,7 +16,7 @@ public abstract class ActorBase : IActor
 
     public virtual void ImGuiDebug()
     {
-        ImGui.Text($"Pos: ({Pos.X:F1}, {Pos.Y:F1})");
-        ImGui.Text($"Vel: ({Vel.X:F1}, {Vel.Y:F1})");
+        ImGui.DragFloat2("Position", ref Pos);
+        ImGui.DragFloat2("Velocity", ref Vel);
     }
 }
