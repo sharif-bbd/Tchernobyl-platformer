@@ -17,8 +17,6 @@ namespace Gamelab.Core;
 public class Level
 {
     public Tilemap Tilemap;
-    public Vector2 SpawnpointAlexei;
-    public Vector2 SpawnpointBoris;
 
     private readonly TilemapSpriteBatchRenderer Renderer = new();
     private List<BoundingBox2D> CollisionData;
@@ -27,18 +25,20 @@ public class Level
     {
         Tilemap = GamelabGame.Instance.Content.Load<Tilemap>($"Levels/{levelName}");
         Renderer.LoadTilemap(Tilemap);
-
-        var actorLayer = Tilemap.Layers["actors"] as TilemapObjectLayer;
-        SpawnpointAlexei = actorLayer.Objects.Single(o => o.Name == "Alexei").Position;
-        SpawnpointBoris = actorLayer.Objects.Single(o => o.Name == "Boris").Position;
-        SpawnpointAlexei.Y -= GameState.Instance.Alexei.Height / 2;
-        SpawnpointBoris.Y -= GameState.Instance.Boris.Height / 2;
     }
 
     public void SpawnActors()
     {
-        GameState.Instance.Alexei.Pos = SpawnpointAlexei;
-        GameState.Instance.Boris.Pos = SpawnpointBoris;
+        var actorLayer = Tilemap.Layers["actors"] as TilemapObjectLayer;
+
+        foreach (var obj in actorLayer.Objects)
+        {
+            int actorID = obj.Properties["ActorID"].AsInt();
+            var spawnData = ActorSpawnList.Data[actorID];
+            ActorBase actor = (ActorBase)Activator.CreateInstance(spawnData.ActorType);
+            actor.Pos = obj.Position + spawnData.CenterOffset;
+            GameState.Instance.ActorManager.actors.Add(actor);
+        }
     }
 
     public int GetWidth() => Tilemap.Width * Tilemap.TileWidth;

@@ -7,7 +7,7 @@ using MonoGame.Extended;
 
 namespace Gamelab.Actors;
 
-public class Alexei : Character
+public class PlayerAlexei : PlayerBase
 {
     public override float GroundSpeed => 3f;
     public override float AirSpeed => 3.5f;
@@ -39,6 +39,11 @@ public class Alexei : Character
     public float GrappleRange => 160f;
     public float GrappleSwingGravity => 0.6f;
     public float GrappleRayStep => 2f;
+
+    public PlayerAlexei()
+    {
+        GameState.Instance.Alexei = this;
+    }
 
     private void InputMovement()
     {
@@ -114,16 +119,16 @@ public class Alexei : Character
         return false;
     }
 
-    public class StateAim : StateImpl<Alexei>
+    public class StateAim : StateImpl<PlayerAlexei>
     {
         private Vector2 lastExtreme;
 
-        public override void EnterState(Alexei a)
+        public override void EnterState(PlayerAlexei a)
         {
             lastExtreme = Vector2.Zero;
         }
 
-        public override void Update(Alexei a)
+        public override void Update(PlayerAlexei a)
         {
             // Normal movement + physics while aiming
             a.InputMovement();
@@ -155,18 +160,18 @@ public class Alexei : Character
             }
         }
 
-        public override void ExitState(Alexei a) { }
+        public override void ExitState(PlayerAlexei a) { }
     }
 
-    public class StateGrapple : StateImpl<Alexei>
+    public class StateGrapple : StateImpl<PlayerAlexei>
     {
-        public override void EnterState(Alexei a)
+        public override void EnterState(PlayerAlexei a)
         {
             a.OnGround = false;
             a.Coyote = 0;
         }
 
-        public override void Update(Alexei a)
+        public override void Update(PlayerAlexei a)
         {
             // Jump off grapple with a boost
             if (a.CurrentInput.GetFresh(InputAction.Jump))
@@ -192,7 +197,7 @@ public class Alexei : Character
             }
         }
 
-        public override void ExitState(Alexei a)
+        public override void ExitState(PlayerAlexei a)
         {
             a.Hook.Detach();
         }

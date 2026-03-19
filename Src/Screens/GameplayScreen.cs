@@ -63,9 +63,7 @@ public class GameplayScreen : GamelabGameScreen
         float pos_y = (pos_alexei.Y + pos_boris.Y) / 2;
         GameState.Instance.CameraPosition = new Vector2(pos_x, pos_y);
 
-        //gameState.ActorManager.Update();
-        GameState.Instance.Alexei.Update();
-        GameState.Instance.Boris.Update();
+        gameState.ActorManager.Update();
     }
 
     protected override void Draw()
@@ -82,9 +80,7 @@ public class GameplayScreen : GamelabGameScreen
         {
             gameState.ActiveLevel.DebugDrawCollision();
         }
-        //gameState.ActorManager.Draw();
-        gameState.Alexei.Draw();
-        gameState.Boris.Draw();
+        gameState.ActorManager.Draw();
         spriteBatch.End();
     }
 }

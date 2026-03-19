@@ -21,8 +21,10 @@ public class GameState
 
     public ulong Frame { get; private set; }
 
-    public Alexei Alexei = new();
-    public Boris Boris = new();
+    public ActorManager ActorManager = new();
+    public PlayerAlexei Alexei;
+    public PlayerBoris Boris;
+
     public Queue<Level> Levels = new();
     public Level ActiveLevel => Levels.First();
 
