@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Gamelab.Core;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 
@@ -9,172 +10,182 @@ public class Hook
 {
     private readonly List<Vector2> _anchors = new();
     private readonly List<int> _wrapSigns = new();
+    public float Length { get; private set; }
+    public bool Attached { get; private set; }
+    private const float MaxGrappleDist = 160f;
+    private const float EPS = 0.01f;
 
-    public float ActiveLength { get; private set; }
-    public bool IsAttached { get; private set; }
-    public Vector2 ActiveAnchor => _anchors[^1];
-    public IReadOnlyList<Vector2> Anchors => _anchors;
+    private Vector2 Anchor => _anchors[^1];
+    private static PlayerAlexei Alexei => GameState.Instance.Alexei;
+    private static List<BoundingBox2D> Tiles => GameState.Instance.ActiveLevel.GetCollision();
 
-    public void Attach(Vector2 target, Vector2 playerPos)
+    public void Grapple(Vector2 dir)
     {
+        float len = dir.Length();
+        if (len < EPS) return;
+        dir /= len;
+
+        var segment = new LineSegment2D(Alexei.Pos, Alexei.Pos + dir * MaxGrappleDist);
+        float bestT = float.MaxValue;
+
+        foreach (var tile in Tiles)
+        {
+            if (segment.Intersects(tile, out float? tMin, out _) && tMin.HasValue && tMin.Value < bestT)
+            {
+                bestT = tMin.Value;
+            }
+        }
+
+        if (bestT >= float.MaxValue) return;
+
+        Vector2 hookPoint = Vector2.Lerp(segment.Start, segment.End, bestT) - dir * EPS;
+
+        Attached = true;
         _anchors.Clear();
         _wrapSigns.Clear();
-        _anchors.Add(target);
-        ActiveLength = Vector2.Distance(target, playerPos);
-        IsAttached = true;
+        _anchors.Add(hookPoint);
+        Length = Vector2.Distance(hookPoint, Alexei.Pos);
     }
 
-    public void Detach()
+    public void Ungrapple()
     {
+        Attached = false;
         _anchors.Clear();
         _wrapSigns.Clear();
-        IsAttached = false;
     }
 
-    public void Update(ref Vector2 pos, ref Vector2 vel, List<BoundingBox2D> tiles)
+    public void Update()
     {
-        if (!IsAttached) return;
+        if (!Attached) return;
 
-        CheckUnwrap(pos);
-        CheckWrap(pos, tiles);
-        ApplyConstraint(ref pos, ref vel);
+        CheckUnwrap();
+        CheckWrap();
+        ApplyConstraint();
     }
 
-    private void ApplyConstraint(ref Vector2 pos, ref Vector2 vel)
+    public void Draw()
     {
-        Vector2 anchor = ActiveAnchor;
-        Vector2 diff = pos - anchor;
+        if (!Attached) return;
+
+        var sb = ActorGraphics.Instance.SpriteBatch;
+
+        for (int i = 0; i < _anchors.Count - 1; i++)
+        {
+            sb.DrawLine(_anchors[i], _anchors[i + 1], Color.White, 2f);
+        }
+        sb.DrawLine(_anchors[^1], Alexei.Pos, Color.White, 2f);
+
+        sb.FillRectangle(_anchors[0].X - 3, _anchors[0].Y - 3, 6, 6, Color.White);
+    }
+
+    private void ApplyConstraint()
+    {
+        Vector2 anchor = Anchor;
+        Vector2 diff = Alexei.Pos - anchor;
         float dist = diff.Length();
 
-        // Rope can shorten but never lengthen
-        if (dist < ActiveLength)
-            ActiveLength = dist;
+        if (dist < Length)
+        {
+            Length = dist;
+        }
 
-        if (dist > ActiveLength && dist > 0f)
+        if (dist > Length && dist > EPS)
         {
             Vector2 dir = diff / dist;
-            pos = anchor + dir * ActiveLength;
+            Alexei.Pos = anchor + dir * Length;
 
-            // Remove radial velocity, keep tangential (pendulum behavior)
-            float radialSpeed = Vector2.Dot(vel, dir);
+            float radialSpeed = Vector2.Dot(Alexei.Vel, dir);
             if (radialSpeed > 0f)
-                vel -= dir * radialSpeed;
+            {
+                Alexei.Vel -= dir * radialSpeed;
+            }
         }
     }
 
-    private void CheckWrap(Vector2 playerPos, List<BoundingBox2D> tiles)
+    private void CheckWrap()
     {
-        Vector2 anchor = ActiveAnchor;
+        var ropeSegment = new LineSegment2D(Anchor, Alexei.Pos);
         float bestT = float.MaxValue;
         Vector2 bestCorner = default;
 
-        for (int ti = 0; ti < tiles.Count; ti++)
+        var corners = new Vector2[4];
+        foreach (var tile in Tiles)
         {
-            var tile = tiles[ti];
+            tile.GetCorners(corners);
+            LineSegment2D[] edges = [
+                new(corners[0], corners[1]),
+                new(corners[2], corners[3]),
+                new(corners[0], corners[3]),
+                new(corners[1], corners[2]),
+            ];
 
-            Vector2 tl = new(tile.Min.X, tile.Min.Y);
-            Vector2 tr = new(tile.Max.X, tile.Min.Y);
-            Vector2 bl = new(tile.Min.X, tile.Max.Y);
-            Vector2 br = new(tile.Max.X, tile.Max.Y);
+            foreach (var edge in edges)
+            {
+                if (!ropeSegment.Intersects(edge, out float? t, out _, out _))
+                    continue;
+                if (!t.HasValue || t.Value <= EPS || t.Value >= 1f - EPS || t.Value >= bestT)
+                    continue;
 
-            // 4 edges: top, bottom, left, right
-            CheckEdge(anchor, playerPos, tl, tr, tile, tiles, ref bestT, ref bestCorner);
-            CheckEdge(anchor, playerPos, bl, br, tile, tiles, ref bestT, ref bestCorner);
-            CheckEdge(anchor, playerPos, tl, bl, tile, tiles, ref bestT, ref bestCorner);
-            CheckEdge(anchor, playerPos, tr, br, tile, tiles, ref bestT, ref bestCorner);
+                Vector2 ropeDir = Alexei.Pos - Anchor;
+                Vector2 tileCenter = tile.Center;
+                float centerSide = Cross(ropeDir, tileCenter - Anchor);
+                float side0 = Cross(ropeDir, edge.Start - Anchor);
+                Vector2 corner = MathF.Sign(side0) != MathF.Sign(centerSide) ? edge.Start : edge.End;
+
+                // not nessecary if tiles dont overlap (is n^2)
+                if (IsInsideOtherTile(corner, tile))
+                    continue;
+
+                bestT = t.Value;
+                bestCorner = corner;
+            }
         }
 
         if (bestT < float.MaxValue)
         {
-            float usedLength = Vector2.Distance(anchor, bestCorner);
-            ActiveLength = MathF.Max(ActiveLength - usedLength, 1f);
+            float usedLength = Vector2.Distance(Anchor, bestCorner);
+            Length = MathF.Max(Length - usedLength, 1f);
 
-            Vector2 prevDir = bestCorner - anchor;
-            Vector2 nextDir = playerPos - bestCorner;
-            _wrapSigns.Add(Math.Sign(Cross(prevDir, nextDir)));
+            Vector2 prevDir = bestCorner - Anchor;
+            Vector2 nextDir = Alexei.Pos - bestCorner;
+
             _anchors.Add(bestCorner);
+            _wrapSigns.Add(Math.Sign(Cross(prevDir, nextDir)));
         }
     }
 
-    private static void CheckEdge(
-        Vector2 anchor, Vector2 playerPos,
-        Vector2 e0, Vector2 e1,
-        BoundingBox2D tile, List<BoundingBox2D> tiles,
-        ref float bestT, ref Vector2 bestCorner)
+    private void CheckUnwrap()
     {
-        if (!SegmentIntersect(anchor, playerPos, e0, e1, out float t, out _))
-            return;
-        if (t <= 0.01f || t >= 0.99f || t >= bestT)
-            return;
+        Vector2 playerPos = Alexei.Pos;
 
-        // Pick the corner on the opposite side of the rope from the tile center.
-        // The rope wraps around the "outer" corner of the tile.
-        Vector2 ropeDir = playerPos - anchor;
-        Vector2 tileCenter = new(tile.Center.X, tile.Center.Y);
-        float centerSide = Cross(ropeDir, tileCenter - anchor);
-        float side0 = Cross(ropeDir, e0 - anchor);
-        Vector2 corner = MathF.Sign(side0) != MathF.Sign(centerSide) ? e0 : e1;
-
-        // Skip corners that are buried inside adjacent tiles
-        if (IsInsideOtherTile(corner, tile, tiles))
-            return;
-
-        bestT = t;
-        bestCorner = corner;
-    }
-
-    private void CheckUnwrap(Vector2 playerPos)
-    {
-        // Unwrap as many layers as needed (player may swing past multiple wraps in one frame)
         while (_anchors.Count >= 2)
         {
             Vector2 current = _anchors[^1];
             Vector2 prev = _anchors[^2];
             int wrapSign = _wrapSigns[^1];
 
-            Vector2 prevDir = current - prev;
-            Vector2 nextDir = playerPos - current;
-            int currentSign = Math.Sign(Cross(prevDir, nextDir));
-
+            int currentSign = Math.Sign(Cross(current - prev, playerPos - current));
             if (currentSign == wrapSign || currentSign == 0)
                 break;
 
-            // Winding direction reversed — unwrap this anchor
-            float removedLength = Vector2.Distance(prev, current);
-            ActiveLength += removedLength;
+            Length += Vector2.Distance(prev, current);
             _anchors.RemoveAt(_anchors.Count - 1);
             _wrapSigns.RemoveAt(_wrapSigns.Count - 1);
         }
     }
 
-    private static bool IsInsideOtherTile(Vector2 point, BoundingBox2D exclude, List<BoundingBox2D> tiles)
+    private static bool IsInsideOtherTile(Vector2 point, BoundingBox2D exclude)
     {
-        const float eps = 0.5f;
-        for (int i = 0; i < tiles.Count; i++)
+        foreach (var tile in Tiles)
         {
-            var tile = tiles[i];
             if (tile.Equals(exclude)) continue;
-            if (point.X > tile.Min.X + eps && point.X < tile.Max.X - eps &&
-                point.Y > tile.Min.Y + eps && point.Y < tile.Max.Y - eps)
-                return true;
+            if (point.X > tile.Min.X + 0.5f && point.X < tile.Max.X - 0.5f && point.Y > tile.Min.Y + 0.5f && point.Y < tile.Max.Y - 0.5f) return true;
         }
         return false;
     }
 
     private static float Cross(Vector2 a, Vector2 b)
-        => a.X * b.Y - a.Y * b.X;
-
-    private static bool SegmentIntersect(Vector2 a1, Vector2 a2, Vector2 b1, Vector2 b2, out float t, out float u)
     {
-        t = u = 0f;
-        Vector2 d1 = a2 - a1;
-        Vector2 d2 = b2 - b1;
-        float denom = d1.X * d2.Y - d1.Y * d2.X;
-        if (MathF.Abs(denom) < 1e-8f) return false;
-
-        Vector2 d = b1 - a1;
-        t = (d.X * d2.Y - d.Y * d2.X) / denom;
-        u = (d.X * d1.Y - d.Y * d1.X) / denom;
-        return t > 0f && t < 1f && u >= 0f && u <= 1f;
+        return a.X * b.Y - a.Y * b.X;
     }
 }
