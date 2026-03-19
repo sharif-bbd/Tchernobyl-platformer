@@ -12,17 +12,14 @@ public static class Program
     static GamelabGame game;
     static Thread cicdTestThread;
     static Logger logger = new("Program");
-    public static bool IsDebugMode { get; private set; }
 
     [STAThread]
     static void Main(string[] args)
     {
 #if DEBUG
         var runMode = RunMode.Debug;
-        IsDebugMode = true;
 #else
         var runMode = RunMode.Release;
-        IsDebugMode = false;
 #endif
 
         var cmd = new RootCommand();

@@ -60,7 +60,7 @@ public abstract class PlayerBase : ActorBase
         base.Draw();
         ActorGraphics.Instance.SpriteBatch.FillRectangle(Pos.X - Width / 2, Pos.Y - Height / 2, Width, Height, Color);
 
-        if (Program.IsDebugMode)
+        if (GamelabGame.Instance.IsDebug)
         {
             Collider.DebugRender();
         }

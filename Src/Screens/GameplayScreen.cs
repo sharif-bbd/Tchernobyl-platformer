@@ -76,7 +76,7 @@ public class GameplayScreen : GamelabGameScreen
         gameState.ActiveLevel.Draw();
 
         spriteBatch.Begin(transformMatrix: gameState.Camera.GetViewMatrix());
-        if (Program.IsDebugMode)
+        if (GamelabGame.Instance.IsDebug)
         {
             gameState.ActiveLevel.DebugDrawCollision();
         }
