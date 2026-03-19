@@ -3,7 +3,7 @@ using HexaImGui = Hexa.NET.ImGui.ImGui;
 
 namespace Gamelab.ImGuiIntegration;
 
-partial class ImGui
+public static class ImGuiExtensions
 {
     public static bool DragFloat2(string label, ref Vector2 vec)
     {

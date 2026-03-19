@@ -16,7 +16,7 @@ public abstract class ActorBase : IActor
 
     public virtual void ImGuiDebug()
     {
-        ImGui.DragFloat2("Position", ref Pos);
-        ImGui.DragFloat2("Velocity", ref Vel);
+        ImGuiExtensions.DragFloat2("Position", ref Pos);
+        ImGuiExtensions.DragFloat2("Velocity", ref Vel);
     }
 }
