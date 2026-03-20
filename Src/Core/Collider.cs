@@ -4,9 +4,9 @@ using MonoGame.Extended;
 
 namespace Gamelab.Core;
 
-public class Collider(ActorBase owner, ColliderData foot, ColliderData wallL, ColliderData wallR, ColliderData head)
+public class Collider(LevelActor owner, ColliderData foot, ColliderData wallL, ColliderData wallR, ColliderData head)
 {
-    public readonly ActorBase Owner = owner;
+    public readonly LevelActor Owner = owner;
     public readonly ColliderData FootSensorData = foot;
     public readonly ColliderData WallSensorDataL = wallL;
     public readonly ColliderData WallSensorDataR = wallR;

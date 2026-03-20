@@ -35,7 +35,7 @@ public class Level
         {
             int actorID = obj.Properties["ActorID"].AsInt();
             var spawnData = ActorSpawnList.Data[actorID];
-            ActorBase actor = (ActorBase)Activator.CreateInstance(spawnData.ActorType);
+            LevelActor actor = (LevelActor)Activator.CreateInstance(spawnData.ActorType);
             actor.Pos = obj.Position + spawnData.CenterOffset;
             GameState.Instance.ActorManager.actors.Add(actor);
         }

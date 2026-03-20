@@ -42,10 +42,10 @@ public class ActorManager
         }
     }
 
-    public static ActorBase GetActor(string actorClassName)
+    public static LevelActor GetActor(string actorClassName)
     {
         Type type = Type.GetType($"Gamelab.Actors.{actorClassName}");
         Debug.Assert(type != null, $"Actor class \"{actorClassName}\" not found.");
-        return (ActorBase)Activator.CreateInstance(type);
+        return (LevelActor)Activator.CreateInstance(type);
     }
 }

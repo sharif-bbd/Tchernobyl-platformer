@@ -7,7 +7,7 @@ using MonoGame.Extended;
 
 namespace Gamelab.Actors;
 
-public abstract class PlayerBase : ActorBase
+public abstract class PlayerBase : LevelActor
 {
     public readonly StateMgr<PlayerBase> StateMgr;
 
