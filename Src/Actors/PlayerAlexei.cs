@@ -61,17 +61,17 @@ public class PlayerAlexei : PlayerBase
         Hook.Draw();
     }
 
-    public static readonly State<PlayerAlexei> StateAim = new("Aim");
-    public static readonly State<PlayerAlexei> StateGrapple = new("Grapple");
+    public static readonly State<PlayerAlexei> StateAim = new();
+    public static readonly State<PlayerAlexei> StateGrapple = new();
 
     private Vector2 lastExtreme;
 
-    public void EnterState_Aim()
+    public void Enter_StateAim()
     {
         lastExtreme = Vector2.Zero;
     }
 
-    public void Update_Aim()
+    public void Update_StateAim()
     {
         InputMovement();
         CommonAir();
@@ -105,15 +105,15 @@ public class PlayerAlexei : PlayerBase
         }
     }
 
-    public void ExitState_Aim() { }
+    public void Exit_StateAim() { }
 
-    public void EnterState_Grapple()
+    public void Enter_StateGrapple()
     {
         OnGround = false;
         Coyote = 0;
     }
 
-    public void Update_Grapple()
+    public void Update_StateGrapple()
     {
         if (CurrentInput.GetFresh(InputAction.Jump))
         {
@@ -133,7 +133,7 @@ public class PlayerAlexei : PlayerBase
         }
     }
 
-    public void ExitState_Grapple()
+    public void Exit_StateGrapple()
     {
         Hook.Ungrapple();
     }

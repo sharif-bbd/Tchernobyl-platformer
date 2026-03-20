@@ -157,14 +157,14 @@ public abstract class PlayerBase : ActorBase
         ResolveY();
     }
 
-    public static readonly State<PlayerBase> StateIdle = new("Idle");
-    public static readonly State<PlayerBase> StateJump = new("Jump");
-    public static readonly State<PlayerBase> StateWalk = new("Walk");
-    public static readonly State<PlayerBase> StateFall = new("Fall");
+    public static readonly State<PlayerBase> StateIdle = new();
+    public static readonly State<PlayerBase> StateJump = new();
+    public static readonly State<PlayerBase> StateWalk = new();
+    public static readonly State<PlayerBase> StateFall = new();
 
-    public virtual void EnterState_Idle() { }
+    public virtual void Enter_StateIdle() { }
 
-    public virtual void Update_Idle()
+    public virtual void Update_StateIdle()
     {
         CommonAir();
         MoveAndCollide();
@@ -183,16 +183,16 @@ public abstract class PlayerBase : ActorBase
         }
     }
 
-    public virtual void ExitState_Idle() { }
+    public virtual void Exit_StateIdle() { }
 
-    public virtual void EnterState_Jump()
+    public virtual void Enter_StateJump()
     {
         OnGround = false;
         Coyote = 0;
         Vel.Y = JumpVelocity;
         JumpBoost = JumpBoostFrames;
     }
-    public virtual void Update_Jump()
+    public virtual void Update_StateJump()
     {
         if (!CurrentInput.GetBool(InputAction.Jump))
         {
@@ -213,14 +213,14 @@ public abstract class PlayerBase : ActorBase
             StateMgr.ChangeState(StateWalk);
         }
     }
-    public virtual void ExitState_Jump() { }
+    public virtual void Exit_StateJump() { }
 
-    public virtual void EnterState_Fall()
+    public virtual void Enter_StateFall()
     {
         Coyote = CoyoteFrames;
     }
 
-    public virtual void Update_Fall()
+    public virtual void Update_StateFall()
     {
         if (Coyote > 0)
         {
@@ -242,10 +242,10 @@ public abstract class PlayerBase : ActorBase
         }
     }
 
-    public virtual void ExitState_Fall() { }
+    public virtual void Exit_StateFall() { }
 
-    public virtual void EnterState_Walk() { }
-    public virtual void Update_Walk()
+    public virtual void Enter_StateWalk() { }
+    public virtual void Update_StateWalk()
     {
         InputMovementLRGround();
         CommonAir();
@@ -260,7 +260,7 @@ public abstract class PlayerBase : ActorBase
             StateMgr.ChangeState(StateJump);
         }
     }
-    public virtual void ExitState_Walk() { }
+    public virtual void Exit_StateWalk() { }
 
     public void ResetTo(Vector2 position)
     {

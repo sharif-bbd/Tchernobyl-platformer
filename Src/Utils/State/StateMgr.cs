@@ -25,9 +25,9 @@ public class StateMgr<TActor>(TActor self) where TActor : IActor
     /// <param name="newState">The state to change to.</param>
     public void ChangeState<T>(State<T> newState) where T : IActor
     {
-        CurrentState.ExitState(self);
+        CurrentState.Exit(self);
         CurrentState = newState;
-        CurrentState.EnterState(self);
+        CurrentState.Enter(self);
     }
 
     /// <summary>

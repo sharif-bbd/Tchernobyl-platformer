@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Gamelab.Core;
 
 namespace Gamelab.Utils.State;
@@ -10,9 +11,9 @@ namespace Gamelab.Utils.State;
 public interface IStateImpl
 {
     public string Name => "";
-    public void EnterState(IActor a);
+    public void Enter(IActor a);
     public void Update(IActor a);
-    public void ExitState(IActor a);
+    public void Exit(IActor a);
 }
 
 /// <summary>
@@ -20,9 +21,9 @@ public interface IStateImpl
 /// </summary>
 public class StateNull : IStateImpl
 {
-    public void EnterState(IActor a) { }
+    public void Enter(IActor a) { }
     public void Update(IActor a) { }
-    public void ExitState(IActor a) { }
+    public void Exit(IActor a) { }
 }
 
 public class StateMethodNotFoundException(string methodName, Type actorType, Exception innerException = null) :
@@ -53,17 +54,18 @@ public class State<TActor> : IStateImpl where TActor : IActor
         return actorType.GetMethod(fullName, []) ?? throw new StateMethodNotFoundException(fullName, actorType);
     }
 
-    public State(string name)
+    // By default, use the member name of the state as the name.
+    public State([CallerMemberNameAttribute] string name = "")
     {
         Name = name;
-        methodEnter = GetMethod("EnterState");
+        methodEnter = GetMethod("Enter");
         methodUpdate = GetMethod("Update");
-        methodExit = GetMethod("ExitState");
+        methodExit = GetMethod("Exit");
     }
 
-    public void EnterState(IActor a) => methodEnter.Invoke(a, []);
+    public void Enter(IActor a) => methodEnter.Invoke(a, []);
 
     public void Update(IActor a) => methodUpdate.Invoke(a, []);
 
-    public void ExitState(IActor a) => methodExit.Invoke(a, []);
+    public void Exit(IActor a) => methodExit.Invoke(a, []);
 }

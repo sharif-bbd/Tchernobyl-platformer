@@ -75,9 +75,9 @@ public class PlayerBoris : PlayerBase
 
     // Existing state overrides
 
-    public override void Update_Walk()
+    public override void Update_StateWalk()
     {
-        base.Update_Walk();
+        base.Update_StateWalk();
         if (CurrentInput.RightStick.LengthSquared() >= 0.25 && CurrentInput.RightStick.Y < 0)
         {
             StateMgr.ChangeState(StateShovel);
@@ -96,27 +96,27 @@ public class PlayerBoris : PlayerBase
         }
     }
 
-    public override void Update_Jump()
+    public override void Update_StateJump()
     {
-        base.Update_Jump();
+        base.Update_StateJump();
         ClimbCheck();
     }
 
-    public override void Update_Fall()
+    public override void Update_StateFall()
     {
-        base.Update_Fall();
+        base.Update_StateFall();
         ClimbCheck();
     }
 
     // New states
 
-    public static readonly State<PlayerBoris> StateClimb = new("Climb");
-    public static readonly State<PlayerBoris> StateShovel = new("Shovel");
+    public static readonly State<PlayerBoris> StateClimb = new();
+    public static readonly State<PlayerBoris> StateShovel = new();
 
 
-    public virtual void EnterState_Climb() { }
+    public virtual void Enter_StateClimb() { }
 
-    public virtual void Update_Climb()
+    public virtual void Update_StateClimb()
     {
         if (CurrentInput.RightStick.LengthSquared() <= 0.01)
         {
@@ -131,15 +131,15 @@ public class PlayerBoris : PlayerBase
         }
     }
 
-    public virtual void ExitState_Climb() { }
+    public virtual void Exit_StateClimb() { }
 
     private Vector2 lastExtreme;
-    public void EnterState_Shovel()
+    public void Enter_StateShovel()
     {
         lastExtreme = Vector2.Zero;
     }
 
-    public void Update_Shovel()
+    public void Update_StateShovel()
     {
         InputMovementLRGroundShovel();
         CommonAir();
@@ -176,5 +176,5 @@ public class PlayerBoris : PlayerBase
         }
     }
 
-    public void ExitState_Shovel() { }
+    public void Exit_StateShovel() { }
 }
