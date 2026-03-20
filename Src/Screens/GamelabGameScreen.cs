@@ -35,7 +35,7 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
             ImGuiRenderer = new(Game);
             ImGuiIOPtr io = ImGui.GetIO();
             var fontPath = Path.Combine(GamelabGame.Instance.contentDir, "Fonts");
-            unsafe { io.Fonts.AddFontFromFileTTF(fontPath + "/SourceCodePro-Regular.ttf", 16); }
+            unsafe { io.Fonts.AddFontFromFileTTF(fontPath + "/SourceCodePro-Regular.ttf", 20); }
         }
         catch (Exception)
         {
