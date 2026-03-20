@@ -37,9 +37,10 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
             var fontPath = Path.Combine(GamelabGame.Instance.contentDir, "Fonts");
             unsafe { io.Fonts.AddFontFromFileTTF(fontPath + "/SourceCodePro-Regular.ttf", 20); }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             Console.WriteLine("Failed to initialize ImGuiRenderer. ImGui will not be available.");
+            Console.WriteLine(ex);
             ImGuiRenderer = null;
         }
     }
