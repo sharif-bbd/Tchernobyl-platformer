@@ -12,7 +12,6 @@ public class StateMgr<TActor>(TActor self) where TActor : IActor
 {
     private readonly TActor self = self;
     public IStateImpl CurrentState { get; private set; } = new StateNull();
-    public string CurrentStateName => CurrentState.GetType().Name;
 
     public void Update()
     {
@@ -22,20 +21,22 @@ public class StateMgr<TActor>(TActor self) where TActor : IActor
     /// <summary>
     /// Changes to the specified state.
     /// </summary>
-    /// <typeparam name="T">The state to change to.</typeparam>
-    public void ChangeState<T>() where T : IStateImpl, new()
+    /// <typeparam name="T">The base actor type of the state.</typeparam>
+    /// <param name="newState">The state to change to.</param>
+    public void ChangeState<T>(State<T> newState) where T : IActor
     {
-        CurrentState.ExitState(self);
-        CurrentState = new T();
-        CurrentState.EnterState(self);
+        CurrentState.Exit(self);
+        CurrentState = newState;
+        CurrentState.Enter(self);
     }
 
     /// <summary>
     /// Checks if the current state is the specified state.
     /// </summary>
-    /// <typeparam name="T">The state to check for.</typeparam>
-    public bool IsState<T>() where T : IStateImpl
+    /// <typeparam name="T">The base actor type of the state.</typeparam>
+    /// <param name="state">The state to check against the current state.</param>
+    public bool IsState<T>(State<T> state) where T : IActor
     {
-        return CurrentState is T;
+        return CurrentState == state;
     }
 }

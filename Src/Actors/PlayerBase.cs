@@ -39,7 +39,7 @@ public abstract class PlayerBase : ActorBase
     public PlayerBase()
     {
         StateMgr = new(this);
-        StateMgr.ChangeState<StateIdle>();
+        StateMgr.ChangeState(StateIdle);
         Collider = new(
             this,
             ColliderDataFoot,
@@ -69,7 +69,7 @@ public abstract class PlayerBase : ActorBase
     public override void ImGuiDebug()
     {
         base.ImGuiDebug();
-        ImGui.Text($"State: {StateMgr.CurrentStateName}");
+        ImGui.Text($"State: {StateMgr.CurrentState.Name}");
         ImGui.Text($"Jboost: {JumpBoost}");
         ImGui.Text($"Coyote: {Coyote}");
     }
@@ -157,119 +157,116 @@ public abstract class PlayerBase : ActorBase
         ResolveY();
     }
 
-    public class StateIdle : StateImpl<PlayerBase>
-    {
-        public override void EnterState(PlayerBase p) { }
-        public override void Update(PlayerBase p)
-        {
-            p.CommonAir();
-            p.MoveAndCollide();
+    public static readonly State<PlayerBase> StateIdle = new();
+    public static readonly State<PlayerBase> StateJump = new();
+    public static readonly State<PlayerBase> StateWalk = new();
+    public static readonly State<PlayerBase> StateFall = new();
 
-            if (!p.OnGround)
-            {
-                p.StateMgr.ChangeState<StateFall>();
-            }
-            else if (p.CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
-            {
-                p.StateMgr.ChangeState<StateJump>();
-            }
-            else if (p.CurrentInput.LeftStick.X != 0f)
-            {
-                p.StateMgr.ChangeState<StateWalk>();
-            }
+    public virtual void Enter_StateIdle() { }
+
+    public virtual void Update_StateIdle()
+    {
+        CommonAir();
+        MoveAndCollide();
+
+        if (!OnGround)
+        {
+            StateMgr.ChangeState(StateFall);
         }
-        public override void ExitState(PlayerBase p) { }
+        else if (CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
+        {
+            StateMgr.ChangeState(StateJump);
+        }
+        else if (CurrentInput.LeftStick.X != 0f)
+        {
+            StateMgr.ChangeState(StateWalk);
+        }
     }
 
-    public class StateJump : StateImpl<PlayerBase>
+    public virtual void Exit_StateIdle() { }
+
+    public virtual void Enter_StateJump()
     {
-        public override void EnterState(PlayerBase p)
+        OnGround = false;
+        Coyote = 0;
+        Vel.Y = JumpVelocity;
+        JumpBoost = JumpBoostFrames;
+    }
+    public virtual void Update_StateJump()
+    {
+        if (!CurrentInput.GetBool(InputAction.Jump))
         {
-            p.OnGround = false;
-            p.Coyote = 0;
-            p.Vel.Y = p.JumpVelocity;
-            p.JumpBoost = p.JumpBoostFrames;
+            JumpBoost = 0;
         }
-        public override void Update(PlayerBase p)
+        if (JumpBoost > 0)
         {
-            if (!p.CurrentInput.GetBool(InputAction.Jump))
-            {
-                p.JumpBoost = 0;
-            }
-            if (p.JumpBoost > 0)
-            {
-                p.Vel.Y = p.JumpVelocity;
-                p.JumpBoost--;
-            }
-
-            p.InputMovementLR();
-            p.CommonAir();
-            p.MoveAndCollide();
-
-            if (p.OnGround)
-            {
-                p.StateMgr.ChangeState<StateWalk>();
-            }
+            Vel.Y = JumpVelocity;
+            JumpBoost--;
         }
-        public override void ExitState(PlayerBase p) { }
+
+        InputMovementLR();
+        CommonAir();
+        MoveAndCollide();
+
+        if (OnGround)
+        {
+            StateMgr.ChangeState(StateWalk);
+        }
+    }
+    public virtual void Exit_StateJump() { }
+
+    public virtual void Enter_StateFall()
+    {
+        Coyote = CoyoteFrames;
     }
 
-    public class StateFall : StateImpl<PlayerBase>
+    public virtual void Update_StateFall()
     {
-        public override void EnterState(PlayerBase p)
+        if (Coyote > 0)
         {
-            p.Coyote = p.CoyoteFrames;
+            if (CurrentInput.GetFresh(InputAction.Jump))
+            {
+                StateMgr.ChangeState(StateJump);
+                return;
+            }
+            Coyote--;
         }
-        public override void Update(PlayerBase p)
+
+        InputMovementLR();
+        CommonAir();
+        MoveAndCollide();
+
+        if (OnGround)
         {
-            if (p.Coyote > 0)
-            {
-                if (p.CurrentInput.GetFresh(InputAction.Jump))
-                {
-                    p.StateMgr.ChangeState<StateJump>();
-                    return;
-                }
-                p.Coyote--;
-            }
-
-            p.InputMovementLR();
-            p.CommonAir();
-            p.MoveAndCollide();
-
-            if (p.OnGround)
-            {
-                p.StateMgr.ChangeState<StateWalk>();
-            }
+            StateMgr.ChangeState(StateWalk);
         }
-        public override void ExitState(PlayerBase p) { }
     }
 
-    public class StateWalk : StateImpl<PlayerBase>
-    {
-        public override void EnterState(PlayerBase p) { }
-        public override void Update(PlayerBase p)
-        {
-            p.InputMovementLRGround();
-            p.CommonAir();
-            p.MoveAndCollide();
+    public virtual void Exit_StateFall() { }
 
-            if (!p.OnGround)
-            {
-                p.StateMgr.ChangeState<StateFall>();
-            }
-            else if (p.CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
-            {
-                p.StateMgr.ChangeState<StateJump>();
-            }
+    public virtual void Enter_StateWalk() { }
+    public virtual void Update_StateWalk()
+    {
+        InputMovementLRGround();
+        CommonAir();
+        MoveAndCollide();
+
+        if (!OnGround)
+        {
+            StateMgr.ChangeState(StateFall);
         }
-        public override void ExitState(PlayerBase p) { }
+        else if (CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
+        {
+            StateMgr.ChangeState(StateJump);
+        }
     }
+    public virtual void Exit_StateWalk() { }
 
     public void ResetTo(Vector2 position)
     {
         Pos = position;
         Vel = Vector2.Zero;
         BaseVel = Vector2.Zero;
-        StateMgr.ChangeState<StateIdle>();
+        StateMgr.ChangeState(StateIdle);
     }
 }
