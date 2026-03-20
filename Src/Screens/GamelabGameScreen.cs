@@ -30,17 +30,16 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
         viewportAdapter.Reset();
 
         spriteBatch = new SpriteBatch(GraphicsDevice);
-        try
+
+        if (Game.IsDebug)
         {
             ImGuiRenderer = new(Game);
             ImGuiIOPtr io = ImGui.GetIO();
             var fontPath = Path.Combine(GamelabGame.Instance.contentDir, "Fonts");
             unsafe { io.Fonts.AddFontFromFileTTF(fontPath + "/SourceCodePro-Regular.ttf", 20); }
         }
-        catch (Exception ex)
+        else
         {
-            Console.WriteLine("Failed to initialize ImGuiRenderer. ImGui will not be available.");
-            Console.WriteLine(ex);
             ImGuiRenderer = null;
         }
     }

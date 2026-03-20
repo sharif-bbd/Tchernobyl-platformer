@@ -69,12 +69,15 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Draw()
     {
-        ImGui.BeginTabBar("Debug menu");
-        if (ImGui.BeginTabItem("Debug options"))
+        if (Game.IsDebug)
         {
-            ImGui.Checkbox("Draw actor collision", ref gameState.DebugOptions.ActorCollisionDraw);
-            ImGui.Checkbox("Draw level collision", ref gameState.DebugOptions.LevelCollisionDraw);
-            ImGui.EndTabItem();
+            ImGui.BeginTabBar("Debug menu");
+            if (ImGui.BeginTabItem("Debug options"))
+            {
+                ImGui.Checkbox("Draw actor collision", ref gameState.DebugOptions.ActorCollisionDraw);
+                ImGui.Checkbox("Draw level collision", ref gameState.DebugOptions.LevelCollisionDraw);
+                ImGui.EndTabItem();
+            }
         }
 
         GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
@@ -92,6 +95,9 @@ public class GameplayScreen : GamelabGameScreen
         gameState.ActorManager.Draw();
         spriteBatch.End();
 
-        ImGui.EndTabBar();
+        if (Game.IsDebug)
+        {
+            ImGui.EndTabBar();
+        }
     }
 }
