@@ -5,6 +5,7 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
+using Hexa.NET.ImGui;
 
 namespace Gamelab.Screens;
 
@@ -68,6 +69,14 @@ public class GameplayScreen : GamelabGameScreen
 
     protected override void Draw()
     {
+        ImGui.BeginTabBar("Debug menu");
+        if (ImGui.BeginTabItem("Debug options"))
+        {
+            ImGui.Checkbox("Draw actor collision", ref gameState.DebugOptions.ActorCollisionDraw);
+            ImGui.Checkbox("Draw level collision", ref gameState.DebugOptions.LevelCollisionDraw);
+            ImGui.EndTabItem();
+        }
+
         GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
 
         gameState.Camera.LookAt(gameState.CameraPosition);
@@ -76,11 +85,13 @@ public class GameplayScreen : GamelabGameScreen
         gameState.ActiveLevel.Draw();
 
         spriteBatch.Begin(transformMatrix: gameState.Camera.GetViewMatrix());
-        if (GamelabGame.Instance.IsDebug)
+        if (gameState.DebugOptions.LevelCollisionDraw)
         {
             gameState.ActiveLevel.DebugDrawCollision();
         }
         gameState.ActorManager.Draw();
         spriteBatch.End();
+
+        ImGui.EndTabBar();
     }
 }

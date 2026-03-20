@@ -30,4 +30,6 @@ public class GameState
 
     public OrthographicCamera Camera;
     public Vector2 CameraPosition;
+
+    public DebugOptions DebugOptions = new();
 }

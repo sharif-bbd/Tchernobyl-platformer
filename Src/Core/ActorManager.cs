@@ -25,15 +25,20 @@ public class ActorManager
             actor.Draw();
         }
 
-        if (GamelabGame.Instance.IsDebug)
+        if (GamelabGame.Instance.IsDebug && ImGui.BeginTabItem("Actors"))
         {
+            int i = 0;
             foreach (var actor in actors)
             {
+                ImGui.PushID(i++);
                 if (ImGui.CollapsingHeader(actor.GetType().Name))
                 {
                     actor.ImGuiDebug();
                 }
+                ImGui.PopID();
             }
+
+            ImGui.EndTabItem();
         }
     }
 
