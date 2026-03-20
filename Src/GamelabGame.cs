@@ -1,8 +1,10 @@
 ﻿using System;
 using System.IO;
+using Gamelab.ImGuiIntegration;
 using Gamelab.Screens;
 using Gamelab.Utils;
 using Gamelab.Utils.Logging;
+using Hexa.NET.ImGui;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.Screens;
@@ -22,8 +24,7 @@ public class GamelabGame : Game
     public readonly Logger logger = new("Game");
     public readonly GraphicsDeviceManager graphics;
     public readonly ScreenManager screenManager;
-
-
+    public ImGuiRenderer ImGuiRenderer { get; private set; }
 
     /// <summary>
     /// The directory where the compiled content files are available during runtime
@@ -89,6 +90,18 @@ public class GamelabGame : Game
             graphics.IsFullScreen = true;
         }
         graphics.ApplyChanges();
+
+        if (IsDebug)
+        {
+            ImGuiRenderer = new(this);
+            ImGuiIOPtr io = ImGui.GetIO();
+            var fontPath = Path.Combine(GamelabGame.Instance.contentDir, "Fonts");
+            unsafe { io.Fonts.AddFontFromFileTTF(fontPath + "/SourceCodePro-Regular.ttf", 20); }
+        }
+        else
+        {
+            ImGuiRenderer = null;
+        }
 
         FontManager.Init(Path.Combine(contentDir, "Fonts"));
 
