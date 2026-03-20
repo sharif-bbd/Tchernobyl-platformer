@@ -48,6 +48,9 @@ _ReSharper*/
 # Input history files
 InputHistory/*
 
+# ImGui .ini file
+imgui.ini
+
 #Project files
 [Bb]uild/
 

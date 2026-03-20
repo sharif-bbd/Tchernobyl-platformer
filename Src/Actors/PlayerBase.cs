@@ -1,9 +1,7 @@
-using System;
-using FontStashSharp;
 using Gamelab.Core;
 using Gamelab.Input;
-using Gamelab.Utils;
 using Gamelab.Utils.State;
+using Hexa.NET.ImGui;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 
@@ -62,21 +60,18 @@ public abstract class PlayerBase : ActorBase
         base.Draw();
         ActorGraphics.Instance.SpriteBatch.FillRectangle(Pos.X - Width / 2, Pos.Y - Height / 2, Width, Height, Color);
 
-        if (Program.IsDebugMode)
+        if (GamelabGame.Instance.IsDebug)
         {
             Collider.DebugRender();
-
-            string info = "";
-            info += $"State  [{StateMgr.CurrentStateName}]\n";
-            info += $"Pos    [{Pos.X:F1},{Pos.Y:F1}]\n";
-            info += $"Vel    [{Vel.X:F1},{Vel.Y:F1}]\n";
-            info += $"Jboost [{JumpBoost}]\n";
-            info += $"Coyote [{Coyote}]\n";
-
-            SpriteFontBase font = FontManager.Get(10);
-            Vector2 textPos = new(Pos.X + Width / 2 + 4, Pos.Y - Height / 2);
-            ActorGraphics.Instance.SpriteBatch.DrawString(font, info, textPos, Color.White);
         }
+    }
+
+    public override void ImGuiDebug()
+    {
+        base.ImGuiDebug();
+        ImGui.Text($"State: {StateMgr.CurrentStateName}");
+        ImGui.Text($"Jboost: {JumpBoost}");
+        ImGui.Text($"Coyote: {Coyote}");
     }
 
     protected void ResolveX()
