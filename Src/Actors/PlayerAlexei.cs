@@ -44,12 +44,12 @@ public class PlayerAlexei : PlayerBase
 
     public override void Update()
     {
-        if (!StateMgr.IsState<StateAim>() &&
+        if (!StateMgr.IsState(StateAim) &&
             CurrentInput.RightStick.LengthSquared() >= 0.25f)
         {
             if (Hook.Attached)
                 Hook.Ungrapple();
-            StateMgr.ChangeState<StateAim>();
+            StateMgr.ChangeState(StateAim);
         }
 
         base.Update();
@@ -61,83 +61,80 @@ public class PlayerAlexei : PlayerBase
         Hook.Draw();
     }
 
-    public class StateAim : StateImpl<PlayerAlexei>
+    public static readonly State<PlayerAlexei> StateAim = new("Aim");
+    public static readonly State<PlayerAlexei> StateGrapple = new("Grapple");
+
+    private Vector2 lastExtreme;
+
+    public void EnterState_Aim()
     {
-        private Vector2 lastExtreme;
-
-        public override void EnterState(PlayerAlexei a)
-        {
-            lastExtreme = Vector2.Zero;
-        }
-
-        public override void Update(PlayerAlexei a)
-        {
-            a.InputMovement();
-            a.CommonAir();
-            a.MoveAndCollide();
-
-            if (a.CurrentInput.RightStick.LengthSquared() >= 0.81f)
-            {
-                lastExtreme = a.CurrentInput.RightStick;
-                lastExtreme.Normalize();
-            }
-
-            if (a.CurrentInput.RightStick.LengthSquared() <= 0.01f)
-            {
-                Vector2 aimDir = new(-lastExtreme.X, lastExtreme.Y);
-
-                if (lastExtreme != Vector2.Zero)
-                {
-                    a.Hook.Grapple(aimDir);
-                    if (a.Hook.Attached)
-                    {
-                        a.StateMgr.ChangeState<StateGrapple>();
-                        return;
-                    }
-                }
-
-                if (a.OnGround)
-                    a.StateMgr.ChangeState<StateWalk>();
-                else
-                    a.StateMgr.ChangeState<StateFall>();
-                return;
-            }
-        }
-
-        public override void ExitState(PlayerAlexei a) { }
+        lastExtreme = Vector2.Zero;
     }
 
-    public class StateGrapple : StateImpl<PlayerAlexei>
+    public void Update_Aim()
     {
-        public override void EnterState(PlayerAlexei a)
+        InputMovement();
+        CommonAir();
+        MoveAndCollide();
+
+        if (CurrentInput.RightStick.LengthSquared() >= 0.81f)
         {
-            a.OnGround = false;
-            a.Coyote = 0;
+            lastExtreme = CurrentInput.RightStick;
+            lastExtreme.Normalize();
         }
 
-        public override void Update(PlayerAlexei a)
+        if (CurrentInput.RightStick.LengthSquared() <= 0.01f)
         {
-            if (a.CurrentInput.GetFresh(InputAction.Jump))
+            Vector2 aimDir = new(-lastExtreme.X, lastExtreme.Y);
+
+            if (lastExtreme != Vector2.Zero)
             {
-                a.Hook.Ungrapple();
-                a.StateMgr.ChangeState<StateFall>();
-                return;
+                Hook.Grapple(aimDir);
+                if (Hook.Attached)
+                {
+                    StateMgr.ChangeState(StateGrapple);
+                    return;
+                }
             }
 
-            a.Vel.Y += a.GrappleSwingGravity;
-            a.MoveAndCollide();
-            a.Hook.Update();
-
-            if (a.OnGround)
-            {
-                a.Hook.Ungrapple();
-                a.StateMgr.ChangeState<StateWalk>();
-            }
+            if (OnGround)
+                StateMgr.ChangeState(StateWalk);
+            else
+                StateMgr.ChangeState(StateFall);
+            return;
         }
+    }
 
-        public override void ExitState(PlayerAlexei a)
+    public void ExitState_Aim() { }
+
+    public void EnterState_Grapple()
+    {
+        OnGround = false;
+        Coyote = 0;
+    }
+
+    public void Update_Grapple()
+    {
+        if (CurrentInput.GetFresh(InputAction.Jump))
         {
-            a.Hook.Ungrapple();
+            Hook.Ungrapple();
+            StateMgr.ChangeState(StateFall);
+            return;
         }
+
+        Vel.Y += GrappleSwingGravity;
+        MoveAndCollide();
+        Hook.Update();
+
+        if (OnGround)
+        {
+            Hook.Ungrapple();
+            StateMgr.ChangeState(StateWalk);
+        }
+    }
+
+    public void ExitState_Grapple()
+    {
+        Hook.Ungrapple();
     }
 }
