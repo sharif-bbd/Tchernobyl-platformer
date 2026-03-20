@@ -18,7 +18,10 @@ public static class InputHandler
     private static IInputDevice DevicePlayerA = null;
     private static IInputDevice DevicePlayerB = null;
     private static int SwapTimeout = 0;
-    private static bool IsReplaying = false;
+    public static bool IsReplaying { get; private set; } = false;
+    public static bool IsRecording { get; private set; } = false;
+    public static InputStateHistory ReplayFile { get; private set; } = new();
+
     static InputHandler()
     {
         InitInputDevices();
@@ -31,15 +34,15 @@ public static class InputHandler
     {
         if (IsReplaying)
         {
-            var replayState = InputStateHistory.GetNextReplayState();
-            if (replayState.HasValue)
+            var replayState = ReplayFile.Sample();
+            if (replayState != null)
             {
                 InputPlayerA = replayState.Value.InputPlayerA;
                 InputPlayerB = replayState.Value.InputPlayerB;
                 return;
             }
             IsReplaying = false;
-            InputStateHistory.ClearHistory();
+            ReplayFile = new();
         }
 
         SwapTimeout = Math.Max(0, SwapTimeout - 1);
@@ -79,6 +82,11 @@ public static class InputHandler
 
         InputPlayerA = newInputPlayerA;
         InputPlayerB = newInputPlayerB;
+
+        if (IsRecording)
+        {
+            ReplayFile.AddCurrentState();
+        }
     }
 
     public static void SwapControls()
@@ -89,10 +97,32 @@ public static class InputHandler
         (DevicePlayerA, DevicePlayerB) = (DevicePlayerB, DevicePlayerA);
     }
 
-    public static void StartReplay()
+    public static void BeginInputRecording()
     {
-        InputStateHistory.LoadFromFile("example");
+        ReplayFile = new InputStateHistory();
+        IsRecording = true;
+    }
+
+    public static void SaveInputRecording(string name)
+    {
+        if (!IsRecording)
+        {
+            return;
+        }
+        IsRecording = false;
+        ReplayFile.SaveToFile(name);
+    }
+
+    public static void StartInputReplay(string replayPath)
+    {
+        ReplayFile = new InputStateHistory(replayPath);
         IsReplaying = true;
+    }
+
+    public static void StopInputReplay()
+    {
+        ReplayFile = new InputStateHistory();
+        IsReplaying = false;
     }
 
     // Initialize input devices by checking connected gamepads. If none are connected, default to keyboard controls.

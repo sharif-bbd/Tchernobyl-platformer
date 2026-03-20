@@ -21,59 +21,55 @@ public readonly struct InputState
     }
 }
 
-public static class InputStateHistory
+public class InputStateHistory
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { Converters = { new Vector2Converter(), new ControllerStateConverter() } };
-    private static readonly List<InputState> History = new(capacity: 60 * 60);
-    private static InputState[] ReplayHistory;
-    private static ulong ReplayFrame = 0;
+    public readonly string ReplayFilePath = "";
+    private readonly List<InputState> History = [];
+    public int Count => History.Count;
+    public int CurrentFrame { get; private set; } = 0;
 
-    public static void AddCurrentState()
+    public InputStateHistory() { }
+
+    public InputStateHistory(string path)
     {
-        History.Add(new InputState(InputHandler.InputPlayerA.GetCopy(), InputHandler.InputPlayerB.GetCopy()));
-    }
-
-    public static void ClearHistory() => History.Clear();
-
-    public static void PersistToFile(string name)
-    {
-        string path = $"./InputHistory/{name}.json";
-        InputState[] historyArray = [.. History];
-
-        // Clear out debug actions from the persisted input history to avoid unintended consequences when replaying (e.g. swapping controls or resetting input devices in the middle of a replay)
-        foreach (var state in historyArray)
-        {
-            foreach (var action in new InputAction[] { Pause, MenuUp, MenuDown, MenuSelect, DebugSwapControls, DebugInitInputDevices, DebugPersistInputHistory, DebugToggleReplay })
-            {
-                ((int[])state.InputPlayerA.Actions)[(int)action] = 0;
-                ((int[])state.InputPlayerB.Actions)[(int)action] = 0;
-            }
-        }
-        string json = JsonSerializer.Serialize(historyArray, JsonOptions);
-        System.Diagnostics.Debug.WriteLine($"Persisting input history with {History.Count} entries to file...");
-        Directory.CreateDirectory(Path.GetDirectoryName(path));
-        File.WriteAllText(path, json);
-        ClearHistory();
-    }
-
-    public static void LoadFromFile(string name)
-    {
-        string path = $"./InputHistory/{name}.json";
         if (!File.Exists(path))
         {
             System.Diagnostics.Debug.WriteLine($"Input history file not found: {path}");
             return;
         }
+        ReplayFilePath = path;
         string json = File.ReadAllText(path);
-        ReplayHistory = JsonSerializer.Deserialize<InputState[]>(json, JsonOptions);
-        ReplayFrame = 0;
+        History = [.. JsonSerializer.Deserialize<InputState[]>(json, JsonOptions)];
     }
 
-    public static InputState? GetNextReplayState()
+    public void AddCurrentState()
     {
-        if (ReplayHistory == null || ReplayFrame >= (ulong)ReplayHistory.Length)
+        History.Add(new InputState(InputHandler.InputPlayerA, InputHandler.InputPlayerB));
+    }
+
+    public void SaveToFile(string path)
+    {
+        // Clear out debug actions from the persisted input history to avoid unintended consequences when replaying (e.g. swapping controls or resetting input devices in the middle of a replay)
+        foreach (var state in History)
+        {
+            foreach (var action in new InputAction[] { Pause, MenuUp, MenuDown, MenuSelect, DebugSwapControls, DebugInitInputDevices })
+            {
+                ((int[])state.InputPlayerA.Actions)[(int)action] = 0;
+                ((int[])state.InputPlayerB.Actions)[(int)action] = 0;
+            }
+        }
+        string json = JsonSerializer.Serialize(History, JsonOptions);
+        System.Diagnostics.Debug.WriteLine($"Writing input history with {History.Count} entries to file...");
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        File.WriteAllText(path, json);
+    }
+
+    public InputState? Sample()
+    {
+        if (History == null || CurrentFrame >= History.Count)
             return null;
-        return ReplayHistory[ReplayFrame++];
+        return History[CurrentFrame++];
     }
 }
 

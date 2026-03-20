@@ -1,11 +1,11 @@
-using Gamelab.Actors;
 using Gamelab.Core;
 using Gamelab.Input;
-using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
 using Hexa.NET.ImGui;
+using System.IO;
+using System;
 
 namespace Gamelab.Screens;
 
@@ -25,30 +25,14 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
 
     protected override void Update()
     {
-        InputStateHistory.AddCurrentState();
-        if (InputHandler.GetFreshAny(InputAction.DebugPersistInputHistory))
-        {
-            InputStateHistory.PersistToFile("example");
-            Game.screenManager.ShowScreen(new GameplayScreen(Game));
-        }
-        if (InputHandler.GetFreshAny(InputAction.DebugToggleReplay))
-        {
-            InputHandler.StartReplay();
-            Game.screenManager.ShowScreen(new GameplayScreen(Game));
-        }
         if (InputHandler.GetFreshAny(InputAction.Pause) || (!Game.IsDebug && !Game.IsActive))
         {
             Game.screenManager.ShowScreen(new PausedScreen(Game));
         }
 
-        if (InputHandler.GetFreshA(InputAction.DebugReset))
+        if (InputHandler.GetFreshA(InputAction.DebugReset) || InputHandler.GetFreshB(InputAction.DebugReset))
         {
-            GameState.Instance.Alexei.ResetTo(GameState.Instance.Camera.ScreenToWorld(new Vector2(320, 150)));
-        }
-
-        if (InputHandler.GetFreshB(InputAction.DebugReset))
-        {
-            GameState.Instance.Boris.ResetTo(GameState.Instance.Camera.ScreenToWorld(new Vector2(320, 150)));
+            Initialize();
         }
 
         // Update camera position
@@ -61,6 +45,58 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
         gameState.ActorManager.Update();
     }
 
+    private void ImGuiDebugOptionsTab()
+    {
+        ImGui.Checkbox("Draw actor collision", ref gameState.DebugOptions.ActorCollisionDraw);
+        ImGui.Checkbox("Draw level collision", ref gameState.DebugOptions.LevelCollisionDraw);
+    }
+
+    private void ImGuiReplaysTab()
+    {
+        ImGui.SeparatorText("Record replay");
+        if (!InputHandler.IsRecording && ImGui.Button("Start new recording"))
+        {
+            Initialize();
+            InputHandler.BeginInputRecording();
+        }
+        if (InputHandler.IsRecording && ImGui.Button("Stop recording"))
+        {
+            InputHandler.SaveInputRecording(Path.Join("./InputHistory", DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + ".json"));
+        }
+        ImGui.SeparatorText("Saved replays");
+        if (!Directory.Exists("./InputHistory"))
+        {
+            ImGui.Text("No replays available.");
+            return;
+        }
+        ImGui.Separator();
+        foreach (string replayPath in Directory.GetFiles("./InputHistory", "*.json"))
+        {
+            ImGui.PushID(replayPath);
+            ImGui.AlignTextToFramePadding();
+            ImGui.Text(Path.GetFileNameWithoutExtension(replayPath));
+            ImGui.SameLine();
+            if (InputHandler.ReplayFile.ReplayFilePath == replayPath)
+            {
+                if (ImGui.SmallButton("Stop"))
+                {
+                    InputHandler.StopInputReplay();
+                }
+                string text = $"Playing... ({InputHandler.ReplayFile.CurrentFrame}/{InputHandler.ReplayFile.Count})";
+                ImGui.SameLine();
+                ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(text).X);
+                ImGui.TextDisabled(text);
+            }
+            else if (ImGui.SmallButton("Play"))
+            {
+                InputHandler.StartInputReplay(replayPath);
+                Initialize();
+            }
+            ImGui.PopID();
+        }
+        ImGui.Separator();
+    }
+
     protected override void Draw()
     {
         if (Game.IsDebug)
@@ -68,8 +104,12 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
             ImGui.BeginTabBar("Debug menu");
             if (ImGui.BeginTabItem("Debug options"))
             {
-                ImGui.Checkbox("Draw actor collision", ref gameState.DebugOptions.ActorCollisionDraw);
-                ImGui.Checkbox("Draw level collision", ref gameState.DebugOptions.LevelCollisionDraw);
+                ImGuiDebugOptionsTab();
+                ImGui.EndTabItem();
+            }
+            if (ImGui.BeginTabItem("Replays"))
+            {
+                ImGuiReplaysTab();
                 ImGui.EndTabItem();
             }
         }
