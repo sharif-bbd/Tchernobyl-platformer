@@ -47,31 +47,6 @@ public class PlayerBoris : PlayerBase
         Vel.X = System.Math.Clamp(Vel.X, -MaxSpeedX, MaxSpeedX);
     }
 
-    public override void Update()
-    {
-        if (StateMgr.IsState(StateWalk) && CurrentInput.RightStick.LengthSquared() >= 0.25 && CurrentInput.RightStick.Y < 0)
-        {
-            StateMgr.ChangeState(StateShovel);
-        }
-
-        base.Update();
-
-        Vector2 left = new Vector2(-1, 0);
-        Vector2 right = new Vector2(1, 0);
-        if (StateMgr.IsState(StateJump) || StateMgr.IsState(StateFall))
-        {
-            Collider.CollisionCheckX();
-            if (Collider.WallLCollisionInfo.WasCollided && Vector2.Dot(CurrentInput.RightStick, left) >= 0.5)
-            {
-                StateMgr.ChangeState(StateClimb);
-            }
-            if (Collider.WallRCollisionInfo.WasCollided && Vector2.Dot(CurrentInput.RightStick, right) >= 0.5)
-            {
-                StateMgr.ChangeState(StateClimb);
-            }
-        }
-    }
-
     public override void Draw()
     {
         base.Draw();
@@ -97,6 +72,43 @@ public class PlayerBoris : PlayerBase
             }
         }
     }
+
+    // Existing state overrides
+
+    public override void Update_Walk()
+    {
+        base.Update_Walk();
+        if (CurrentInput.RightStick.LengthSquared() >= 0.25 && CurrentInput.RightStick.Y < 0)
+        {
+            StateMgr.ChangeState(StateShovel);
+        }
+    }
+
+    private void ClimbCheck()
+    {
+        Collider.CollisionCheckX();
+        if (
+            Collider.WallLCollisionInfo.WasCollided && CurrentInput.RightStick.X <= -0.5 ||
+            Collider.WallRCollisionInfo.WasCollided && CurrentInput.RightStick.X >= 0.5
+        )
+        {
+            StateMgr.ChangeState(StateClimb);
+        }
+    }
+
+    public override void Update_Jump()
+    {
+        base.Update_Jump();
+        ClimbCheck();
+    }
+
+    public override void Update_Fall()
+    {
+        base.Update_Fall();
+        ClimbCheck();
+    }
+
+    // New states
 
     public static readonly State<PlayerBoris> StateClimb = new("Climb");
     public static readonly State<PlayerBoris> StateShovel = new("Shovel");
