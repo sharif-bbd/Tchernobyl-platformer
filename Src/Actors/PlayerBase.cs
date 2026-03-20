@@ -129,13 +129,13 @@ public abstract class PlayerBase : ActorBase
         Vel.Y += Gravity;
     }
 
-    private void InputMovementLR()
+    protected void InputMovementLR()
     {
         float targetX = CurrentInput.LeftStick.X * AirSpeed;
         Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
     }
 
-    private void InputMovementLRGround()
+    protected void InputMovementLRGround()
     {
         float targetX = CurrentInput.LeftStick.X * GroundSpeed;
         Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);

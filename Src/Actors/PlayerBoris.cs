@@ -3,6 +3,7 @@ using Gamelab.Input;
 using Gamelab.Utils.State;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
+using System;
 
 namespace Gamelab.Actors;
 
@@ -23,6 +24,7 @@ public class PlayerBoris : PlayerBase
     public float ShovelVelAir => 20;
     public float ShovelRange => 20;
     public float ShovelRangeSq => ShovelRange * ShovelRange;
+    public float HopVelocity => 100;
 
     public override ColliderData ColliderDataFoot => new(ColliderData.ColliderFlags.Horizontal, 0, Height / 2, Width - 4);
 
@@ -82,6 +84,10 @@ public class PlayerBoris : PlayerBase
         {
             StateMgr.ChangeState(StateShovel);
         }
+        if (CurrentInput.RightStick.Y > 0.5)
+        {
+            StateMgr.ChangeState(StateShovelHop);
+        }
     }
 
     private void ClimbCheck()
@@ -112,6 +118,8 @@ public class PlayerBoris : PlayerBase
 
     public static readonly State<PlayerBoris> StateClimb = new();
     public static readonly State<PlayerBoris> StateShovel = new();
+    public static readonly State<PlayerBoris> StateShovelHop = new();
+    public static readonly State<PlayerBoris> StateShovelHopJump = new();
 
 
     public virtual void Enter_StateClimb() { }
@@ -177,4 +185,63 @@ public class PlayerBoris : PlayerBase
     }
 
     public void Exit_StateShovel() { }
+
+
+
+    public virtual void Enter_StateShovelHopJump()
+    {
+        OnGround = false;
+        Coyote = 0;
+        Vel.Y = JumpVelocity;
+        JumpBoost = JumpBoostFrames/20;
+    }
+    public virtual void Update_StateShovelHopJump()
+    {
+        if (!CurrentInput.GetBool(InputAction.Jump))
+        {
+            JumpBoost = 0;
+        }
+        if (JumpBoost > 0)
+        {
+            Vel.Y = JumpVelocity;
+            JumpBoost--;
+        }
+
+        InputMovementLR();
+        CommonAir();
+        MoveAndCollide();
+
+        if (OnGround)
+        {
+            StateMgr.ChangeState(StateShovelHop);
+        }
+    }
+    public virtual void Exit_StateShovelHopJump() { }
+
+    public virtual void Enter_StateShovelHop()
+    {
+        Vel.X = 0;
+        Vel.Y = 0;
+    }
+
+    public virtual void Update_StateShovelHop()
+    {
+        CommonAir();
+        MoveAndCollide();
+
+        if (!OnGround)
+        {
+            StateMgr.ChangeState(StateFall);
+        }
+        else if (CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
+        {
+            StateMgr.ChangeState(StateShovelHopJump);
+        }
+        else if (CurrentInput.RightStick.Y < 0.1)
+        {
+            StateMgr.ChangeState(StateWalk);
+        }
+    }
+
+    public virtual void Exit_StateShovelHop() { }
 }
