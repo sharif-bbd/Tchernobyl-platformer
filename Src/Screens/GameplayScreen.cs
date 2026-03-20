@@ -9,15 +9,10 @@ using Hexa.NET.ImGui;
 
 namespace Gamelab.Screens;
 
-public class GameplayScreen : GamelabGameScreen
+public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
 {
     ActorGraphics actorGraphics;
-    GameState gameState;
-
-    public GameplayScreen(GamelabGame game) : base(game)
-    {
-        gameState = new GameState();
-    }
+    GameState gameState = new();
 
     public override void Initialize()
     {
@@ -25,8 +20,7 @@ public class GameplayScreen : GamelabGameScreen
         actorGraphics = new ActorGraphics(spriteBatch);
         gameState.Camera = new OrthographicCamera(viewportAdapter);
         gameState.CameraPosition = gameState.Camera.Origin;
-        gameState.ActiveLevel.SpawnActors();
-        gameState.Camera.EnableWorldBounds(new Rectangle(0, 0, gameState.ActiveLevel.GetWidth(), gameState.ActiveLevel.GetHeight()));
+        gameState.LoadLevel("level00");
     }
 
     protected override void Update()

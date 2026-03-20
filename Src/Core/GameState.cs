@@ -11,11 +11,6 @@ public class GameState
     public GameState()
     {
         Instance = this;
-
-        Levels.Enqueue(new Level("level00"));
-        Levels.Enqueue(new Level("level00"));
-        Levels.Enqueue(new Level("level00"));
-        Levels.Enqueue(new Level("level00"));
     }
     public static GameState Instance { get; private set; }
 
@@ -25,8 +20,15 @@ public class GameState
     public PlayerAlexei Alexei;
     public PlayerBoris Boris;
 
-    public Queue<Level> Levels = new();
-    public Level ActiveLevel => Levels.First();
+    public void LoadLevel(string levelName)
+    {
+        ActiveLevel = new Level(levelName);
+        ActorManager.actors.Clear();
+        ActiveLevel.SpawnActors();
+        Camera.EnableWorldBounds(new Rectangle(0, 0, ActiveLevel.GetWidth(), ActiveLevel.GetHeight()));
+    }
+
+    public Level ActiveLevel;
 
     public OrthographicCamera Camera;
     public Vector2 CameraPosition;
