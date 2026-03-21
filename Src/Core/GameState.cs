@@ -23,10 +23,10 @@ public class GameState
     public void LoadLevel(string levelName)
     {
         ActiveLevel = new Level(levelName);
-        ActorManager.actors.Clear();
-        ActiveLevel.SpawnActors();
-        Camera.EnableWorldBounds(new Rectangle(0, 0, ActiveLevel.GetWidth(), ActiveLevel.GetHeight()));
+        ActiveLevel.Reset();
     }
+
+    public bool died;
 
     public Level ActiveLevel;
 

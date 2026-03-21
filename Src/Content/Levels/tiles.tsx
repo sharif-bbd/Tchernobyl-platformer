@@ -71,6 +71,26 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
+ <tile id="74">
+  <objectgroup draworder="index" id="4">
+   <object id="3" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="75">
+  <objectgroup draworder="index" id="3">
+   <object id="2" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="76">
+  <objectgroup draworder="index" id="3">
+   <object id="3" x="0" y="8" width="16" height="8"/>
+  </objectgroup>
+ </tile>
+ <tile id="77">
+  <objectgroup draworder="index" id="3">
+   <object id="2" x="0" y="8" width="16" height="8"/>
+  </objectgroup>
+ </tile>
  <tile id="128">
   <objectgroup>
    <object id="1" x="0" y="0" width="16" height="16"/>
@@ -104,6 +124,26 @@
  <tile id="134">
   <objectgroup>
    <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="138">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="139">
+  <objectgroup draworder="index" id="3">
+   <object id="4" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="140">
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="8" width="16" height="8"/>
+  </objectgroup>
+ </tile>
+ <tile id="141">
+  <objectgroup draworder="index" id="3">
+   <object id="4" x="0" y="8" width="16" height="8"/>
   </objectgroup>
  </tile>
  <tile id="192">
@@ -295,6 +335,23 @@
    <wangtile tileid="388" wangid="1,0,1,0,0,0,0,0"/>
    <wangtile tileid="389" wangid="1,0,1,0,0,0,1,0"/>
    <wangtile tileid="390" wangid="1,0,0,0,0,0,1,0"/>
+  </wangset>
+  <wangset name="edge_set" type="edge" tile="-1">
+   <wangcolor name="acid" color="#00ff00" tile="-1" probability="1"/>
+   <wangcolor name="beam" color="#9f9f9f" tile="-1" probability="1"/>
+   <wangtile tileid="74" wangid="1,0,1,0,1,0,1,0"/>
+   <wangtile tileid="75" wangid="1,0,1,0,1,0,1,0"/>
+   <wangtile tileid="76" wangid="0,0,1,0,1,0,1,0"/>
+   <wangtile tileid="77" wangid="0,0,1,0,1,0,1,0"/>
+   <wangtile tileid="138" wangid="1,0,1,0,1,0,1,0"/>
+   <wangtile tileid="139" wangid="1,0,1,0,1,0,1,0"/>
+   <wangtile tileid="140" wangid="0,0,1,0,1,0,1,0"/>
+   <wangtile tileid="141" wangid="0,0,1,0,1,0,1,0"/>
+   <wangtile tileid="268" wangid="2,0,0,0,2,0,0,0"/>
+   <wangtile tileid="330" wangid="0,0,2,0,0,0,2,0"/>
+   <wangtile tileid="331" wangid="0,0,2,0,0,0,2,0"/>
+   <wangtile tileid="332" wangid="2,0,2,0,2,0,2,0"/>
+   <wangtile tileid="335" wangid="0,0,2,0,2,0,2,0"/>
   </wangset>
  </wangsets>
 </tileset>

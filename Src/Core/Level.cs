@@ -16,15 +16,24 @@ namespace Gamelab.Core;
 /// </summary>
 public class Level
 {
-    public Tilemap Tilemap;
+    public readonly Tilemap Tilemap;
 
     private readonly TilemapSpriteBatchRenderer Renderer = new();
-    private List<BoundingBox2D> CollisionData;
+
+    private Dictionary<string, List<BoundingBox2D>> CollisionData = new();
 
     public Level(string levelName)
     {
         Tilemap = GamelabGame.Instance.Content.Load<Tilemap>($"Levels/{levelName}");
         Renderer.LoadTilemap(Tilemap);
+    }
+
+    // reset the level/room to its initial state
+    public void Reset()
+    {
+        GameState.Instance.ActorManager.actors.Clear();
+        SpawnActors();
+        GameState.Instance.Camera.EnableWorldBounds(new Rectangle(0, 0, GameState.Instance.ActiveLevel.GetWidth(), GameState.Instance.ActiveLevel.GetHeight()));
     }
 
     public void SpawnActors()
@@ -51,20 +60,25 @@ public class Level
 
     public void DebugDrawCollision()
     {
-        foreach (var bb in GetCollision())
+        foreach (var bb in GetCollision("main"))
         {
             ActorGraphics.Instance.SpriteBatch.DrawRectangle(new(bb.Min, bb.Size), Color.Red);
         }
+
+        foreach (var bb in GetCollision("acid"))
+        {
+            ActorGraphics.Instance.SpriteBatch.DrawRectangle(new(bb.Min, bb.Size), Color.GreenYellow);
+        }
     }
 
-    public List<BoundingBox2D> GetCollision(bool rebuild = false)
+    public List<BoundingBox2D> GetCollision(string LayerName, bool rebuild = false)
     {
-        if (rebuild || CollisionData == null)
+        if (rebuild || !CollisionData.ContainsKey(LayerName))
         {
-            CollisionData = ComputeCollision();
+            CollisionData[LayerName] = ComputeCollision(LayerName);
         }
 
-        return CollisionData;
+        return CollisionData[LayerName];
     }
 
     BoundingBox2D? GetTileCollision(TilemapTile tile)
@@ -74,20 +88,21 @@ public class Level
         Debug.Assert(tileset != null);
         int localId = tile.GlobalId - tileset.FirstGlobalId;
         var tilesetTile = tileset.GetTileData(localId);
+        if (tilesetTile == null) return null;
         foreach (var obj in tilesetTile.CollisionObjects)
         {
             if (obj is TilemapRectangleObject rect)
             {
-                return new(rect.Position, rect.Size);
+                return new(rect.Position, rect.Position + rect.Size);
             }
         }
         return null;
     }
 
-    private List<BoundingBox2D> ComputeCollision()
+    private List<BoundingBox2D> ComputeCollision(string LayerName)
     {
         List<BoundingBox2D> res = [];
-        var layer = Tilemap.Layers["main"] as TilemapTileLayer;
+        var layer = Tilemap.Layers[LayerName] as TilemapTileLayer;
         foreach (TilemapTileEntry tile in layer.GetTiles())
         {
             if (GetTileCollision(tile.Tile) is BoundingBox2D coll)

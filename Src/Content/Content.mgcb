@@ -75,3 +75,9 @@
 /importer:TiledTilemapImporter
 /processor:TilemapProcessor
 /build:Levels/level00.tmx
+
+#begin Levels/level01.tmx
+/importer:TiledTilemapImporter
+/processor:TilemapProcessor
+/build:Levels/level01.tmx
+

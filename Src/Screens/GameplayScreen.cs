@@ -20,7 +20,7 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
         actorGraphics = new ActorGraphics(spriteBatch);
         gameState.Camera = new OrthographicCamera(viewportAdapter);
         gameState.CameraPosition = gameState.Camera.Origin;
-        gameState.LoadLevel("level00");
+        gameState.LoadLevel("level01");
     }
 
     protected override void Update()
@@ -43,6 +43,11 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
         GameState.Instance.CameraPosition = new Vector2(pos_x, pos_y);
 
         gameState.ActorManager.Update();
+        if (GameState.Instance.died)
+        {
+            GameState.Instance.ActiveLevel.Reset();
+            GameState.Instance.died = false;
+        }
     }
 
     private void ImGuiDebugOptionsTab()

@@ -53,6 +53,11 @@ public abstract class PlayerBase : LevelActor
     {
         base.Update();
         StateMgr.Update();
+
+        if (Collider.CheckAcid())
+        {
+            GameState.Instance.died = true;
+        }
     }
 
     public override void Draw()
