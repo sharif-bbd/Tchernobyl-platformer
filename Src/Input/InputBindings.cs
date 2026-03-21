@@ -11,15 +11,15 @@ public class InputBindings
         { Pause, Buttons.Start },
         { MoveLeft, Buttons.DPadLeft },
         { MoveRight, Buttons.DPadRight },
-        { Jump, Buttons.A },
+        { Jump, Buttons.LeftShoulder },
         { Trigger, Buttons.RightTrigger },
         { Equip, Buttons.X },
-        { Grapple, Buttons.B },
+        { Grapple, Buttons.RightShoulder },
         { MenuUp, Buttons.DPadUp },
         { MenuDown, Buttons.DPadDown },
         { MenuSelect, Buttons.A },
         { DebugReset, Buttons.Back },
-        { DebugSwapControls, Buttons.LeftShoulder },
+        //{ DebugSwapControls, Buttons.LeftShoulder },
         { DebugInitInputDevices, Buttons.LeftTrigger },
     };
     public Dictionary<InputAction, Keys> Keyboard0 { get; private set; } = new()

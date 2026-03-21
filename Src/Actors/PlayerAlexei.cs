@@ -41,7 +41,7 @@ public class PlayerAlexei : PlayerBase
 
     public override void Update()
     {
-        if (CurrentInput.RightStick.Length() >= 0.85f)
+        /*if (CurrentInput.RightStick.Length() >= 0.85f && )
         {
             TimeSinceAim = 0;
             AimDir = new(-CurrentInput.RightStick.X, CurrentInput.RightStick.Y);
@@ -49,11 +49,11 @@ public class PlayerAlexei : PlayerBase
         else
         {
             TimeSinceAim++;
-        }
+        }*/
 
-        if (CurrentInput.RightStick.Length() <= 0.5f && TimeSinceAim < 20)
+        if (CurrentInput.RightStick.Length() >= 0.85f && CurrentInput.GetFresh(InputAction.Grapple))
         {
-            Hook.Grapple(AimDir);
+            Hook.Grapple(new Vector2(CurrentInput.RightStick.X, -CurrentInput.RightStick.Y));
             TimeSinceAim = 100;
         }
 
@@ -75,7 +75,7 @@ public class PlayerAlexei : PlayerBase
     {
         if (CurrentInput.RightStick.Length() >= 0.75f)
         {
-            var hit = Hook.HitScan(new Vector2(-CurrentInput.RightStick.X, CurrentInput.RightStick.Y));
+            var hit = Hook.HitScan(new Vector2(CurrentInput.RightStick.X, -CurrentInput.RightStick.Y));
             var sb = ActorGraphics.Instance.SpriteBatch;
             sb.DrawLine(Pos, hit.pos, Color.Gray, 2f);
 
