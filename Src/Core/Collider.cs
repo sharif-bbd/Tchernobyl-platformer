@@ -98,9 +98,9 @@ public class Collider(LevelActor owner, ColliderData foot, ColliderData wallL, C
         {
             if (
                 r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint ||
-                r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint ||
-                r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint ||
-                r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint
+                r.Contains(WallSensorL.GetBounds()) != ContainmentType.Disjoint ||
+                r.Contains(WallSensorR.GetBounds()) != ContainmentType.Disjoint ||
+                r.Contains(HeadSensor.GetBounds()) != ContainmentType.Disjoint
             )
             {
                 return true;
