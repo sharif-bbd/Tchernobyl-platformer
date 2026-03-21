@@ -18,7 +18,7 @@ public struct ControllerState
         LeftStick = leftStick;
         RightStick = rightStick;
     }
-    public ControllerState() : this(new int[Enum.GetValues(typeof(InputAction)).Length], Vector2.Zero, Vector2.Zero) { }
+    public ControllerState() : this(new int[Enum.GetValues<InputAction>().Length], Vector2.Zero, Vector2.Zero) { }
 
     public readonly bool GetBool(InputAction action) => Actions[(int)action] != 0;
     public readonly bool GetFresh(InputAction action) => Actions[(int)action] == 1;
@@ -42,6 +42,4 @@ public enum InputAction
     DebugReset,
     DebugSwapControls,
     DebugInitInputDevices,
-    DebugPersistInputHistory,
-    DebugToggleReplay,
 }

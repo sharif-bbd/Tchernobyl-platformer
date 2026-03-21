@@ -7,7 +7,7 @@ using MonoGame.Extended;
 
 namespace Gamelab.Actors;
 
-public abstract class PlayerBase : ActorBase
+public abstract class PlayerBase : LevelActor
 {
     public readonly StateMgr<PlayerBase> StateMgr;
 
@@ -60,7 +60,7 @@ public abstract class PlayerBase : ActorBase
         base.Draw();
         ActorGraphics.Instance.SpriteBatch.FillRectangle(Pos.X - Width / 2, Pos.Y - Height / 2, Width, Height, Color);
 
-        if (GamelabGame.Instance.IsDebug)
+        if (GameState.Instance.DebugOptions.ActorCollisionDraw)
         {
             Collider.DebugRender();
         }

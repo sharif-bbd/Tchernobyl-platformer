@@ -6,7 +6,7 @@ using Gamelab.Core;
 namespace Gamelab.Utils.State;
 
 /// <summary>
-/// The interface for a state implementation. You probably don't want to implement this directly, but rather use StateImpl<TActor> instead.
+/// The interface for a state implementation. You probably don't want to implement this directly, but rather use State<TActor> instead.
 /// </summary>
 public interface IStateImpl
 {
@@ -55,7 +55,7 @@ public class State<TActor> : IStateImpl where TActor : IActor
     }
 
     // By default, use the member name of the state as the name.
-    public State([CallerMemberNameAttribute] string name = "")
+    public State([CallerMemberName] string name = "")
     {
         Name = name;
         methodEnter = GetMethod("Enter");

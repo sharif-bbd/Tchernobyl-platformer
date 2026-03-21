@@ -12,6 +12,16 @@
             "problemMatcher": "$msCompile"
         },
         {
+            "label": "Development Build (for testing) with hot reload",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "watch", "run", "--project",
+                "${workspaceFolder}/Src/Gamelab.csproj",
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
             "label": "Release Build (for hand-in)",
             "command": "dotnet",
             "type": "process",

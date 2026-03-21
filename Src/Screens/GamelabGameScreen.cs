@@ -17,7 +17,6 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
     protected ViewportAdapter viewportAdapter;
     protected SpriteBatch spriteBatch;
     protected Point virtualScreenSize = new(640, 360);
-    public ImGuiRenderer ImGuiRenderer { get; private set; }
     public int NumFramesDrawn { get; private set; } // TODO: do we need this?
     public new GamelabGame Game => (GamelabGame)base.Game;
 
@@ -30,18 +29,6 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
         viewportAdapter.Reset();
 
         spriteBatch = new SpriteBatch(GraphicsDevice);
-        try
-        {
-            ImGuiRenderer = new(Game);
-            ImGuiIOPtr io = ImGui.GetIO();
-            var fontPath = Path.Combine(GamelabGame.Instance.contentDir, "Fonts");
-            unsafe { io.Fonts.AddFontFromFileTTF(fontPath + "/SourceCodePro-Regular.ttf", 16); }
-        }
-        catch (Exception)
-        {
-            Console.WriteLine("Failed to initialize ImGuiRenderer. ImGui will not be available.");
-            ImGuiRenderer = null;
-        }
     }
 
     public override void Update(GameTime gameTime)
@@ -56,10 +43,10 @@ public abstract class GamelabGameScreen(GamelabGame game) : GameScreen(game)
 
     public override void Draw(GameTime gameTime)
     {
-        ImGuiRenderer?.BeforeLayout(gameTime);
+        Game.ImGuiRenderer?.BeforeLayout(gameTime);
         NumFramesDrawn++; // TODO: do we need this? (for now needed for cicd)
         Draw();
-        ImGuiRenderer?.AfterLayout();
+        Game.ImGuiRenderer?.AfterLayout();
     }
 
     // actual Update and Draw methods used by screens

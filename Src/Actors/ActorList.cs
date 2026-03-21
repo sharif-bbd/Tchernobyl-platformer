@@ -15,7 +15,7 @@ public static class ActorSpawnList
     // This should be kept up-to-date with the values in Chernobyl.tiled-project.
     public static readonly List<SpawnData> Data =
     [
-        new SpawnData { ActorType = typeof(ActorBase), CenterOffset = new(0, 0) },
+        new SpawnData { ActorType = typeof(LevelActor), CenterOffset = new(0, 0) },
         new SpawnData { ActorType = typeof(PlayerAlexei), CenterOffset = new(0, -16) },
         new SpawnData { ActorType = typeof(PlayerBoris), CenterOffset = new(0, -20) }
     ];

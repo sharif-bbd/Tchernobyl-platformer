@@ -25,22 +25,27 @@ public class ActorManager
             actor.Draw();
         }
 
-        if (GamelabGame.Instance.IsDebug)
+        if (GamelabGame.Instance.IsDebug && ImGui.BeginTabItem("Actors"))
         {
+            int i = 0;
             foreach (var actor in actors)
             {
+                ImGui.PushID(i++);
                 if (ImGui.CollapsingHeader(actor.GetType().Name))
                 {
                     actor.ImGuiDebug();
                 }
+                ImGui.PopID();
             }
+
+            ImGui.EndTabItem();
         }
     }
 
-    public static ActorBase GetActor(string actorClassName)
+    public static LevelActor GetActor(string actorClassName)
     {
         Type type = Type.GetType($"Gamelab.Actors.{actorClassName}");
         Debug.Assert(type != null, $"Actor class \"{actorClassName}\" not found.");
-        return (ActorBase)Activator.CreateInstance(type);
+        return (LevelActor)Activator.CreateInstance(type);
     }
 }
