@@ -52,6 +52,21 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
 
     private void ImGuiDebugOptionsTab()
     {
+        ImGui.SeparatorText("Level management");
+        ImGui.Text("Select a level to load:");
+        if (ImGui.BeginCombo("##levelCombo", gameState.ActiveLevel.Name))
+        {
+            foreach (string levelFile in Directory.GetFiles(Path.Join(Game.contentDir, "Levels"), "level*.xnb"))
+            {
+                var name = Path.GetFileNameWithoutExtension(levelFile);
+                if (ImGui.Selectable(name, gameState.ActiveLevel.Name == name))
+                {
+                    gameState.LoadLevel(name);
+                }
+            }
+            ImGui.EndCombo();
+        }
+        ImGui.SeparatorText("Rendering options");
         ImGui.Checkbox("Draw actor collision", ref gameState.DebugOptions.ActorCollisionDraw);
         ImGui.Checkbox("Draw level collision", ref gameState.DebugOptions.LevelCollisionDraw);
     }
