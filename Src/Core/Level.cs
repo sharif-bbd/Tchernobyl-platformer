@@ -16,14 +16,16 @@ namespace Gamelab.Core;
 /// </summary>
 public class Level
 {
+    public readonly string Name;
     public readonly Tilemap Tilemap;
 
     private readonly TilemapSpriteBatchRenderer Renderer = new();
 
-    private Dictionary<string, List<BoundingBox2D>> CollisionData = new();
+    private Dictionary<CollisionType, List<BoundingBox2D>> CollisionData = [];
 
     public Level(string levelName)
     {
+        Name = levelName;
         Tilemap = GamelabGame.Instance.Content.Load<Tilemap>($"Levels/{levelName}");
         Renderer.LoadTilemap(Tilemap);
     }
@@ -58,27 +60,36 @@ public class Level
         Renderer.Draw(ActorGraphics.Instance.SpriteBatch, GameState.Instance.Camera);
     }
 
+    [Flags]
+    public enum CollisionType
+    {
+        Solid,
+        Acid
+    };
+
     public void DebugDrawCollision()
     {
-        foreach (var bb in GetCollision("main"))
+        foreach (var bb in GetCollision(CollisionType.Solid))
         {
             ActorGraphics.Instance.SpriteBatch.DrawRectangle(new(bb.Min, bb.Size), Color.Red);
         }
 
-        foreach (var bb in GetCollision("acid"))
+        foreach (var bb in GetCollision(CollisionType.Acid))
         {
             ActorGraphics.Instance.SpriteBatch.DrawRectangle(new(bb.Min, bb.Size), Color.GreenYellow);
         }
     }
 
-    public List<BoundingBox2D> GetCollision(string LayerName, bool rebuild = false)
+    public List<BoundingBox2D> GetCollision(CollisionType type, bool rebuild = false)
     {
-        if (rebuild || !CollisionData.ContainsKey(LayerName))
+        if (!rebuild && CollisionData.TryGetValue(type, out List<BoundingBox2D> value))
         {
-            CollisionData[LayerName] = ComputeCollision(LayerName);
+            return value;
         }
 
-        return CollisionData[LayerName];
+        CollisionData[type] = ComputeCollision(type);
+
+        return CollisionData[type];
     }
 
     BoundingBox2D? GetTileCollision(TilemapTile tile)
@@ -99,12 +110,39 @@ public class Level
         return null;
     }
 
-    private List<BoundingBox2D> ComputeCollision(string LayerName)
+    private bool IsTileType(TilemapTile tile, CollisionType type)
+    {
+        var props = tile.GetTileData(Tilemap.Tilesets).Properties;
+        foreach (var collisionType in Enum.GetValues<CollisionType>())
+        {
+            if (!type.HasFlag(collisionType))
+            {
+                continue;
+            }
+            bool isType = type switch
+            {
+                CollisionType.Solid => props.GetBool("IsSolid", false),
+                CollisionType.Acid => props.GetBool("IsAcid", false),
+                _ => throw new NotImplementedException()
+            };
+            if (isType)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<BoundingBox2D> ComputeCollision(CollisionType type)
     {
         List<BoundingBox2D> res = [];
-        var layer = Tilemap.Layers[LayerName] as TilemapTileLayer;
+        var layer = Tilemap.Layers["main"] as TilemapTileLayer;
         foreach (TilemapTileEntry tile in layer.GetTiles())
         {
+            if (!IsTileType(tile.Tile, type))
+            {
+                continue;
+            }
             if (GetTileCollision(tile.Tile) is BoundingBox2D coll)
             {
                 coll = coll.Translate(new(tile.X * layer.TileWidth, tile.Y * layer.TileHeight));

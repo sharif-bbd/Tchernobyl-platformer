@@ -39,6 +39,29 @@
                 "PlayerBoris"
             ],
             "valuesAsFlags": false
+        },
+        {
+            "color": "#ffa0a0a4",
+            "drawFill": true,
+            "id": 4
+            "members": [
+                {
+                    "name": "IsSolid",
+                    "type": "bool",
+                    "value": false
+                },
+                {
+                    "name": "IsAcid",
+                    "type": "bool",
+                    "value": false
+                }
+            ],
+            "name": "Tile",
+            "type": "class",
+            "useAs": [
+                "property",
+                "tile"
+            ]
         }
     ]
 }
