@@ -31,110 +31,106 @@ public class PlayerAlexei : PlayerBase
     public readonly Hook Hook = new();
     public float GrappleSwingGravity => 0.6f;
 
+    private uint TimeSinceAim = 100;
+    private Vector2 AimDir;
+
     public PlayerAlexei()
     {
         GameState.Instance.Alexei = this;
     }
 
-    private void InputMovement()
-    {
-        float targetX = CurrentInput.LeftStick.X * AirSpeed;
-        Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
-    }
-
     public override void Update()
     {
-        if (!StateMgr.IsState(StateAim) &&
-            CurrentInput.RightStick.LengthSquared() >= 0.25f)
+        if (CurrentInput.RightStick.Length() >= 0.85f)
         {
-            if (Hook.Attached)
-                Hook.Ungrapple();
-            StateMgr.ChangeState(StateAim);
+            TimeSinceAim = 0;
+            AimDir = new(-CurrentInput.RightStick.X, CurrentInput.RightStick.Y);
+        }
+        else
+        {
+            TimeSinceAim++;
+        }
+
+        if (CurrentInput.RightStick.Length() <= 0.5f && TimeSinceAim < 20)
+        {
+            Hook.Grapple(AimDir);
+            TimeSinceAim = 100;
+        }
+
+
+        if (Hook.Attached && CurrentInput.GetFresh(InputAction.Jump))
+        {
+            Hook.Ungrapple();
         }
 
         base.Update();
+
+        if (Hook.Attached)
+        {
+            Hook.Update();
+        }
     }
 
     public override void Draw()
     {
+        if (CurrentInput.RightStick.Length() >= 0.75f)
+        {
+            var hit = Hook.HitScan(new Vector2(-CurrentInput.RightStick.X, CurrentInput.RightStick.Y));
+            var sb = ActorGraphics.Instance.SpriteBatch;
+            sb.DrawLine(Pos, hit.pos, Color.Gray, 2f);
+
+            if (hit.hit)
+            {
+                sb.FillRectangle(hit.pos.X - 3, hit.pos.Y - 3, 6, 6, Color.Gray);
+            }
+        }
+
         base.Draw();
         Hook.Draw();
     }
 
-    public static readonly State<PlayerAlexei> StateAim = new();
-    public static readonly State<PlayerAlexei> StateGrapple = new();
-
-    private Vector2 lastExtreme;
-
-    public void Enter_StateAim()
+    public override void Update_StateWalk()
     {
-        lastExtreme = Vector2.Zero;
-    }
-
-    public void Update_StateAim()
-    {
-        InputMovement();
+        if (!Hook.Attached) { base.Update_StateWalk(); return; }
         CommonAir();
         MoveAndCollide();
-
-        if (CurrentInput.RightStick.LengthSquared() >= 0.81f)
-        {
-            lastExtreme = CurrentInput.RightStick;
-            lastExtreme.Normalize();
-        }
-
-        if (CurrentInput.RightStick.LengthSquared() <= 0.01f)
-        {
-            Vector2 aimDir = new(-lastExtreme.X, lastExtreme.Y);
-
-            if (lastExtreme != Vector2.Zero)
-            {
-                Hook.Grapple(aimDir);
-                if (Hook.Attached)
-                {
-                    StateMgr.ChangeState(StateGrapple);
-                    return;
-                }
-            }
-
-            if (OnGround)
-                StateMgr.ChangeState(StateWalk);
-            else
-                StateMgr.ChangeState(StateFall);
-            return;
-        }
-    }
-
-    public void Exit_StateAim() { }
-
-    public void Enter_StateGrapple()
-    {
-        OnGround = false;
-        Coyote = 0;
-    }
-
-    public void Update_StateGrapple()
-    {
-        if (CurrentInput.GetFresh(InputAction.Jump))
-        {
-            Hook.Ungrapple();
+        if (!OnGround)
             StateMgr.ChangeState(StateFall);
-            return;
-        }
-
-        Vel.Y += GrappleSwingGravity;
-        MoveAndCollide();
-        Hook.Update();
-
-        if (OnGround)
-        {
-            Hook.Ungrapple();
-            StateMgr.ChangeState(StateWalk);
-        }
+        else if (CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
+            StateMgr.ChangeState(StateJump);
     }
 
-    public void Exit_StateGrapple()
+    public override void Update_StateFall()
     {
-        Hook.Ungrapple();
+        if (!Hook.Attached) { base.Update_StateFall(); return; }
+        if (Coyote > 0)
+        {
+            if (CurrentInput.GetFresh(InputAction.Jump))
+            {
+                StateMgr.ChangeState(StateJump);
+                return;
+            }
+            Coyote--;
+        }
+        CommonAir();
+        MoveAndCollide();
+        if (OnGround)
+            StateMgr.ChangeState(StateWalk);
+    }
+
+    public override void Update_StateJump()
+    {
+        if (!Hook.Attached) { base.Update_StateJump(); return; }
+        if (!CurrentInput.GetBool(InputAction.Jump))
+            JumpBoost = 0;
+        if (JumpBoost > 0)
+        {
+            Vel.Y = JumpVelocity;
+            JumpBoost--;
+        }
+        CommonAir();
+        MoveAndCollide();
+        if (OnGround)
+            StateMgr.ChangeState(StateWalk);
     }
 }
