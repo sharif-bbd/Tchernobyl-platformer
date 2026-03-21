@@ -16,15 +16,26 @@ namespace Gamelab.Core;
 /// </summary>
 public class Level
 {
-    public Tilemap Tilemap;
+    public readonly string Name;
+    public readonly Tilemap Tilemap;
 
     private readonly TilemapSpriteBatchRenderer Renderer = new();
-    private List<BoundingBox2D> CollisionData;
+
+    private Dictionary<CollisionType, List<BoundingBox2D>> CollisionData = [];
 
     public Level(string levelName)
     {
+        Name = levelName;
         Tilemap = GamelabGame.Instance.Content.Load<Tilemap>($"Levels/{levelName}");
         Renderer.LoadTilemap(Tilemap);
+    }
+
+    // reset the level/room to its initial state
+    public void Reset()
+    {
+        GameState.Instance.ActorManager.actors.Clear();
+        SpawnActors();
+        GameState.Instance.Camera.EnableWorldBounds(new Rectangle(0, 0, GameState.Instance.ActiveLevel.GetWidth(), GameState.Instance.ActiveLevel.GetHeight()));
     }
 
     public void SpawnActors()
@@ -49,22 +60,36 @@ public class Level
         Renderer.Draw(ActorGraphics.Instance.SpriteBatch, GameState.Instance.Camera);
     }
 
+    [Flags]
+    public enum CollisionType
+    {
+        Solid,
+        Acid
+    };
+
     public void DebugDrawCollision()
     {
-        foreach (var bb in GetCollision())
+        foreach (var bb in GetCollision(CollisionType.Solid))
         {
             ActorGraphics.Instance.SpriteBatch.DrawRectangle(new(bb.Min, bb.Size), Color.Red);
         }
+
+        foreach (var bb in GetCollision(CollisionType.Acid))
+        {
+            ActorGraphics.Instance.SpriteBatch.DrawRectangle(new(bb.Min, bb.Size), Color.GreenYellow);
+        }
     }
 
-    public List<BoundingBox2D> GetCollision(bool rebuild = false)
+    public List<BoundingBox2D> GetCollision(CollisionType type, bool rebuild = false)
     {
-        if (rebuild || CollisionData == null)
+        if (!rebuild && CollisionData.TryGetValue(type, out List<BoundingBox2D> value))
         {
-            CollisionData = ComputeCollision();
+            return value;
         }
 
-        return CollisionData;
+        CollisionData[type] = ComputeCollision(type);
+
+        return CollisionData[type];
     }
 
     BoundingBox2D? GetTileCollision(TilemapTile tile)
@@ -74,22 +99,50 @@ public class Level
         Debug.Assert(tileset != null);
         int localId = tile.GlobalId - tileset.FirstGlobalId;
         var tilesetTile = tileset.GetTileData(localId);
+        if (tilesetTile == null) return null;
         foreach (var obj in tilesetTile.CollisionObjects)
         {
             if (obj is TilemapRectangleObject rect)
             {
-                return new(rect.Position, rect.Size);
+                return new(rect.Position, rect.Position + rect.Size);
             }
         }
         return null;
     }
 
-    private List<BoundingBox2D> ComputeCollision()
+    private bool IsTileType(TilemapTile tile, CollisionType type)
+    {
+        var props = tile.GetTileData(Tilemap.Tilesets).Properties;
+        foreach (var collisionType in Enum.GetValues<CollisionType>())
+        {
+            if (!type.HasFlag(collisionType))
+            {
+                continue;
+            }
+            bool isType = type switch
+            {
+                CollisionType.Solid => props.GetBool("IsSolid", false),
+                CollisionType.Acid => props.GetBool("IsAcid", false),
+                _ => throw new NotImplementedException()
+            };
+            if (isType)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private List<BoundingBox2D> ComputeCollision(CollisionType type)
     {
         List<BoundingBox2D> res = [];
         var layer = Tilemap.Layers["main"] as TilemapTileLayer;
         foreach (TilemapTileEntry tile in layer.GetTiles())
         {
+            if (!IsTileType(tile.Tile, type))
+            {
+                continue;
+            }
             if (GetTileCollision(tile.Tile) is BoundingBox2D coll)
             {
                 coll = coll.Translate(new(tile.X * layer.TileWidth, tile.Y * layer.TileHeight));

@@ -20,7 +20,7 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
         actorGraphics = new ActorGraphics(spriteBatch);
         gameState.Camera = new OrthographicCamera(viewportAdapter);
         gameState.CameraPosition = gameState.Camera.Origin;
-        gameState.LoadLevel("level00");
+        gameState.LoadLevel("level01");
     }
 
     protected override void Update()
@@ -43,10 +43,30 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
         GameState.Instance.CameraPosition = new Vector2(pos_x, pos_y);
 
         gameState.ActorManager.Update();
+        if (GameState.Instance.died)
+        {
+            GameState.Instance.ActiveLevel.Reset();
+            GameState.Instance.died = false;
+        }
     }
 
     private void ImGuiDebugOptionsTab()
     {
+        ImGui.SeparatorText("Level management");
+        ImGui.Text("Select a level to load:");
+        if (ImGui.BeginCombo("##levelCombo", gameState.ActiveLevel.Name))
+        {
+            foreach (string levelFile in Directory.GetFiles(Path.Join(Game.contentDir, "Levels"), "level*.xnb"))
+            {
+                var name = Path.GetFileNameWithoutExtension(levelFile);
+                if (ImGui.Selectable(name, gameState.ActiveLevel.Name == name))
+                {
+                    gameState.LoadLevel(name);
+                }
+            }
+            ImGui.EndCombo();
+        }
+        ImGui.SeparatorText("Rendering options");
         ImGui.Checkbox("Draw actor collision", ref gameState.DebugOptions.ActorCollisionDraw);
         ImGui.Checkbox("Draw level collision", ref gameState.DebugOptions.LevelCollisionDraw);
     }

@@ -58,7 +58,7 @@ public class Collider(LevelActor owner, ColliderData foot, ColliderData wallL, C
     {
         WallLCollisionInfo.WasCollided = false;
         WallRCollisionInfo.WasCollided = false;
-        foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision())
+        foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Solid))
         {
             if (r.Contains(WallSensorL.GetBounds()) != ContainmentType.Disjoint)
             {
@@ -77,7 +77,7 @@ public class Collider(LevelActor owner, ColliderData foot, ColliderData wallL, C
     {
         FootCollisionInfo.WasCollided = false;
         HeadCollisionInfo.WasCollided = false;
-        foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision())
+        foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Solid))
         {
             if (r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint)
             {
@@ -90,5 +90,22 @@ public class Collider(LevelActor owner, ColliderData foot, ColliderData wallL, C
                 HeadCollisionInfo.WasCollided = true;
             }
         }
+    }
+
+    public bool CheckAcid()
+    {
+        foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Acid))
+        {
+            if (
+                r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint ||
+                r.Contains(WallSensorL.GetBounds()) != ContainmentType.Disjoint ||
+                r.Contains(WallSensorR.GetBounds()) != ContainmentType.Disjoint ||
+                r.Contains(HeadSensor.GetBounds()) != ContainmentType.Disjoint
+            )
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }

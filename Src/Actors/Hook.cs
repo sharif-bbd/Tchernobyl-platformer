@@ -17,7 +17,7 @@ public class Hook
 
     private Vector2 Anchor => _anchors[^1];
     private static PlayerAlexei Alexei => GameState.Instance.Alexei;
-    private static List<BoundingBox2D> Tiles => GameState.Instance.ActiveLevel.GetCollision();
+    private static List<BoundingBox2D> Tiles => GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Solid);
 
     public void Grapple(Vector2 dir)
     {
