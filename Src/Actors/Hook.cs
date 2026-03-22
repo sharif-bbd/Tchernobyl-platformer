@@ -21,30 +21,16 @@ public class Hook
 
     public void Grapple(Vector2 dir)
     {
-        float len = dir.Length();
-        if (len < EPS) return;
-        dir /= len;
+        HitScanResult hsr = HitScan(dir);
 
-        var segment = new LineSegment2D(Alexei.Pos, Alexei.Pos + dir * MaxGrappleDist);
-        float bestT = float.MaxValue;
-
-        foreach (var tile in Tiles)
+        if (hsr.hit)
         {
-            if (segment.Intersects(tile, out float? tMin, out _) && tMin.HasValue && tMin.Value < bestT)
-            {
-                bestT = tMin.Value;
-            }
+            Attached = true;
+            _anchors.Clear();
+            _wrapSigns.Clear();
+            _anchors.Add(hsr.pos);
+            Length = Vector2.Distance(hsr.pos, Alexei.Pos);
         }
-
-        if (bestT >= float.MaxValue) return;
-
-        Vector2 hookPoint = Vector2.Lerp(segment.Start, segment.End, bestT) - dir * EPS;
-
-        Attached = true;
-        _anchors.Clear();
-        _wrapSigns.Clear();
-        _anchors.Add(hookPoint);
-        Length = Vector2.Distance(hookPoint, Alexei.Pos);
     }
 
     public void Ungrapple()
@@ -76,6 +62,45 @@ public class Hook
         sb.DrawLine(_anchors[^1], Alexei.Pos, Color.White, 2f);
 
         sb.FillRectangle(_anchors[0].X - 3, _anchors[0].Y - 3, 6, 6, Color.White);
+    }
+
+    public struct HitScanResult
+    {
+        public Vector2 pos;
+        public bool hit;
+    }
+
+    public HitScanResult HitScan(Vector2 dir)
+    {
+        dir.Normalize();
+
+        LineSegment2D segment = new(Alexei.Pos, Alexei.Pos + dir * MaxGrappleDist);
+        float bestT = float.MaxValue;
+
+        foreach (BoundingBox2D tile in Tiles)
+        {
+            if (segment.Intersects(tile, out float? tMin, out _) && tMin.HasValue && tMin.Value < bestT)
+            {
+                bestT = tMin.Value;
+            }
+        }
+
+        if (bestT >= float.MaxValue)
+        {
+            return new HitScanResult
+            {
+                pos = segment.End,
+                hit = false
+            };
+        }
+        else
+        {
+            return new HitScanResult
+            {
+                pos = Vector2.Lerp(segment.Start, segment.End, bestT) - dir * EPS,
+                hit = true
+            };
+        }
     }
 
     private void ApplyConstraint()
