@@ -268,11 +268,13 @@ public class PlayerBoris : PlayerBase
 
     public virtual void Update_StateShovelHop()
     {
+        CommonAir();
         MoveAndCollide();
 
         if (OnGround)
         {
             Vel.X = 0;
+            Vel.Y = 0;
         }
         if (CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
         {
