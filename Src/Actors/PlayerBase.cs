@@ -59,7 +59,8 @@ public abstract class PlayerBase : LevelActor
     public override void Draw()
     {
         base.Draw();
-        ActorGraphics.Instance.SpriteBatch.FillRectangle(Pos.X - Width / 2, Pos.Y - Height / 2, Width, Height, Color);
+        Vector2 topLeft = new(Pos.X - Width / 2, Pos.Y - Height / 2);
+        ActorGraphics.Instance.SpriteBatch.FillRectangle(float.Round(topLeft.X), float.Round(topLeft.Y), Width, Height, Color);
 
         if (GameState.Instance.DebugOptions.ActorCollisionDraw)
         {

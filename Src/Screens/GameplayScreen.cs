@@ -40,7 +40,7 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
         Vector2 pos_boris = GameState.Instance.Boris.Pos;
         float pos_x = (pos_alexei.X + pos_boris.X) / 2;
         float pos_y = (pos_alexei.Y + pos_boris.Y) / 2;
-        GameState.Instance.CameraPosition = new Vector2(pos_x, pos_y);
+        GameState.Instance.CameraPosition = new Vector2(float.Round(pos_x), float.Round(pos_y));
 
         gameState.ActorManager.Update();
         if (GameState.Instance.died)
