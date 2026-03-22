@@ -3,7 +3,7 @@ using Gamelab.Input;
 using Gamelab.Utils.State;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
-using static Gamelab.Core.CollisionSensor.ColliderFlags;
+using static Gamelab.Core.CollisionSensor;
 
 namespace Gamelab.Actors;
 
@@ -27,17 +27,17 @@ public class PlayerBoris : PlayerBase
     public float HopVelocity => 100;
 
     public override CollisionData DefaultCollision => new(
-        new(Horizontal, 0, Height / 2, Width - 4),
-        new(Vertical, -Width / 2, 0, Height - 2),
-        new(Vertical, Width / 2, 0, Height - 2),
-        new(Horizontal, 0, -Height / 2, Width - 6)
+        new(DefaultHorizontalFlags, 0, Height / 2, Width - 4),
+        new(DefaultVerticalFlags, -Width / 2, 0, Height - 2),
+        new(DefaultVerticalFlags, Width / 2, 0, Height - 2),
+        new(DefaultHorizontalFlags, 0, -Height / 2, Width - 6)
     );
 
     public CollisionData ShovelHopCollision => new(
-        new(Horizontal, 0, Height / 2 + 12, Width - 4),
-        new(Vertical, -Width / 2, 0, Height - 2),
-        new(Vertical, Width / 2, 0, Height - 2),
-        new(Horizontal | ImmuneToAcid, 0, -Height / 2, Width - 6)
+        new(DefaultHorizontalFlags & ~ColliderFlags.CollideWithAcid, 0, Height / 2 + 12, Width - 4),
+        new(DefaultVerticalFlags, -Width / 2, 0, Height - 2),
+        new(DefaultVerticalFlags, Width / 2, 0, Height - 2),
+        new(DefaultHorizontalFlags, 0, -Height / 2, Width - 6)
     );
 
     public override Color Color => Color.OrangeRed;

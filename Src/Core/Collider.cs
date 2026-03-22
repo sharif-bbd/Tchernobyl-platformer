@@ -9,12 +9,10 @@ public class Collider(LevelActor owner, CollisionData data)
     public readonly LevelActor Owner = owner;
     public CollisionData Data = data;
 
-    private LineSegment2D OffsetLine(LineSegment2D line) => new(line.Start + Owner.Pos, line.End + Owner.Pos);
-
-    public LineSegment2D FootSensor => OffsetLine(Data.Foot.GetLine());
-    public LineSegment2D WallSensorL => OffsetLine(Data.WallL.GetLine());
-    public LineSegment2D WallSensorR => OffsetLine(Data.WallR.GetLine());
-    public LineSegment2D HeadSensor => OffsetLine(Data.Head.GetLine());
+    public LineSegment2D FootSensor => Data.Foot.GetLine(Owner.Pos);
+    public LineSegment2D WallSensorL => Data.WallL.GetLine(Owner.Pos);
+    public LineSegment2D WallSensorR => Data.WallR.GetLine(Owner.Pos);
+    public LineSegment2D HeadSensor => Data.Head.GetLine(Owner.Pos);
 
     public struct CollisionInfo
     {
@@ -45,6 +43,23 @@ public class Collider(LevelActor owner, CollisionData data)
     private float ShiftCalcWallR(BoundingBox2D collision) => collision.Min.X - WallSensorR.Midpoint.X;
     private float ShiftCalcHead(BoundingBox2D collision) => collision.Max.Y - HeadSensor.Midpoint.Y;
 
+    private bool SensorCheck(CollisionSensor sensor, CollisionSensor.ColliderFlags collisionFlags, BoundingBox2D tile)
+    {
+        if (!sensor.Flags.HasFlag(collisionFlags))
+        {
+            return false;
+        }
+        return tile.Contains(sensor.GetBounds(Owner.Pos)) != ContainmentType.Disjoint;
+    }
+
+    private bool SensorCheckAny(CollisionSensor.ColliderFlags collisionFlags, BoundingBox2D tile)
+    {
+        return SensorCheck(Data.Foot, collisionFlags, tile) ||
+               SensorCheck(Data.WallL, collisionFlags, tile) ||
+               SensorCheck(Data.WallR, collisionFlags, tile) ||
+               SensorCheck(Data.Head, collisionFlags, tile);
+    }
+
     public void CollisionCheck()
     {
         CollisionCheckX();
@@ -57,12 +72,12 @@ public class Collider(LevelActor owner, CollisionData data)
         WallRCollisionInfo.WasCollided = false;
         foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Solid))
         {
-            if (r.Contains(WallSensorL.GetBounds()) != ContainmentType.Disjoint)
+            if (SensorCheck(Data.WallL, CollisionSensor.ColliderFlags.CollideWithSolid, r))
             {
                 WallLCollisionInfo.ResolveShift = ShiftCalcWallL(r);
                 WallLCollisionInfo.WasCollided = true;
             }
-            if (r.Contains(WallSensorR.GetBounds()) != ContainmentType.Disjoint)
+            if (SensorCheck(Data.WallR, CollisionSensor.ColliderFlags.CollideWithSolid, r))
             {
                 WallRCollisionInfo.ResolveShift = ShiftCalcWallR(r);
                 WallRCollisionInfo.WasCollided = true;
@@ -76,12 +91,12 @@ public class Collider(LevelActor owner, CollisionData data)
         HeadCollisionInfo.WasCollided = false;
         foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Solid))
         {
-            if (r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint)
+            if (SensorCheck(Data.Foot, CollisionSensor.ColliderFlags.CollideWithSolid, r))
             {
                 FootCollisionInfo.ResolveShift = ShiftCalcFoot(r);
                 FootCollisionInfo.WasCollided = true;
             }
-            if (r.Contains(HeadSensor.GetBounds()) != ContainmentType.Disjoint)
+            if (SensorCheck(Data.Head, CollisionSensor.ColliderFlags.CollideWithSolid, r))
             {
                 HeadCollisionInfo.ResolveShift = ShiftCalcHead(r);
                 HeadCollisionInfo.WasCollided = true;
@@ -93,12 +108,7 @@ public class Collider(LevelActor owner, CollisionData data)
     {
         foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Acid))
         {
-            if (
-                r.Contains(FootSensor.GetBounds()) != ContainmentType.Disjoint ||
-                r.Contains(WallSensorL.GetBounds()) != ContainmentType.Disjoint ||
-                r.Contains(WallSensorR.GetBounds()) != ContainmentType.Disjoint ||
-                r.Contains(HeadSensor.GetBounds()) != ContainmentType.Disjoint
-            )
+            if (SensorCheckAny(CollisionSensor.ColliderFlags.CollideWithAcid, r))
             {
                 return true;
             }

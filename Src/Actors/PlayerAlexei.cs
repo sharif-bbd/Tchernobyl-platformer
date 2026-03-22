@@ -3,7 +3,7 @@ using Gamelab.Core;
 using Gamelab.Input;
 using Gamelab.Utils.State;
 using Microsoft.Xna.Framework;
-using MonoGame.Extended;
+using static Gamelab.Core.CollisionSensor;
 
 namespace Gamelab.Actors;
 
@@ -22,10 +22,10 @@ public class PlayerAlexei : PlayerBase
     public override float Height => 32f;
 
     public override CollisionData DefaultCollision => new(
-        new(CollisionSensor.ColliderFlags.Horizontal, 0, Height / 2, Width - 4),
-        new(CollisionSensor.ColliderFlags.Vertical, -Width / 2, 0, Height - 2),
-        new(CollisionSensor.ColliderFlags.Vertical, Width / 2, 0, Height - 2),
-        new(CollisionSensor.ColliderFlags.Horizontal, 0, -Height / 2, Width - 6)
+        new(DefaultHorizontalFlags, 0, Height / 2, Width - 4),
+        new(DefaultVerticalFlags, -Width / 2, 0, Height - 2),
+        new(DefaultVerticalFlags, Width / 2, 0, Height - 2),
+        new(DefaultHorizontalFlags, 0, -Height / 2, Width - 6)
     );
 
     public override Color Color => Color.CornflowerBlue;
