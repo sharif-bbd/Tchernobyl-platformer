@@ -11,6 +11,18 @@
     ],
     "propertyTypes": [
         {
+            "id": 2,
+            "name": "ActorID",
+            "storageType": "int",
+            "type": "enum",
+            "values": [
+                "None",
+                "PlayerAlexei",
+                "PlayerBoris"
+            ],
+            "valuesAsFlags": false
+        },
+        {
             "color": "#ff7dd961",
             "drawFill": true,
             "id": 3,
@@ -29,21 +41,9 @@
             ]
         },
         {
-            "id": 2,
-            "name": "ActorID",
-            "storageType": "int",
-            "type": "enum",
-            "values": [
-                "None",
-                "PlayerAlexei",
-                "PlayerBoris"
-            ],
-            "valuesAsFlags": false
-        },
-        {
             "color": "#ffa0a0a4",
             "drawFill": true,
-            "id": 4
+            "id": 4,
             "members": [
                 {
                     "name": "IsSolid",
@@ -59,7 +59,6 @@
             "name": "Tile",
             "type": "class",
             "useAs": [
-                "property",
                 "tile"
             ]
         }

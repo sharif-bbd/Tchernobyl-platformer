@@ -457,7 +457,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="448">
+ <tile id="448" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -465,7 +465,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="449">
+ <tile id="449" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -473,7 +473,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="450">
+ <tile id="450" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -481,7 +481,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="451">
+ <tile id="451" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -489,7 +489,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="452">
+ <tile id="452" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -497,7 +497,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="453">
+ <tile id="453" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -505,7 +505,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="454">
+ <tile id="454" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -513,7 +513,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="512">
+ <tile id="512" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -521,7 +521,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="513">
+ <tile id="513" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -529,7 +529,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="514">
+ <tile id="514" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -537,7 +537,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="515">
+ <tile id="515" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -545,7 +545,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="516">
+ <tile id="516" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -553,7 +553,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="517">
+ <tile id="517" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -561,7 +561,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="518">
+ <tile id="518" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -569,7 +569,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="576">
+ <tile id="576" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -577,7 +577,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="577">
+ <tile id="577" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -585,7 +585,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="578">
+ <tile id="578" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -593,7 +593,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="579">
+ <tile id="579" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -601,7 +601,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="580">
+ <tile id="580" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -609,7 +609,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="581">
+ <tile id="581" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
@@ -617,7 +617,7 @@
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
- <tile id="582">
+ <tile id="582" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
