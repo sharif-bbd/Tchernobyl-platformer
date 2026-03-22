@@ -31,6 +31,23 @@ public class PlayerAlexei : PlayerBase
     public override Color Color => Color.CornflowerBlue;
     public override ControllerState CurrentInput => InputHandler.InputPlayerA;
 
+    // Returns a normalized direction vector for aiming the grappling hook
+    private Vector2? HookDir()
+    {
+        Vector2 dir;
+        if (GameState.Instance.IsSlowdownGrappleMode)
+        {
+            dir = new(CurrentInput.LeftStick.X, -CurrentInput.LeftStick.Y);
+        }
+        else
+        {
+            dir = new(-CurrentInput.RightStick.X, CurrentInput.RightStick.Y);
+        }
+        if (dir.Length() < 0.5f) return null;
+        dir.Normalize();
+        return dir;
+    }
+
     public readonly Hook Hook = new();
     public float GrappleSwingGravity => 0.6f;
 
@@ -39,19 +56,19 @@ public class PlayerAlexei : PlayerBase
         GameState.Instance.Alexei = this;
     }
 
-    private void InputMovement()
-    {
-        float targetX = CurrentInput.LeftStick.X * AirSpeed;
-        Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
-    }
-
     public override void Update()
     {
-        if (!StateMgr.IsState(StateAim) &&
-            CurrentInput.RightStick.LengthSquared() >= 0.25f)
+        bool changeToAim;
+        if (GameState.Instance.IsSlowdownGrappleMode)
         {
-            if (Hook.Attached)
-                Hook.Ungrapple();
+            changeToAim = CurrentInput.GetFresh(InputAction.Trigger);
+        }
+        else
+        {
+            changeToAim = !StateMgr.IsState(StateAim) && CurrentInput.RightStick.LengthSquared() >= 0.25f;
+        }
+        if (changeToAim)
+        {
             StateMgr.ChangeState(StateAim);
         }
 
@@ -60,20 +77,21 @@ public class PlayerAlexei : PlayerBase
 
     public override void Draw()
     {
-        if (CurrentInput.RightStick.Length() >= 0.75f)
-        {
-            var hit = Hook.HitScan(new Vector2(-CurrentInput.RightStick.X, CurrentInput.RightStick.Y));
-            var sb = ActorGraphics.Instance.SpriteBatch;
-            sb.DrawLine(Pos, hit.pos, Color.Gray, 2f);
-
-            if (hit.hit)
-            {
-                sb.FillRectangle(hit.pos.X - 3, hit.pos.Y - 3, 6, 6, Color.Gray);
-            }
-        }
-
         base.Draw();
         Hook.Draw();
+        if (StateMgr.IsState(StateAim))
+        {
+            Vector2? aimDir = HookDir();
+            if (aimDir != null)
+            {
+                var hit = Hook.HitScan(aimDir.Value);
+                ActorGraphics.Instance.SpriteBatch.DrawLine(Pos, hit.pos, Color.Gray, 2f);
+                if (hit.hit)
+                {
+                    ActorGraphics.Instance.SpriteBatch.FillRectangle(hit.pos.X - 3, hit.pos.Y - 3, 6, 6, Color.Gray);
+                }
+            }
+        }
     }
 
     public static readonly State<PlayerAlexei> StateAim = new();
@@ -88,39 +106,61 @@ public class PlayerAlexei : PlayerBase
 
     public void Update_StateAim()
     {
-        InputMovement();
+        if (GameState.Instance.IsSlowdownGrappleMode)
+        {
+            SpeedSlowdown = Utils.Math.Chase(SpeedSlowdown, SpeedSlowdownAim, SpeedSlowdownChange);
+        }
         CommonAir();
         MoveAndCollide();
 
-        if (CurrentInput.RightStick.LengthSquared() >= 0.75f)
+        if (GameState.Instance.IsSlowdownGrappleMode)
         {
-            lastExtreme = CurrentInput.RightStick;
-            lastExtreme.Normalize();
-        }
-
-        if (CurrentInput.RightStick.LengthSquared() <= 0.01f)
-        {
-            Vector2 aimDir = new(-lastExtreme.X, lastExtreme.Y);
-
-            if (lastExtreme != Vector2.Zero)
+            if (!CurrentInput.GetBool(InputAction.Trigger))
             {
-                Hook.Grapple(aimDir);
-                if (Hook.Attached)
+                Vector2? hookDir = HookDir();
+                if (hookDir != null)
                 {
+                    Hook.Grapple(hookDir.Value);
                     StateMgr.ChangeState(StateGrapple);
-                    return;
+                }
+                else
+                {
+                    StateMgr.ChangeState(OnGround ? StateFall : StateWalk);
                 }
             }
+        }
+        else
+        {
+            if (CurrentInput.RightStick.LengthSquared() >= 0.75f)
+            {
+                lastExtreme = HookDir().Value;
+            }
 
-            if (OnGround)
-                StateMgr.ChangeState(StateWalk);
-            else
-                StateMgr.ChangeState(StateFall);
-            return;
+            if (CurrentInput.RightStick.LengthSquared() <= 0.01f)
+            {
+                if (lastExtreme != Vector2.Zero)
+                {
+                    Hook.Grapple(lastExtreme);
+                    if (Hook.Attached)
+                    {
+                        StateMgr.ChangeState(StateGrapple);
+                        return;
+                    }
+                }
+
+                if (OnGround)
+                    StateMgr.ChangeState(StateWalk);
+                else
+                    StateMgr.ChangeState(StateFall);
+                return;
+            }
         }
     }
 
-    public void Exit_StateAim() { }
+    public void Exit_StateAim()
+    {
+        SpeedSlowdown = 1f;
+    }
 
     public void Enter_StateGrapple()
     {

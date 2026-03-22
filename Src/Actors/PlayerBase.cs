@@ -18,6 +18,10 @@ public abstract class PlayerBase : LevelActor
     public abstract int CoyoteFrames { get; }
     public abstract ControllerState CurrentInput { get; }
 
+    protected float SpeedSlowdown = 1f;
+    protected float SpeedSlowdownAim = 0.02f;
+    protected float SpeedSlowdownChange = 0.1f;
+
     // Status flags
     public bool OnGround;
 
@@ -59,7 +63,8 @@ public abstract class PlayerBase : LevelActor
     public override void Draw()
     {
         base.Draw();
-        ActorGraphics.Instance.SpriteBatch.FillRectangle(Pos.X - Width / 2, Pos.Y - Height / 2, Width, Height, Color);
+        Vector2 topLeft = new(Pos.X - Width / 2, Pos.Y - Height / 2);
+        ActorGraphics.Instance.SpriteBatch.FillRectangle(float.Round(topLeft.X), float.Round(topLeft.Y), Width, Height, Color);
 
         if (GameState.Instance.DebugOptions.ActorCollisionDraw)
         {
@@ -71,6 +76,7 @@ public abstract class PlayerBase : LevelActor
     {
         base.ImGuiDebug();
         ImGui.Text($"State: {StateMgr.CurrentState.Name}");
+        ImGui.Text($"SpeedSlowdown: {SpeedSlowdown:F2}");
         ImGui.Text($"Jboost: {JumpBoost}");
         ImGui.Text($"Coyote: {Coyote}");
     }
@@ -127,7 +133,7 @@ public abstract class PlayerBase : LevelActor
 
     protected void CommonAir()
     {
-        Vel.Y += Gravity;
+        Vel.Y += Gravity * SpeedSlowdown;
     }
 
     protected void InputMovementLR()
@@ -149,12 +155,12 @@ public abstract class PlayerBase : LevelActor
 
         // Move X, resolve X
         float totalVelX = Vel.X + BaseVel.X;
-        Pos.X += totalVelX;
+        Pos.X += totalVelX * SpeedSlowdown;
         ResolveX();
 
         // Move Y, resolve Y
         float totalVelY = System.Math.Clamp(Vel.Y + BaseVel.Y, -MaxSpeedY, MaxSpeedY);
-        Pos.Y += totalVelY;
+        Pos.Y += totalVelY * SpeedSlowdown;
         ResolveY();
     }
 

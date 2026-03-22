@@ -20,6 +20,8 @@ public class GameState
     public PlayerAlexei Alexei;
     public PlayerBoris Boris;
 
+    public bool IsSlowdownGrappleMode = false;
+
     public void LoadLevel(string levelName)
     {
         ActiveLevel = new Level(levelName);
