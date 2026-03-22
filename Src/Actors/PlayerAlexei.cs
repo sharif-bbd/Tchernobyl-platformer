@@ -21,10 +21,13 @@ public class PlayerAlexei : PlayerBase
     public override float Width => 16f;
     public override float Height => 32f;
 
-    public override ColliderData ColliderDataFoot => new(ColliderData.ColliderFlags.Horizontal, 0, Height / 2, Width - 4);
-    public override ColliderData ColliderDataWallL => new(ColliderData.ColliderFlags.Vertical, -Width / 2, 0, Height - 2);
-    public override ColliderData ColliderDataWallR => new(ColliderData.ColliderFlags.Vertical, Width / 2, 0, Height - 2);
-    public override ColliderData ColliderDataHead => new(ColliderData.ColliderFlags.Horizontal, 0, -Height / 2, Width - 6);
+    public override CollisionData DefaultCollision => new(
+        new(CollisionSensor.ColliderFlags.Horizontal, 0, Height / 2, Width - 4),
+        new(CollisionSensor.ColliderFlags.Vertical, -Width / 2, 0, Height - 2),
+        new(CollisionSensor.ColliderFlags.Vertical, Width / 2, 0, Height - 2),
+        new(CollisionSensor.ColliderFlags.Horizontal, 0, -Height / 2, Width - 6)
+    );
+
     public override Color Color => Color.CornflowerBlue;
     public override ControllerState CurrentInput => InputHandler.InputPlayerA;
 

@@ -3,7 +3,7 @@ using Gamelab.Input;
 using Gamelab.Utils.State;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
-using System;
+using static Gamelab.Core.CollisionSensor.ColliderFlags;
 
 namespace Gamelab.Actors;
 
@@ -26,13 +26,13 @@ public class PlayerBoris : PlayerBase
     public float ShovelRangeSq => ShovelRange * ShovelRange;
     public float HopVelocity => 100;
 
-    public override ColliderData ColliderDataFoot => new(ColliderData.ColliderFlags.Horizontal, 0, Height / 2, Width - 4);
+    public override CollisionData DefaultCollision => new(
+        new(Horizontal, 0, Height / 2, Width - 4),
+        new(Vertical, -Width / 2, 0, Height - 2),
+        new(Vertical, Width / 2, 0, Height - 2),
+        new(Horizontal, 0, -Height / 2, Width - 6)
+    );
 
-    public override ColliderData ColliderDataWallL => new(ColliderData.ColliderFlags.Vertical, -Width / 2, 0, Height - 2);
-
-    public override ColliderData ColliderDataWallR => new(ColliderData.ColliderFlags.Vertical, Width / 2, 0, Height - 2);
-
-    public override ColliderData ColliderDataHead => new(ColliderData.ColliderFlags.Horizontal, 0, -Height / 2, Width - 6);
     public override Color Color => Color.OrangeRed;
 
     public override ControllerState CurrentInput => InputHandler.InputPlayerB;

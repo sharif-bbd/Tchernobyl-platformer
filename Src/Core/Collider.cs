@@ -4,20 +4,17 @@ using MonoGame.Extended;
 
 namespace Gamelab.Core;
 
-public class Collider(LevelActor owner, ColliderData foot, ColliderData wallL, ColliderData wallR, ColliderData head)
+public class Collider(LevelActor owner, CollisionData data)
 {
     public readonly LevelActor Owner = owner;
-    public readonly ColliderData FootSensorData = foot;
-    public readonly ColliderData WallSensorDataL = wallL;
-    public readonly ColliderData WallSensorDataR = wallR;
-    public readonly ColliderData HeadSensorData = head;
+    public CollisionData Data = data;
 
     private LineSegment2D OffsetLine(LineSegment2D line) => new(line.Start + Owner.Pos, line.End + Owner.Pos);
 
-    public LineSegment2D FootSensor => OffsetLine(FootSensorData.GetLine());
-    public LineSegment2D WallSensorL => OffsetLine(WallSensorDataL.GetLine());
-    public LineSegment2D WallSensorR => OffsetLine(WallSensorDataR.GetLine());
-    public LineSegment2D HeadSensor => OffsetLine(HeadSensorData.GetLine());
+    public LineSegment2D FootSensor => OffsetLine(Data.Foot.GetLine());
+    public LineSegment2D WallSensorL => OffsetLine(Data.WallL.GetLine());
+    public LineSegment2D WallSensorR => OffsetLine(Data.WallR.GetLine());
+    public LineSegment2D HeadSensor => OffsetLine(Data.Head.GetLine());
 
     public struct CollisionInfo
     {

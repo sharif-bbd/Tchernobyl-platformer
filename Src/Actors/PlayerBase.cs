@@ -30,23 +30,19 @@ public abstract class PlayerBase : LevelActor
     public abstract float MaxSpeedY { get; }
     public abstract float Width { get; }
     public abstract float Height { get; }
-    public abstract ColliderData ColliderDataFoot { get; }
-    public abstract ColliderData ColliderDataWallL { get; }
-    public abstract ColliderData ColliderDataWallR { get; }
-    public abstract ColliderData ColliderDataHead { get; }
+    public abstract CollisionData DefaultCollision { get; }
     public abstract Color Color { get; }
 
     public PlayerBase()
     {
         StateMgr = new(this);
         StateMgr.ChangeState(StateIdle);
-        Collider = new(
-            this,
-            ColliderDataFoot,
-            ColliderDataWallL,
-            ColliderDataWallR,
-            ColliderDataHead
-        );
+        Collider = new(this, DefaultCollision);
+    }
+
+    protected void SetCollisionData(CollisionData data)
+    {
+        Collider.Data = data;
     }
 
     public override void Update()
