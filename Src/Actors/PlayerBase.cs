@@ -99,7 +99,7 @@ public abstract class PlayerBase : LevelActor
         }
     }
 
-    protected void ResolveY()
+    protected virtual void ResolveY()
     {
         Collider.CollisionCheckY();
 

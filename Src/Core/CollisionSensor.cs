@@ -1,25 +1,23 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 
 namespace Gamelab.Core;
 
-public readonly struct CollisionSensor(CollisionSensor.ColliderFlags flags, float offsetX, float offsetY, float size)
+public readonly struct CollisionSensor(CollisionSensor.ColliderFlags flags, HashSet<Level.CollisionType> collideWith, float offsetX, float offsetY, float size)
 {
     [Flags]
     public enum ColliderFlags
     {
         Horizontal = 0 << 0,
-        Vertical = 1 << 0,
-        CollideWithSolid = 1 << 1,
-        CollideWithAcid = 1 << 2
+        Vertical = 1 << 0
     }
 
-    private static ColliderFlags DefaultFlags => ColliderFlags.CollideWithSolid | ColliderFlags.CollideWithAcid;
-    public static ColliderFlags DefaultHorizontalFlags => DefaultFlags | ColliderFlags.Horizontal;
-    public static ColliderFlags DefaultVerticalFlags => DefaultFlags | ColliderFlags.Vertical;
+    public static HashSet<Level.CollisionType> DefaultCollisionTypes = [Level.CollisionType.Solid, Level.CollisionType.Acid];
 
     public readonly ColliderFlags Flags = flags;
+    public readonly HashSet<Level.CollisionType> CollideWith = collideWith;
     public readonly float OffsetX = offsetX;
     public readonly float OffsetY = offsetY;
     public readonly float Size = size;

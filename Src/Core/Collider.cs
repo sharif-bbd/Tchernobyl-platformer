@@ -43,21 +43,23 @@ public class Collider(LevelActor owner, CollisionData data)
     private float ShiftCalcWallR(BoundingBox2D collision) => collision.Min.X - WallSensorR.Midpoint.X;
     private float ShiftCalcHead(BoundingBox2D collision) => collision.Max.Y - HeadSensor.Midpoint.Y;
 
-    private bool SensorCheck(CollisionSensor sensor, CollisionSensor.ColliderFlags collisionFlags, BoundingBox2D tile)
+    public bool SensorCheck(CollisionSensor sensor, BoundingBox2D tile, Level.CollisionType collisionType)
     {
-        if (!sensor.Flags.HasFlag(collisionFlags))
-        {
-            return false;
-        }
-        return tile.Contains(sensor.GetBounds(Owner.Pos)) != ContainmentType.Disjoint;
+        return
+            sensor.CollideWith.Contains(collisionType) &&
+            tile.Contains(sensor.GetBounds(Owner.Pos)) != ContainmentType.Disjoint;
     }
 
-    private bool SensorCheckAny(CollisionSensor.ColliderFlags collisionFlags, BoundingBox2D tile)
+    public BoundingBox2D? SensorCheck(CollisionSensor sensor, Level.CollisionType collisionType)
     {
-        return SensorCheck(Data.Foot, collisionFlags, tile) ||
-               SensorCheck(Data.WallL, collisionFlags, tile) ||
-               SensorCheck(Data.WallR, collisionFlags, tile) ||
-               SensorCheck(Data.Head, collisionFlags, tile);
+        foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(collisionType))
+        {
+            if (SensorCheck(sensor, r, collisionType))
+            {
+                return r;
+            }
+        }
+        return null;
     }
 
     public void CollisionCheck()
@@ -72,12 +74,12 @@ public class Collider(LevelActor owner, CollisionData data)
         WallRCollisionInfo.WasCollided = false;
         foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Solid))
         {
-            if (SensorCheck(Data.WallL, CollisionSensor.ColliderFlags.CollideWithSolid, r))
+            if (SensorCheck(Data.WallL, r, Level.CollisionType.Solid))
             {
                 WallLCollisionInfo.ResolveShift = ShiftCalcWallL(r);
                 WallLCollisionInfo.WasCollided = true;
             }
-            if (SensorCheck(Data.WallR, CollisionSensor.ColliderFlags.CollideWithSolid, r))
+            if (SensorCheck(Data.WallR, r, Level.CollisionType.Solid))
             {
                 WallRCollisionInfo.ResolveShift = ShiftCalcWallR(r);
                 WallRCollisionInfo.WasCollided = true;
@@ -91,12 +93,12 @@ public class Collider(LevelActor owner, CollisionData data)
         HeadCollisionInfo.WasCollided = false;
         foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Solid))
         {
-            if (SensorCheck(Data.Foot, CollisionSensor.ColliderFlags.CollideWithSolid, r))
+            if (SensorCheck(Data.Foot, r, Level.CollisionType.Solid))
             {
                 FootCollisionInfo.ResolveShift = ShiftCalcFoot(r);
                 FootCollisionInfo.WasCollided = true;
             }
-            if (SensorCheck(Data.Head, CollisionSensor.ColliderFlags.CollideWithSolid, r))
+            if (SensorCheck(Data.Head, r, Level.CollisionType.Solid))
             {
                 HeadCollisionInfo.ResolveShift = ShiftCalcHead(r);
                 HeadCollisionInfo.WasCollided = true;
@@ -108,9 +110,12 @@ public class Collider(LevelActor owner, CollisionData data)
     {
         foreach (BoundingBox2D r in GameState.Instance.ActiveLevel.GetCollision(Level.CollisionType.Acid))
         {
-            if (SensorCheckAny(CollisionSensor.ColliderFlags.CollideWithAcid, r))
+            foreach (CollisionSensor sensor in Data.Sensors)
             {
-                return true;
+                if (SensorCheck(sensor, r, Level.CollisionType.Acid))
+                {
+                    return true;
+                }
             }
         }
         return false;

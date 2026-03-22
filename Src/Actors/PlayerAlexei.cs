@@ -1,4 +1,3 @@
-using System;
 using Gamelab.Core;
 using Gamelab.Input;
 using Gamelab.Utils.State;
@@ -22,10 +21,10 @@ public class PlayerAlexei : PlayerBase
     public override float Height => 32f;
 
     public override CollisionData DefaultCollision => new(
-        new(DefaultHorizontalFlags, 0, Height / 2, Width - 4),
-        new(DefaultVerticalFlags, -Width / 2, 0, Height - 2),
-        new(DefaultVerticalFlags, Width / 2, 0, Height - 2),
-        new(DefaultHorizontalFlags, 0, -Height / 2, Width - 6)
+        new(ColliderFlags.Horizontal, DefaultCollisionTypes, 0, Height / 2, Width - 4),
+        new(ColliderFlags.Vertical, DefaultCollisionTypes, -Width / 2, 0, Height - 2),
+        new(ColliderFlags.Vertical, DefaultCollisionTypes, Width / 2, 0, Height - 2),
+        new(ColliderFlags.Horizontal, DefaultCollisionTypes, 0, -Height / 2, Width - 6)
     );
 
     public override Color Color => Color.CornflowerBlue;

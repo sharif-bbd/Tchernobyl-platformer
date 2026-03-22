@@ -27,17 +27,17 @@ public class PlayerBoris : PlayerBase
     public float HopVelocity => 100;
 
     public override CollisionData DefaultCollision => new(
-        new(DefaultHorizontalFlags, 0, Height / 2, Width - 4),
-        new(DefaultVerticalFlags, -Width / 2, 0, Height - 2),
-        new(DefaultVerticalFlags, Width / 2, 0, Height - 2),
-        new(DefaultHorizontalFlags, 0, -Height / 2, Width - 6)
+        new(ColliderFlags.Horizontal, DefaultCollisionTypes, 0, Height / 2, Width - 4),
+        new(ColliderFlags.Vertical, DefaultCollisionTypes, -Width / 2, 0, Height - 2),
+        new(ColliderFlags.Vertical, DefaultCollisionTypes, Width / 2, 0, Height - 2),
+        new(ColliderFlags.Horizontal, DefaultCollisionTypes, 0, -Height / 2, Width - 6)
     );
 
-    public CollisionData ShovelHopCollision => new(
-        new(DefaultHorizontalFlags & ~ColliderFlags.CollideWithAcid, 0, Height / 2 + 12, Width - 4),
-        new(DefaultVerticalFlags, -Width / 2, 0, Height - 2),
-        new(DefaultVerticalFlags, Width / 2, 0, Height - 2),
-        new(DefaultHorizontalFlags, 0, -Height / 2, Width - 6)
+    public CollisionSensor ShovelHopSensor => new(
+        ColliderFlags.Horizontal,
+        [Level.CollisionType.Solid],
+        0, Height / 2 + 12,
+        5
     );
 
     public override Color Color => Color.OrangeRed;
@@ -80,6 +80,18 @@ public class PlayerBoris : PlayerBase
                 sb.DrawLine(Pos, Pos + new Vector2(-ShovelRange, 0), Color.LightGray, 2f);
             }
         }
+        if (StateMgr.IsState(StateShovelHop) || StateMgr.IsState(StateShovelHopJump))
+        {
+            var sb = ActorGraphics.Instance.SpriteBatch;
+            sb.DrawLine(Pos, Pos + new Vector2(0, ShovelHopSensor.OffsetY), Color.LightGray, 2f);
+        }
+
+        if (StateMgr.IsState(StateShovelHop) || StateMgr.IsState(StateShovelHopJump))
+        {
+            BoundingBox2D? collTile = Collider.SensorCheck(ShovelHopSensor, Level.CollisionType.Solid);
+            LineSegment2D line = ShovelHopSensor.GetLine(Pos);
+            ActorGraphics.Instance.SpriteBatch.DrawLine(line.Start, line.End, collTile != null ? Color.Magenta : Color.Green);
+        }
     }
 
     private void ShovelHopCheck()
@@ -87,6 +99,21 @@ public class PlayerBoris : PlayerBase
         if (CurrentInput.RightStick.Y > 0.5)
         {
             StateMgr.ChangeState(StateShovelHop);
+        }
+    }
+
+    protected override void ResolveY()
+    {
+        base.ResolveY();
+
+        if (StateMgr.IsState(StateShovelHop) || StateMgr.IsState(StateShovelHopJump))
+        {
+            BoundingBox2D? collTile = Collider.SensorCheck(ShovelHopSensor, Level.CollisionType.Solid);
+            if (collTile != null)
+            {
+                Pos.Y = collTile.Value.Min.Y - ShovelHopSensor.OffsetY;
+                OnGround = true;
+            }
         }
     }
 
@@ -235,19 +262,12 @@ public class PlayerBoris : PlayerBase
             StateMgr.ChangeState(StateShovelHop);
         }
     }
-    public virtual void Exit_StateShovelHopJump()
-    {
-        SetCollisionData(DefaultCollision);
-    }
+    public virtual void Exit_StateShovelHopJump() { }
 
-    public virtual void Enter_StateShovelHop()
-    {
-        SetCollisionData(ShovelHopCollision);
-    }
+    public virtual void Enter_StateShovelHop() { }
 
     public virtual void Update_StateShovelHop()
     {
-        CommonAir();
         MoveAndCollide();
 
         if (OnGround)
