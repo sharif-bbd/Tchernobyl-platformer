@@ -1,4 +1,5 @@
 using FontStashSharp;
+using Gamelab.Core;
 using Gamelab.Input;
 using Gamelab.Utils;
 using Microsoft.Xna.Framework;
@@ -10,7 +11,7 @@ namespace Gamelab.Screens;
 public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
 {
     private int state = 0;
-    private const int numOptions = 2;
+    private const int numOptions = 3;
 
     protected override void Update()
     {
@@ -19,6 +20,10 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
             Game.screenManager.CloseScreen();
         }
         else if (InputHandler.GetFreshAny(InputAction.MenuSelect) && state == 1)
+        {
+            GameState.Instance.IsSlowdownGrappleMode = !GameState.Instance.IsSlowdownGrappleMode;
+        }
+        else if (InputHandler.GetFreshAny(InputAction.MenuSelect) && state == 2)
         {
             Game.Exit();
         }
@@ -54,10 +59,15 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
         Vector2 resumePos = new Vector2((width - resumeSize.X) / 2, titlePos.Y + titleSize.Y + 40);
         spriteBatch.DrawString(buttonFont, resumeText, resumePos, state == 0 ? Color.White : Color.Gray);
 
+        string optionText = "Alexei slowdown hook mode: " + (GameState.Instance.IsSlowdownGrappleMode ? "ON" : "OFF");
+        Vector2 optionSize = buttonFont.MeasureString(optionText);
+        Vector2 optionPos = new Vector2((width - optionSize.X) / 2, resumePos.Y + resumeSize.Y + 20);
+        spriteBatch.DrawString(buttonFont, optionText, optionPos, state == 1 ? Color.White : Color.Gray);
+
         string exitText = "Exit";
         Vector2 exitSize = buttonFont.MeasureString(exitText);
-        Vector2 exitPos = new Vector2((width - exitSize.X) / 2, resumePos.Y + resumeSize.Y + 20);
-        spriteBatch.DrawString(buttonFont, exitText, exitPos, state == 1 ? Color.White : Color.Gray);
+        Vector2 exitPos = new Vector2((width - exitSize.X) / 2, optionPos.Y + optionSize.Y + 20);
+        spriteBatch.DrawString(buttonFont, exitText, exitPos, state == 2 ? Color.White : Color.Gray);
 
         spriteBatch.End();
     }
