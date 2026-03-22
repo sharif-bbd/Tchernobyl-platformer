@@ -92,7 +92,7 @@ public class PlayerAlexei : PlayerBase
         CommonAir();
         MoveAndCollide();
 
-        if (CurrentInput.RightStick.LengthSquared() >= 0.81f)
+        if (CurrentInput.RightStick.LengthSquared() >= 0.75f)
         {
             lastExtreme = CurrentInput.RightStick;
             lastExtreme.Normalize();
