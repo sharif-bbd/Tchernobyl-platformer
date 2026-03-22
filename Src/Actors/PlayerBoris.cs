@@ -86,7 +86,7 @@ public class PlayerBoris : PlayerBase
             sb.DrawLine(Pos, Pos + new Vector2(0, ShovelHopSensor.OffsetY), Color.LightGray, 2f);
         }
 
-        if (StateMgr.IsState(StateShovelHop) || StateMgr.IsState(StateShovelHopJump))
+        if (GameState.Instance.DebugOptions.ActorCollisionDraw && (StateMgr.IsState(StateShovelHop) || StateMgr.IsState(StateShovelHopJump)))
         {
             BoundingBox2D? collTile = Collider.SensorCheck(ShovelHopSensor, Level.CollisionType.Solid);
             LineSegment2D line = ShovelHopSensor.GetLine(Pos);
