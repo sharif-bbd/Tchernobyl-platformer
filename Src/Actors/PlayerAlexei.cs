@@ -2,6 +2,7 @@ using Gamelab.Core;
 using Gamelab.Input;
 using Gamelab.Utils.State;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended;
 using static Gamelab.Core.CollisionSensor;
 
 namespace Gamelab.Actors;
@@ -59,6 +60,18 @@ public class PlayerAlexei : PlayerBase
 
     public override void Draw()
     {
+        if (CurrentInput.RightStick.Length() >= 0.75f)
+        {
+            var hit = Hook.HitScan(new Vector2(-CurrentInput.RightStick.X, CurrentInput.RightStick.Y));
+            var sb = ActorGraphics.Instance.SpriteBatch;
+            sb.DrawLine(Pos, hit.pos, Color.Gray, 2f);
+
+            if (hit.hit)
+            {
+                sb.FillRectangle(hit.pos.X - 3, hit.pos.Y - 3, 6, 6, Color.Gray);
+            }
+        }
+
         base.Draw();
         Hook.Draw();
     }
