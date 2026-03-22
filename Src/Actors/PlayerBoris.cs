@@ -33,6 +33,13 @@ public class PlayerBoris : PlayerBase
         new(Horizontal, 0, -Height / 2, Width - 6)
     );
 
+    public CollisionData ShovelHopCollision => new(
+        new(Horizontal, 0, Height / 2 + 12, Width - 4),
+        new(Vertical, -Width / 2, 0, Height - 2),
+        new(Vertical, Width / 2, 0, Height - 2),
+        new(Horizontal | ImmuneToAcid, 0, -Height / 2, Width - 6)
+    );
+
     public override Color Color => Color.OrangeRed;
 
     public override ControllerState CurrentInput => InputHandler.InputPlayerB;
@@ -75,7 +82,21 @@ public class PlayerBoris : PlayerBase
         }
     }
 
+    private void ShovelHopCheck()
+    {
+        if (CurrentInput.RightStick.Y > 0.5)
+        {
+            StateMgr.ChangeState(StateShovelHop);
+        }
+    }
+
     // Existing state overrides
+
+    public override void Update_StateIdle()
+    {
+        base.Update_StateIdle();
+        ShovelHopCheck();
+    }
 
     public override void Update_StateWalk()
     {
@@ -84,10 +105,7 @@ public class PlayerBoris : PlayerBase
         {
             StateMgr.ChangeState(StateShovel);
         }
-        if (CurrentInput.RightStick.Y > 0.5)
-        {
-            StateMgr.ChangeState(StateShovelHop);
-        }
+        ShovelHopCheck();
     }
 
     private void ClimbCheck()
@@ -106,6 +124,7 @@ public class PlayerBoris : PlayerBase
     {
         base.Update_StateJump();
         ClimbCheck();
+        ShovelHopCheck();
     }
 
     public override void Update_StateFall()
@@ -193,7 +212,7 @@ public class PlayerBoris : PlayerBase
         OnGround = false;
         Coyote = 0;
         Vel.Y = JumpVelocity;
-        JumpBoost = JumpBoostFrames/20;
+        JumpBoost = JumpBoostFrames / 20;
     }
     public virtual void Update_StateShovelHopJump()
     {
@@ -216,12 +235,14 @@ public class PlayerBoris : PlayerBase
             StateMgr.ChangeState(StateShovelHop);
         }
     }
-    public virtual void Exit_StateShovelHopJump() { }
+    public virtual void Exit_StateShovelHopJump()
+    {
+        SetCollisionData(DefaultCollision);
+    }
 
     public virtual void Enter_StateShovelHop()
     {
-        Vel.X = 0;
-        Vel.Y = 0;
+        SetCollisionData(ShovelHopCollision);
     }
 
     public virtual void Update_StateShovelHop()
@@ -229,16 +250,17 @@ public class PlayerBoris : PlayerBase
         CommonAir();
         MoveAndCollide();
 
-        if (!OnGround)
+        if (OnGround)
         {
-            StateMgr.ChangeState(StateFall);
+            Vel.X = 0;
         }
-        else if (CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
+        if (CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
         {
             StateMgr.ChangeState(StateShovelHopJump);
         }
         else if (CurrentInput.RightStick.Y < 0.1)
         {
+            SetCollisionData(DefaultCollision);
             StateMgr.ChangeState(StateWalk);
         }
     }
