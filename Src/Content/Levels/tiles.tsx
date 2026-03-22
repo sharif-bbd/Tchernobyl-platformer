@@ -6,7 +6,7 @@
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
   <objectgroup draworder="index" id="2">
-   <object id="6" x="0" y="0" width="16" height="16"/>
+   <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
  <tile id="1" type="Tile">
@@ -37,7 +37,7 @@
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
-  <objectgroup>
+  <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
@@ -61,7 +61,7 @@
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
-  <objectgroup>
+  <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
@@ -325,7 +325,7 @@
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
-  <objectgroup>
+  <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
@@ -402,12 +402,18 @@
   </objectgroup>
  </tile>
  <tile id="384" type="Tile">
-  <objectgroup>
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
  <tile id="385" type="Tile">
-  <objectgroup>
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
@@ -415,7 +421,7 @@
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
-  <objectgroup>
+  <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
@@ -423,7 +429,7 @@
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
-  <objectgroup>
+  <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
@@ -439,15 +445,183 @@
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
-  <objectgroup>
-   <object id="1" x="0" y="0" width="16" height="16"/>
+  <objectgroup draworder="index" id="2">
+   <object id="2" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
  <tile id="390" type="Tile">
   <properties>
    <property name="IsSolid" type="bool" value="true"/>
   </properties>
-  <objectgroup>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="448">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="449">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="450">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="451">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="452">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="453">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="454">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="512">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="513">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="514">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="515">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="516">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="517">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="518">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="576">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="577">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="578">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="579">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="580">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="581">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
+   <object id="1" x="0" y="0" width="16" height="16"/>
+  </objectgroup>
+ </tile>
+ <tile id="582">
+  <properties>
+   <property name="IsSolid" type="bool" value="true"/>
+  </properties>
+  <objectgroup draworder="index" id="2">
    <object id="1" x="0" y="0" width="16" height="16"/>
   </objectgroup>
  </tile>
@@ -495,11 +669,34 @@
    <wangtile tileid="324" wangid="1,0,1,0,1,0,0,0"/>
    <wangtile tileid="325" wangid="1,0,1,0,1,0,1,0"/>
    <wangtile tileid="326" wangid="1,0,0,0,1,0,1,0"/>
+   <wangtile tileid="384" wangid="1,1,1,1,1,1,1,1"/>
+   <wangtile tileid="385" wangid="1,1,1,1,1,1,1,1"/>
    <wangtile tileid="386" wangid="1,0,1,1,1,0,1,1"/>
    <wangtile tileid="387" wangid="1,1,1,0,1,1,1,0"/>
    <wangtile tileid="388" wangid="1,0,1,0,0,0,0,0"/>
    <wangtile tileid="389" wangid="1,0,1,0,0,0,1,0"/>
    <wangtile tileid="390" wangid="1,0,0,0,0,0,1,0"/>
+   <wangtile tileid="448" wangid="1,1,1,1,1,1,1,1"/>
+   <wangtile tileid="449" wangid="0,0,1,1,1,0,0,0"/>
+   <wangtile tileid="450" wangid="0,0,1,1,1,1,1,0"/>
+   <wangtile tileid="451" wangid="0,0,0,0,1,1,1,0"/>
+   <wangtile tileid="452" wangid="0,0,1,1,1,0,0,0"/>
+   <wangtile tileid="453" wangid="0,0,1,1,1,1,1,0"/>
+   <wangtile tileid="454" wangid="0,0,0,0,1,1,1,0"/>
+   <wangtile tileid="512" wangid="1,1,1,1,1,1,1,1"/>
+   <wangtile tileid="513" wangid="1,1,1,1,1,0,0,0"/>
+   <wangtile tileid="514" wangid="1,1,1,1,1,1,1,1"/>
+   <wangtile tileid="515" wangid="1,0,0,0,1,1,1,1"/>
+   <wangtile tileid="516" wangid="1,1,1,1,1,0,0,0"/>
+   <wangtile tileid="517" wangid="1,1,1,1,1,1,1,1"/>
+   <wangtile tileid="518" wangid="1,0,0,0,1,1,1,1"/>
+   <wangtile tileid="576" wangid="1,1,1,1,1,1,1,1"/>
+   <wangtile tileid="577" wangid="1,1,1,0,0,0,0,0"/>
+   <wangtile tileid="578" wangid="1,1,1,0,0,0,1,1"/>
+   <wangtile tileid="579" wangid="1,0,0,0,0,0,1,1"/>
+   <wangtile tileid="580" wangid="1,1,1,0,0,0,0,0"/>
+   <wangtile tileid="581" wangid="1,1,1,0,0,0,1,1"/>
+   <wangtile tileid="582" wangid="1,0,0,0,0,0,1,1"/>
   </wangset>
   <wangset name="edge_set" type="edge" tile="-1">
    <wangcolor name="acid" color="#00ff00" tile="-1" probability="1"/>
