@@ -96,7 +96,7 @@ public class PlayerBoris : PlayerBase
 
     private void ShovelHopCheck()
     {
-        if (CurrentInput.RightStick.Y > 0.5)
+        if (CurrentInput.LeftStick.Y > 0.5)
         {
             StateMgr.ChangeState(StateShovelHop);
         }
@@ -206,6 +206,7 @@ public class PlayerBoris : PlayerBase
             lastExtreme.Normalize();
         }
 
+        // TODO: If this is only with regards to the shovel throw all good if this is for the hop we should change.
         if (CurrentInput.RightStick.Y > 0.1)
         {
             StateMgr.ChangeState(StateWalk);
@@ -280,7 +281,7 @@ public class PlayerBoris : PlayerBase
         {
             StateMgr.ChangeState(StateShovelHopJump);
         }
-        else if (CurrentInput.RightStick.Y < 0.1)
+        else if (CurrentInput.LeftStick.Y < 0.1)
         {
             SetCollisionData(DefaultCollision);
             StateMgr.ChangeState(StateWalk);
