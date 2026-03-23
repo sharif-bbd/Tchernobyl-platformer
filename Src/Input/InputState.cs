@@ -34,8 +34,6 @@ public enum InputAction
     MoveRight,
     Jump,
     Trigger,
-    Equip,
-    Grapple,
     MenuUp,
     MenuDown,
     MenuSelect,
