@@ -171,7 +171,6 @@ public class PlayerAlexei : PlayerBase
 
     public void Update_StateGrapple()
     {
-        // Physics first — so Vel and collision info are current
         Vel.Y += GrappleSwingGravity;
         MoveAndCollide();
         Hook.Update();
@@ -183,7 +182,6 @@ public class PlayerAlexei : PlayerBase
             return;
         }
 
-        // Grapple jump: requires momentum + not against a wall
         if (CurrentInput.GetFresh(InputAction.Jump))
         {
             bool hasWall = Collider.WallLCollisionInfo.WasCollided
@@ -192,13 +190,11 @@ public class PlayerAlexei : PlayerBase
 
             if (hasMomentum && !hasWall)
             {
-                // Dampen horizontal velocity with joystick:
-                // If stick opposes Vel.X, reduce Vel.X toward zero but never reverse
                 float stickX = CurrentInput.LeftStick.X;
                 if (stickX != 0f && System.Math.Sign(stickX) != System.Math.Sign(Vel.X))
                 {
                     float dampen = System.Math.Abs(stickX);
-                    Vel.X *= (1f - dampen);
+                    Vel.X *= 1f - dampen;
                 }
 
                 Hook.Ungrapple();
@@ -208,7 +204,6 @@ public class PlayerAlexei : PlayerBase
                 return;
             }
 
-            // Conditions not met — dismount (fall) instead
             Hook.Ungrapple();
             StateMgr.ChangeState(StateFall);
         }
