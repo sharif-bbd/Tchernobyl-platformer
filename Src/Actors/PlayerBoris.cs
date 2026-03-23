@@ -1,3 +1,4 @@
+using System;
 using Gamelab.Core;
 using Gamelab.Input;
 using Gamelab.Utils.State;
@@ -22,7 +23,7 @@ public class PlayerBoris : PlayerBase
     public override float Height => 40f;
     public float ShovelVel => 15;
     public float ShovelVelAir => 20;
-    public float ShovelRange => 30;
+    public float ShovelRange => 20;
     public float ShovelRangeSq => ShovelRange * ShovelRange;
     public float HopVelocity => 100;
 
@@ -54,6 +55,8 @@ public class PlayerBoris : PlayerBase
 
     public override ControllerState CurrentInput => InputHandler.InputPlayerB;
 
+    private int _climbWallSide;
+
     public PlayerBoris()
     {
         GameState.Instance.Boris = this;
@@ -70,22 +73,20 @@ public class PlayerBoris : PlayerBase
     {
         base.Draw();
 
+        var sb = ActorGraphics.Instance.SpriteBatch;
+
         if (StateMgr.IsState(StateShovel))
         {
-            var sb = ActorGraphics.Instance.SpriteBatch;
             Vector2 Dir = CurrentInput.RightStick;
             Dir.Y *= -1;
             sb.DrawLine(Pos, Pos + Dir * ShovelRange, Color.LightGray, 1.2f);
         }
         if (StateMgr.IsState(StateClimb))
         {
-
-            var sb = ActorGraphics.Instance.SpriteBatch;
             sb.DrawLine(Pos, Pos + new Vector2(_climbWallSide * ShovelRange, 0), Color.LightGray, 2f);
         }
         if (StateMgr.IsState(StateShovelHop) || StateMgr.IsState(StateShovelHopJump))
         {
-            var sb = ActorGraphics.Instance.SpriteBatch;
             sb.DrawLine(Pos, Pos + new Vector2(0, ShovelHopSensor.OffsetY), Color.LightGray, 2f);
         }
 
@@ -93,7 +94,7 @@ public class PlayerBoris : PlayerBase
         {
             BoundingBox2D? collTile = Collider.SensorCheck(ShovelHopSensor, Level.CollisionType.Solid);
             LineSegment2D line = ShovelHopSensor.GetLine(Pos);
-            ActorGraphics.Instance.SpriteBatch.DrawLine(line.Start, line.End, collTile != null ? Color.Magenta : Color.Green);
+            sb.DrawLine(line.Start, line.End, collTile != null ? Color.Magenta : Color.Green);
         }
     }
 
@@ -131,7 +132,7 @@ public class PlayerBoris : PlayerBase
     public override void Update_StateWalk()
     {
         base.Update_StateWalk();
-        if (CurrentInput.RightStick.LengthSquared() >= 0.25 && CurrentInput.RightStick.Y < 0)
+        if (CurrentInput.RightStick.Length() >= 0.5f && CurrentInput.RightStick.Y < 0)
         {
             StateMgr.ChangeState(StateShovel);
         }
@@ -179,9 +180,7 @@ public class PlayerBoris : PlayerBase
         BaseVel = Vector2.Zero;
         OnGround = false;
 
-
         _climbWallSide = Collider.SensorCheck(ClimbSensorL, Level.CollisionType.Solid) != null ? -1 : 1;
-
     }
 
 
@@ -203,9 +202,9 @@ public class PlayerBoris : PlayerBase
             return;
         }
 
-
-        bool stillOnWall = (_climbWallSide == -1 && Collider.SensorCheck(ClimbSensorL, Level.CollisionType.Solid) != null)
-                            || (_climbWallSide == 1 && Collider.SensorCheck(ClimbSensorR, Level.CollisionType.Solid) != null);
+        bool stillOnWall =
+            (_climbWallSide == -1 && Collider.SensorCheck(ClimbSensorL, Level.CollisionType.Solid) != null) ||
+            (_climbWallSide == 1 && Collider.SensorCheck(ClimbSensorR, Level.CollisionType.Solid) != null);
 
         if (!stillOnWall)
         {
@@ -216,7 +215,6 @@ public class PlayerBoris : PlayerBase
     public virtual void Exit_StateClimb() { }
 
     private Vector2 lastExtreme;
-    private int _climbWallSide;
     public void Enter_StateShovel()
     {
         lastExtreme = Vector2.Zero;
@@ -229,21 +227,15 @@ public class PlayerBoris : PlayerBase
         MoveAndCollide();
 
         var a = GameState.Instance.Alexei;
-        if (CurrentInput.RightStick.LengthSquared() >= 0.9)
+        if (CurrentInput.RightStick.Length() >= 0.8f)
         {
             lastExtreme = CurrentInput.RightStick;
             lastExtreme.Normalize();
         }
 
-        // TODO: If this is only with regards to the shovel throw all good if this is for the hop we should change.
-        if (CurrentInput.RightStick.Y > 0.1)
+        if (CurrentInput.RightStick.Length() <= 0.1f)
         {
-            StateMgr.ChangeState(StateWalk);
-        }
-
-        if (CurrentInput.RightStick.LengthSquared() <= 0.01)
-        {
-            if ((Pos - a.Pos).LengthSquared() <= ShovelRangeSq)
+            if ((Pos - a.Pos).Length() <= ShovelRange)
             {
                 Vector2 aimDir = lastExtreme;
                 aimDir.X *= -1;
@@ -261,8 +253,6 @@ public class PlayerBoris : PlayerBase
     }
 
     public void Exit_StateShovel() { }
-
-
 
     public virtual void Enter_StateShovelHopJump()
     {
@@ -312,7 +302,6 @@ public class PlayerBoris : PlayerBase
         }
         else if (CurrentInput.LeftStick.Y < 0.1)
         {
-            SetCollisionData(DefaultCollision);
             StateMgr.ChangeState(StateWalk);
         }
     }

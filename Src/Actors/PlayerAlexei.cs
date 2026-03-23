@@ -66,7 +66,7 @@ public class PlayerAlexei : PlayerBase
         }
         else
         {
-            changeToAim = !StateMgr.IsState(StateAim) && CurrentInput.RightStick.LengthSquared() >= 0.25f;
+            changeToAim = !StateMgr.IsState(StateAim) && CurrentInput.RightStick.Length() >= 0.5f;
         }
         if (changeToAim)
         {
@@ -103,6 +103,7 @@ public class PlayerAlexei : PlayerBase
     public void Enter_StateAim()
     {
         lastExtreme = Vector2.Zero;
+        Coyote = 0;
     }
 
     public void Update_StateAim()
@@ -122,22 +123,23 @@ public class PlayerAlexei : PlayerBase
                 if (hookDir != null)
                 {
                     Hook.Grapple(hookDir.Value);
-                    StateMgr.ChangeState(StateGrapple);
+                    if (Hook.Attached)
+                    {
+                        StateMgr.ChangeState(StateGrapple);
+                        return;
+                    }
                 }
-                else
-                {
-                    StateMgr.ChangeState(OnGround ? StateFall : StateWalk);
-                }
+                StateMgr.ChangeState(OnGround ? StateWalk : StateFall);
             }
         }
         else
         {
-            if (CurrentInput.RightStick.LengthSquared() >= 0.75f)
+            if (CurrentInput.RightStick.Length() >= 0.8f)
             {
                 lastExtreme = HookDir().Value;
             }
 
-            if (CurrentInput.RightStick.LengthSquared() <= 0.01f)
+            if (CurrentInput.RightStick.Length() <= 0.1f)
             {
                 if (lastExtreme != Vector2.Zero)
                 {
@@ -148,12 +150,7 @@ public class PlayerAlexei : PlayerBase
                         return;
                     }
                 }
-
-                if (OnGround)
-                    StateMgr.ChangeState(StateWalk);
-                else
-                    StateMgr.ChangeState(StateFall);
-                return;
+                StateMgr.ChangeState(OnGround ? StateWalk : StateFall);
             }
         }
     }
@@ -166,7 +163,6 @@ public class PlayerAlexei : PlayerBase
     public void Enter_StateGrapple()
     {
         OnGround = false;
-        Coyote = 0;
     }
 
     public void Update_StateGrapple()
@@ -186,12 +182,12 @@ public class PlayerAlexei : PlayerBase
         {
             bool hasWall = Collider.WallLCollisionInfo.WasCollided
                         || Collider.WallRCollisionInfo.WasCollided;
-            bool hasMomentum = Vel.LengthSquared() > 0.01f;
+            bool hasMomentum = Vel.Length() > 0.1f;
 
             if (hasMomentum && !hasWall)
             {
                 float stickX = CurrentInput.LeftStick.X;
-                if (stickX != 0f && System.Math.Sign(stickX) != System.Math.Sign(Vel.X))
+                if (System.Math.Abs(stickX) > 0.1f && System.Math.Sign(stickX) != System.Math.Sign(Vel.X))
                 {
                     float dampen = System.Math.Abs(stickX);
                     Vel.X *= 1f - dampen;

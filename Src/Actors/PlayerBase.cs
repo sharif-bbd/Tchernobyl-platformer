@@ -235,10 +235,7 @@ public abstract class PlayerBase : LevelActor
     }
     public virtual void Exit_StateJump() { }
 
-    public virtual void Enter_StateFall()
-    {
-        Coyote = CoyoteFrames;
-    }
+    public virtual void Enter_StateFall() { }
 
     public virtual void Update_StateFall()
     {
@@ -273,6 +270,7 @@ public abstract class PlayerBase : LevelActor
 
         if (!OnGround)
         {
+            Coyote = CoyoteFrames;
             StateMgr.ChangeState(StateFall);
         }
         else if (CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
