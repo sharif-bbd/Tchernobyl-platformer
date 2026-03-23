@@ -115,7 +115,8 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
     {
         if (Game.IsDebug)
         {
-            ImGui.BeginTabBar("Debug menu");
+            ImGui.Begin("Debug Menu");
+            ImGui.BeginTabBar("##Debug Tab Bar");
             if (ImGui.BeginTabItem("Debug options"))
             {
                 ImGuiDebugOptionsTab();
@@ -144,6 +145,7 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
         if (Game.IsDebug)
         {
             ImGui.EndTabBar();
+            ImGui.End();
         }
     }
 }
