@@ -197,7 +197,7 @@ public abstract class PlayerBase : LevelActor
         {
             StateMgr.ChangeState(StateJump);
         }
-        else if (CurrentInput.LeftStick.X != 0f)
+        else //if (CurrentInput.LeftStick.X != 0f)
         {
             StateMgr.ChangeState(StateWalk);
         }

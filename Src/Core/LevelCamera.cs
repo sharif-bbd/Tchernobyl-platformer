@@ -11,7 +11,7 @@ public class LevelCamera(OrthographicCamera camera)
     public bool Shaking { get; set; } = false;
     private readonly Random random = new(42);
     private const float shakeIntensity = 2f;
-    private const float screenPadding = 30f;
+    private const float screenPadding = 16f;
     private Vector2 position;
     private float lerpSpeed = 0.3f;
 
