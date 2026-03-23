@@ -40,6 +40,16 @@ public class PlayerBoris : PlayerBase
         5
     );
 
+    public CollisionSensor ClimbSensorL => new(
+        ColliderFlags.Vertical, [Level.CollisionType.Solid],
+        -Width / 2, 0, 4
+    );
+
+    public CollisionSensor ClimbSensorR => new(
+        ColliderFlags.Vertical, [Level.CollisionType.Solid],
+        Width / 2, 0, 4
+    );
+
     public override Color Color => Color.OrangeRed;
 
     public override ControllerState CurrentInput => InputHandler.InputPlayerB;
@@ -69,16 +79,9 @@ public class PlayerBoris : PlayerBase
         }
         if (StateMgr.IsState(StateClimb))
         {
-            Collider.CollisionCheckX();
+
             var sb = ActorGraphics.Instance.SpriteBatch;
-            if (Collider.WallRCollisionInfo.WasCollided)
-            {
-                sb.DrawLine(Pos, Pos + new Vector2(ShovelRange, 0), Color.LightGray, 2f);
-            }
-            else if (Collider.WallLCollisionInfo.WasCollided)
-            {
-                sb.DrawLine(Pos, Pos + new Vector2(-ShovelRange, 0), Color.LightGray, 2f);
-            }
+            sb.DrawLine(Pos, Pos + new Vector2(_climbWallSide*ShovelRange, 0), Color.LightGray, 2f);
         }
         if (StateMgr.IsState(StateShovelHop) || StateMgr.IsState(StateShovelHopJump))
         {
@@ -137,14 +140,16 @@ public class PlayerBoris : PlayerBase
 
     private void ClimbCheck()
     {
-        Collider.CollisionCheckX();
-        if (
-            Collider.WallLCollisionInfo.WasCollided && CurrentInput.RightStick.X <= -0.5 ||
-            Collider.WallRCollisionInfo.WasCollided && CurrentInput.RightStick.X >= 0.5
-        )
+        if(!CurrentInput.GetBool(InputAction.Stick)) return;
+
+        bool wallL = Collider.SensorCheck(ClimbSensorL, Level.CollisionType.Solid) != null;
+        bool wallR = Collider.SensorCheck(ClimbSensorR, Level.CollisionType.Solid) != null;
+
+        if (wallL || wallR)
         {
             StateMgr.ChangeState(StateClimb);
         }
+        
     }
 
     public override void Update_StateJump()
@@ -168,26 +173,50 @@ public class PlayerBoris : PlayerBase
     public static readonly State<PlayerBoris> StateShovelHopJump = new();
 
 
-    public virtual void Enter_StateClimb() { }
+    public virtual void Enter_StateClimb() 
+    { 
+        Vel = Vector2.Zero;
+        BaseVel = Vector2.Zero;
+        OnGround = false;
+
+
+        _climbWallSide = Collider.SensorCheck(ClimbSensorL, Level.CollisionType.Solid) != null ? -1 : 1;
+
+    }
+
 
     public virtual void Update_StateClimb()
     {
-        if (CurrentInput.RightStick.LengthSquared() <= 0.01)
+        Vel = Vector2.Zero;
+        BaseVel = Vector2.Zero;
+
+        if (CurrentInput.GetInt(InputAction.Jump) is > 0 and <= 3)
         {
-            if (OnGround)
-            {
-                StateMgr.ChangeState(StateWalk);
-            }
-            else
-            {
-                StateMgr.ChangeState(StateFall);
-            }
+            Vel.X = _climbWallSide * -3f;
+            StateMgr.ChangeState(StateJump);
+            return;
+        }
+
+        if(!CurrentInput.GetBool(InputAction.Stick))
+        {
+            StateMgr.ChangeState(StateFall);
+            return;    
+        }
+
+
+        bool stillOnWall = (_climbWallSide == -1 && Collider.SensorCheck(ClimbSensorL, Level.CollisionType.Solid) != null)
+                            || (_climbWallSide == 1 && Collider.SensorCheck(ClimbSensorR, Level.CollisionType.Solid) != null);
+
+        if(!stillOnWall)
+        {
+            StateMgr.ChangeState(StateFall);    
         }
     }
 
     public virtual void Exit_StateClimb() { }
 
     private Vector2 lastExtreme;
+    private int _climbWallSide;
     public void Enter_StateShovel()
     {
         lastExtreme = Vector2.Zero;

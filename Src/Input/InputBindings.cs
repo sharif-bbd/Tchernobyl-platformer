@@ -19,6 +19,7 @@ public class InputBindings
         { DebugReset, Buttons.Back },
         { DebugSwapControls, Buttons.LeftShoulder },
         { DebugInitInputDevices, Buttons.LeftTrigger },
+        { Stick, Buttons.RightShoulder },
     };
     public Dictionary<InputAction, Keys> Keyboard0 { get; private set; } = new()
     {
@@ -33,6 +34,7 @@ public class InputBindings
         { DebugReset, Keys.R },
         { DebugSwapControls, Keys.Tab },
         { DebugInitInputDevices, Keys.CapsLock },
+        { Stick, Keys.Q },
     };
     public Dictionary<InputAction, Keys> Keyboard1 { get; private set; } = new()
     {
@@ -47,6 +49,7 @@ public class InputBindings
         { DebugReset, Keys.R },
         { DebugSwapControls, Keys.Tab },
         { DebugInitInputDevices, Keys.CapsLock },
+        { Stick, Keys.NumPad2 },
     };
     public static InputBindings Instance { get; } = new();
 }

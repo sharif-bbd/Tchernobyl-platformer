@@ -40,4 +40,5 @@ public enum InputAction
     DebugReset,
     DebugSwapControls,
     DebugInitInputDevices,
+    Stick,
 }
