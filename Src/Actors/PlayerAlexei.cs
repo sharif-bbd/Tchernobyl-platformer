@@ -50,6 +50,7 @@ public class PlayerAlexei : PlayerBase
 
     public readonly Hook Hook = new();
     public float GrappleSwingGravity => 0.6f;
+    public int GrappleJumpBoostFrames => 2;
 
     public PlayerAlexei()
     {
@@ -170,13 +171,7 @@ public class PlayerAlexei : PlayerBase
 
     public void Update_StateGrapple()
     {
-        if (CurrentInput.GetFresh(InputAction.Jump))
-        {
-            Hook.Ungrapple();
-            StateMgr.ChangeState(StateFall);
-            return;
-        }
-
+        // Physics first — so Vel and collision info are current
         Vel.Y += GrappleSwingGravity;
         MoveAndCollide();
         Hook.Update();
@@ -185,6 +180,37 @@ public class PlayerAlexei : PlayerBase
         {
             Hook.Ungrapple();
             StateMgr.ChangeState(StateWalk);
+            return;
+        }
+
+        // Grapple jump: requires momentum + not against a wall
+        if (CurrentInput.GetFresh(InputAction.Jump))
+        {
+            bool hasWall = Collider.WallLCollisionInfo.WasCollided
+                        || Collider.WallRCollisionInfo.WasCollided;
+            bool hasMomentum = Vel.LengthSquared() > 0.01f;
+
+            if (hasMomentum && !hasWall)
+            {
+                // Dampen horizontal velocity with joystick:
+                // If stick opposes Vel.X, reduce Vel.X toward zero but never reverse
+                float stickX = CurrentInput.LeftStick.X;
+                if (stickX != 0f && System.Math.Sign(stickX) != System.Math.Sign(Vel.X))
+                {
+                    float dampen = System.Math.Abs(stickX);
+                    Vel.X *= (1f - dampen);
+                }
+
+                Hook.Ungrapple();
+                Vel.Y = JumpVelocity;
+                JumpBoost = GrappleJumpBoostFrames;
+                StateMgr.ChangeState(StateJump);
+                return;
+            }
+
+            // Conditions not met — dismount (fall) instead
+            Hook.Ungrapple();
+            StateMgr.ChangeState(StateFall);
         }
     }
 
