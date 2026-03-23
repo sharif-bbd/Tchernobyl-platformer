@@ -2,7 +2,7 @@
 TODO: Please provide additional information about your game in this file.
 -->
 
-# Chernobyl : Meltdown Protocol
+# Chernobyl : Hook & Shovel 
 
 Number of players: 2 (Alexei & Boris)
 
