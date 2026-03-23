@@ -16,9 +16,9 @@ Input method: Gamepad (Xbox360 Controller)
 | Jump (Common) | | A Button |
 | Swap Controller (Common) | | LT Button |
 | Launch Other Player (Boris) | | Aim with Right Stick (opposite side) |
-| Pogo Mode (Boris) | | Aim with Left Stick UP |
-| Quick Grappling Hook (Alexei) | | Aim with Right Stick (opposite side) |
-| Aimed Grappling Hook (Alexei) | | Hold RT to enter Aim Mode and use Left Stick to aim |
+| Pogo Mode (Boris) | | Push Left Stick UP |
+| Quick Grappling Hook (Alexei) | | Aim with Right Stick (opposite side) and release to shoot |
+| Aimed Grappling Hook (Alexei) | | Hold RT to enter Aim Mode and use Left Stick to aim. Release RT to shoot |
 
 
 - Pogo Mode : Allows Boris to stand on his shovel. Can't move left or right but can jump. Useful to get across acid/lava
