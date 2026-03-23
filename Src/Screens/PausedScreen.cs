@@ -15,7 +15,7 @@ public class PausedScreen(GamelabGame game) : GamelabGameScreen(game)
 
     protected override void Update()
     {
-        if (InputHandler.GetFreshAny(InputAction.MenuSelect) && state == 0)
+        if (InputHandler.GetFreshAny(InputAction.MenuSelect) && state == 0 || InputHandler.GetFreshAny(InputAction.Pause))
         {
             Game.screenManager.CloseScreen();
         }

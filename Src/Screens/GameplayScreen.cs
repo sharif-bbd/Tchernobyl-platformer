@@ -18,9 +18,8 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
     {
         base.Initialize();
         actorGraphics = new ActorGraphics(spriteBatch);
-        gameState.Camera = new OrthographicCamera(viewportAdapter);
-        gameState.CameraPosition = gameState.Camera.Origin;
-        gameState.LoadLevel("level01");
+        gameState.LevelCam = new LevelCamera(new OrthographicCamera(viewportAdapter));
+        gameState.LoadLevel("level02");
     }
 
     protected override void Update()
@@ -35,12 +34,7 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
             Initialize();
         }
 
-        // Update camera position
-        Vector2 pos_alexei = GameState.Instance.Alexei.Pos;
-        Vector2 pos_boris = GameState.Instance.Boris.Pos;
-        float pos_x = (pos_alexei.X + pos_boris.X) / 2;
-        float pos_y = (pos_alexei.Y + pos_boris.Y) / 2;
-        GameState.Instance.CameraPosition = new Vector2(float.Round(pos_x), float.Round(pos_y));
+        GameState.Instance.LevelCam.Update();
 
         gameState.ActorManager.Update();
         if (GameState.Instance.died)
@@ -136,12 +130,10 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
 
         GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
 
-        gameState.Camera.LookAt(gameState.CameraPosition);
-
         GraphicsDevice.Clear(Color.BurlyWood);
         gameState.ActiveLevel.Draw();
 
-        spriteBatch.Begin(transformMatrix: gameState.Camera.GetViewMatrix());
+        spriteBatch.Begin(transformMatrix: gameState.LevelCam.GetViewMatrix());
         if (gameState.DebugOptions.LevelCollisionDraw)
         {
             gameState.ActiveLevel.DebugDrawCollision();

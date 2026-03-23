@@ -1,8 +1,4 @@
-using System.Collections.Generic;
-using System.Linq;
 using Gamelab.Actors;
-using Microsoft.Xna.Framework;
-using MonoGame.Extended;
 
 namespace Gamelab.Core;
 
@@ -32,8 +28,6 @@ public class GameState
 
     public Level ActiveLevel;
 
-    public OrthographicCamera Camera;
-    public Vector2 CameraPosition;
-
+    public LevelCamera LevelCam;
     public DebugOptions DebugOptions = new();
 }

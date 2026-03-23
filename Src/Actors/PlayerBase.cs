@@ -58,6 +58,19 @@ public abstract class PlayerBase : LevelActor
         {
             GameState.Instance.died = true;
         }
+
+        if (Pos.X < GameState.Instance.LevelCam.GetLeftBorder())
+        {
+            Pos.X = GameState.Instance.LevelCam.GetLeftBorder();
+            Vel.X = 0;
+            BaseVel.X = 0;
+        }
+        else if (Pos.X > GameState.Instance.LevelCam.GetRightBorder())
+        {
+            Pos.X = GameState.Instance.LevelCam.GetRightBorder();
+            Vel.X = 0;
+            BaseVel.X = 0;
+        }
     }
 
     public override void Draw()

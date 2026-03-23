@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using Gamelab.Actors;
-using Gamelab.Core;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 using MonoGame.Extended.Tilemaps;
@@ -35,7 +33,7 @@ public class Level
     {
         GameState.Instance.ActorManager.actors.Clear();
         SpawnActors();
-        GameState.Instance.Camera.EnableWorldBounds(new Rectangle(0, 0, GameState.Instance.ActiveLevel.GetWidth(), GameState.Instance.ActiveLevel.GetHeight()));
+        GameState.Instance.LevelCam.Reset();
     }
 
     public void SpawnActors()
@@ -57,7 +55,7 @@ public class Level
 
     public void Draw()
     {
-        Renderer.Draw(ActorGraphics.Instance.SpriteBatch, GameState.Instance.Camera);
+        Renderer.Draw(ActorGraphics.Instance.SpriteBatch, GameState.Instance.LevelCam.Camera);
     }
 
     [Flags]

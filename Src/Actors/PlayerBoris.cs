@@ -13,7 +13,7 @@ public class PlayerBoris : PlayerBase
     public override float AirSpeed => 5f;
     public override float AirAcceleration => 0.5f;
     public override float JumpVelocity => -10f;
-    public override int JumpBoostFrames => 8;
+    public override int JumpBoostFrames => 5;
     public override int CoyoteFrames => 5;
     public override float Gravity => 1.2f;
     public override float MaxSpeedX => 5f;
@@ -22,7 +22,7 @@ public class PlayerBoris : PlayerBase
     public override float Height => 40f;
     public float ShovelVel => 15;
     public float ShovelVelAir => 20;
-    public float ShovelRange => 20;
+    public float ShovelRange => 30;
     public float ShovelRangeSq => ShovelRange * ShovelRange;
     public float HopVelocity => 100;
 
@@ -81,7 +81,7 @@ public class PlayerBoris : PlayerBase
         {
 
             var sb = ActorGraphics.Instance.SpriteBatch;
-            sb.DrawLine(Pos, Pos + new Vector2(_climbWallSide*ShovelRange, 0), Color.LightGray, 2f);
+            sb.DrawLine(Pos, Pos + new Vector2(_climbWallSide * ShovelRange, 0), Color.LightGray, 2f);
         }
         if (StateMgr.IsState(StateShovelHop) || StateMgr.IsState(StateShovelHopJump))
         {
@@ -140,7 +140,7 @@ public class PlayerBoris : PlayerBase
 
     private void ClimbCheck()
     {
-        if(!CurrentInput.GetBool(InputAction.Stick)) return;
+        if (!CurrentInput.GetBool(InputAction.Stick)) return;
 
         bool wallL = Collider.SensorCheck(ClimbSensorL, Level.CollisionType.Solid) != null;
         bool wallR = Collider.SensorCheck(ClimbSensorR, Level.CollisionType.Solid) != null;
@@ -149,7 +149,7 @@ public class PlayerBoris : PlayerBase
         {
             StateMgr.ChangeState(StateClimb);
         }
-        
+
     }
 
     public override void Update_StateJump()
@@ -173,8 +173,8 @@ public class PlayerBoris : PlayerBase
     public static readonly State<PlayerBoris> StateShovelHopJump = new();
 
 
-    public virtual void Enter_StateClimb() 
-    { 
+    public virtual void Enter_StateClimb()
+    {
         Vel = Vector2.Zero;
         BaseVel = Vector2.Zero;
         OnGround = false;
@@ -197,19 +197,19 @@ public class PlayerBoris : PlayerBase
             return;
         }
 
-        if(!CurrentInput.GetBool(InputAction.Stick))
+        if (!CurrentInput.GetBool(InputAction.Stick))
         {
             StateMgr.ChangeState(StateFall);
-            return;    
+            return;
         }
 
 
         bool stillOnWall = (_climbWallSide == -1 && Collider.SensorCheck(ClimbSensorL, Level.CollisionType.Solid) != null)
                             || (_climbWallSide == 1 && Collider.SensorCheck(ClimbSensorR, Level.CollisionType.Solid) != null);
 
-        if(!stillOnWall)
+        if (!stillOnWall)
         {
-            StateMgr.ChangeState(StateFall);    
+            StateMgr.ChangeState(StateFall);
         }
     }
 

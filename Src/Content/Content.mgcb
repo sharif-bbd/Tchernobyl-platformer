@@ -81,3 +81,7 @@
 /processor:TilemapProcessor
 /build:Levels/level01.tmx
 
+#begin Levels/level02.tmx
+/importer:TiledTilemapImporter
+/processor:TilemapProcessor
+/build:Levels/level02.tmx
