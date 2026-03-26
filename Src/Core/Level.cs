@@ -110,6 +110,8 @@ public class Level
 
     private bool IsTileType(TilemapTile tile, CollisionType type)
     {
+        var tileData = tile.GetTileData(Tilemap.Tilesets);
+        if (tileData == null) return false;
         var props = tile.GetTileData(Tilemap.Tilesets).Properties;
         foreach (var collisionType in Enum.GetValues<CollisionType>())
         {
@@ -134,17 +136,22 @@ public class Level
     private List<BoundingBox2D> ComputeCollision(CollisionType type)
     {
         List<BoundingBox2D> res = [];
-        var layer = Tilemap.Layers["main"] as TilemapTileLayer;
-        foreach (TilemapTileEntry tile in layer.GetTiles())
+        foreach (var layer in Tilemap.Layers)
         {
-            if (!IsTileType(tile.Tile, type))
+            if (layer is TilemapTileLayer tileLayer)
             {
-                continue;
-            }
-            if (GetTileCollision(tile.Tile) is BoundingBox2D coll)
-            {
-                coll = coll.Translate(new(tile.X * layer.TileWidth, tile.Y * layer.TileHeight));
-                res.Add(coll);
+                foreach (TilemapTileEntry tile in tileLayer.GetTiles())
+                {
+                    if (!IsTileType(tile.Tile, type))
+                    {
+                        continue;
+                    }
+                    if (GetTileCollision(tile.Tile) is BoundingBox2D coll)
+                    {
+                        coll = coll.Translate(new(tile.X * tileLayer.TileWidth, tile.Y * tileLayer.TileHeight));
+                        res.Add(coll);
+                    }
+                }
             }
         }
 
