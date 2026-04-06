@@ -112,7 +112,7 @@ namespace SkinnedModelPipeline
             foreach (KeyValuePair<string, AnimationContent> animation in animations)
             {
                 AnimationClip processed = ProcessAnimation(animation.Value, boneMap);
-                
+
                 animationClips.Add(animation.Key, processed);
             }
 
@@ -269,6 +269,27 @@ namespace SkinnedModelPipeline
         {
             get { return MaterialProcessorDefaultEffect.SkinnedEffect; }
             set { }
+        }
+
+
+        /// <summary>
+        /// Strip texture references whose source file doesn't exist on this machine.
+        /// Mixamo FBX files bake an absolute path from the export machine. The palette
+        /// texture is loaded separately at runtime in CharacterRenderer.
+        /// </summary>
+        protected override MaterialContent ConvertMaterial(MaterialContent material,
+                                                           ContentProcessorContext context)
+        {
+            var missing = new List<string>();
+            foreach (var kvp in material.Textures)
+            {
+                if (!File.Exists(kvp.Value.Filename))
+                    missing.Add(kvp.Key);
+            }
+            foreach (var key in missing)
+                material.Textures.Remove(key);
+
+            return base.ConvertMaterial(material, context);
         }
     }
 }

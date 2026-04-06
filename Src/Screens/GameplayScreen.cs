@@ -129,12 +129,14 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
             }
         }
 
-        GraphicsDevice.SamplerStates[0] = SamplerState.PointClamp;
+        // prerender 3d models to textures
+        gameState.Alexei?.Renderer.Draw();
+        gameState.Boris?.Renderer.Draw();
 
         GraphicsDevice.Clear(Color.BurlyWood);
         gameState.ActiveLevel.Draw();
 
-        spriteBatch.Begin(transformMatrix: gameState.LevelCam.GetViewMatrix());
+        spriteBatch.Begin(transformMatrix: gameState.LevelCam.GetViewMatrix(), samplerState: SamplerState.PointClamp);
         if (gameState.DebugOptions.LevelCollisionDraw)
         {
             gameState.ActiveLevel.DebugDrawCollision();

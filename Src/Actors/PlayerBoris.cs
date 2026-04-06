@@ -10,6 +10,8 @@ namespace Gamelab.Actors;
 
 public class PlayerBoris : PlayerBase
 {
+    protected override string ModelPath => "boris.fbx";
+
     public override float GroundSpeed => 4f;
     public override float AirSpeed => 5f;
     public override float AirAcceleration => 0.5f;

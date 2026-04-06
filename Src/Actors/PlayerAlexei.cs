@@ -9,6 +9,7 @@ namespace Gamelab.Actors;
 
 public class PlayerAlexei : PlayerBase
 {
+    protected override string ModelPath => "alexei.fbx";
     public override float GroundSpeed => 3f;
     public override float AirSpeed => 3.5f;
     public override float AirAcceleration => 0.5f;

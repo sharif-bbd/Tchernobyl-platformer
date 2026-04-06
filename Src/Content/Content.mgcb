@@ -87,3 +87,19 @@
 /importer:TiledTilemapImporter
 /processor:TilemapProcessor
 /build:Levels/level02.tmx
+
+#begin Models/1024 palette.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Models/1024 palette.png
+
+#begin Models/alexei.fbx
+/importer:FbxImporter
+/processor:SkinnedModelProcessor
+/build:Models/alexei.fbx
+
+#begin Models/boris.fbx
+/importer:FbxImporter
+/processor:SkinnedModelProcessor
+/build:Models/boris.fbx
+
