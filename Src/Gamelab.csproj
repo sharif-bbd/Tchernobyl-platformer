@@ -38,6 +38,12 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\SkinnedModel\SkinnedModel.csproj" />
+    <ProjectReference Include="..\SkinnedModelPipeline\SkinnedModelPipeline.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Contentless" Version="4.2.0" />
     <PackageReference Include="FixedMathSharp" Version="2.0.0" />
     <PackageReference Include="FontStashSharp.MonoGame" Version="1.5.4" />
