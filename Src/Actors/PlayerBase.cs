@@ -89,7 +89,7 @@ public abstract class PlayerBase : LevelActor
         int px = (int)float.Round(Pos.X - CharacterRenderer.CharacterRenderer.TextureSize / 2f);
         int py = (int)float.Round(Pos.Y - CharacterRenderer.CharacterRenderer.TextureSize / 2f);
         Rectangle target = new(px, py, CharacterRenderer.CharacterRenderer.TextureSize, CharacterRenderer.CharacterRenderer.TextureSize);
-        ActorGraphics.Instance.SpriteBatch.Draw(Renderer.Texture, target, Color.White);
+        //ActorGraphics.Instance.SpriteBatch.Draw(Renderer.Texture, target, Color.White);
 
         if (GameState.Instance.DebugOptions.ActorCollisionDraw)
         {
