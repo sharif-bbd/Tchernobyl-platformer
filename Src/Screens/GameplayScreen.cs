@@ -12,7 +12,7 @@ namespace Gamelab.Screens;
 public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
 {
     ActorGraphics actorGraphics;
-    GameState gameState = new();
+    GameState gameState = new(GamelabGame.Instance.Content);
 
     public override void Initialize()
     {
@@ -42,6 +42,8 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
             GameState.Instance.ActiveLevel.Reset();
             GameState.Instance.died = false;
         }
+
+        gameState.ActiveLevel.Update();
     }
 
     private void ImGuiDebugOptionsTab()

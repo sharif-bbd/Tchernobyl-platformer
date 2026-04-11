@@ -6,6 +6,8 @@ using Gamelab.Utils.State;
 using Hexa.NET.ImGui;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
+using Microsoft.Xna.Framework.Audio;
+using Microsoft.Xna.Framework.Content;
 
 namespace Gamelab.Actors;
 
@@ -41,6 +43,12 @@ public abstract class PlayerBase : LevelActor
 
     protected abstract string ModelPath { get; }
 
+    //SFX
+    public static SoundEffect SoundJump;
+    public static SoundEffect SoundWalk;
+    protected float WalkSoundCoolDownStart = 7; //~ Distance until next footstep sound is played
+    protected float WalkSoundCoolDown = 0;
+
     public CharacterRenderer.CharacterRenderer Renderer { get; private set; }
 
     public PlayerBase()
@@ -49,6 +57,12 @@ public abstract class PlayerBase : LevelActor
         StateMgr.ChangeState(StateIdle);
         Collider = new(this, DefaultCollision);
         Renderer = new CharacterRenderer.CharacterRenderer("Models/" + Path.GetFileNameWithoutExtension(ModelPath));
+    }
+
+    public static void LoadSounds(ContentManager content)
+    {
+        SoundWalk = content.Load<SoundEffect>("Sound/Footstep");
+        SoundJump = content.Load<SoundEffect>("Sound/ShovelHit");
     }
 
     protected void SetCollisionData(CollisionData data)
@@ -172,6 +186,8 @@ public abstract class PlayerBase : LevelActor
         float targetX = CurrentInput.LeftStick.X * GroundSpeed;
         Vel.X = Utils.Math.Chase(Vel.X, targetX, AirAcceleration);
         Vel.X = System.Math.Clamp(Vel.X, -MaxSpeedX, MaxSpeedX);
+
+        WalkSoundCoolDown -= System.Math.Abs(Vel.X / MaxSpeedX);
     }
 
     protected void MoveAndCollide()
@@ -223,6 +239,7 @@ public abstract class PlayerBase : LevelActor
         Coyote = 0;
         Vel.Y = JumpVelocity;
         JumpBoost = JumpBoostFrames;
+        SoundJump.Play();
     }
     public virtual void Update_StateJump()
     {
@@ -273,12 +290,20 @@ public abstract class PlayerBase : LevelActor
 
     public virtual void Exit_StateFall() { }
 
-    public virtual void Enter_StateWalk() { }
+    public virtual void Enter_StateWalk()
+    {
+        WalkSoundCoolDown = 0;
+    }
     public virtual void Update_StateWalk()
     {
         InputMovementLRGround();
         CommonAir();
         MoveAndCollide();
+        if (WalkSoundCoolDown < 0)
+        {
+            SoundWalk.Play(0.5f, 0.0f, 0.0f); //half volume
+            WalkSoundCoolDown = WalkSoundCoolDownStart;
+        }
 
         if (!OnGround)
         {

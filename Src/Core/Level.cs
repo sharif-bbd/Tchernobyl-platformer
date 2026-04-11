@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 using MonoGame.Extended.Tilemaps;
 using MonoGame.Extended.Tilemaps.Rendering;
+using Microsoft.Xna.Framework.Audio;
 
 namespace Gamelab.Core;
 
@@ -21,19 +22,41 @@ public class Level
 
     private Dictionary<CollisionType, List<BoundingBox2D>> CollisionData = [];
 
+    private static SoundEffectInstance instance = null;
+    private SoundEffect SoundLevel;
+    private SoundEffect[] SoundFXAmbient;
+    private float SoundFXAmbientCoolDownMeanStart = 1500;
+    private float SoundFXAmbientCoolDown;
+    private readonly Random random = new(42);
+
     public Level(string levelName)
     {
         Name = levelName;
         Tilemap = GamelabGame.Instance.Content.Load<Tilemap>($"Levels/{levelName}");
         Renderer.LoadTilemap(Tilemap);
+
+        SoundFXAmbient = new SoundEffect[2];
+        SoundFXAmbientCoolDown = SoundFXAmbientCoolDownMeanStart;
+        SoundFXAmbient[0] = GamelabGame.Instance.Content.Load<SoundEffect>("Sound/AmbientFX1");
+        SoundFXAmbient[1] = GamelabGame.Instance.Content.Load<SoundEffect>("Sound/AmbientFX2");
+
+        //SoundLevel = GamelabGame.Instance.Content.Load<SoundEffect>("Sound/Level");
+        SoundLevel = GamelabGame.Instance.Content.Load<SoundEffect>($"Sound/{levelName}");
     }
 
     // reset the level/room to its initial state
     public void Reset()
     {
+        if (instance != null)
+        {
+            instance.Stop(); //Stop Background music of previous level
+        }
         GameState.Instance.ActorManager.actors.Clear();
         SpawnActors();
         GameState.Instance.LevelCam.Reset();
+        instance = SoundLevel.CreateInstance();
+        instance.IsLooped = true;
+        instance.Play(); //Play new background music of current level
     }
 
     public void SpawnActors()
@@ -52,6 +75,17 @@ public class Level
 
     public int GetWidth() => Tilemap.Width * Tilemap.TileWidth;
     public int GetHeight() => Tilemap.Height * Tilemap.TileHeight;
+
+    public void Update()
+    {
+        SoundFXAmbientCoolDown--;
+        if (SoundFXAmbientCoolDown < 0)
+        {
+            int fx = random.Next(SoundFXAmbient.Length);
+            SoundFXAmbient[fx].Play();
+            SoundFXAmbientCoolDown = ((float)random.NextDouble() + 0.5f) * SoundFXAmbientCoolDownMeanStart;
+        }
+    }
 
     public void Draw()
     {

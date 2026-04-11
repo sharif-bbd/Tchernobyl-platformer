@@ -5,6 +5,8 @@ using Gamelab.Utils.State;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 using static Gamelab.Core.CollisionSensor;
+using Microsoft.Xna.Framework.Audio;
+using Microsoft.Xna.Framework.Content;
 
 namespace Gamelab.Actors;
 
@@ -28,6 +30,9 @@ public class PlayerBoris : PlayerBase
     public float ShovelRange => 20;
     public float ShovelRangeSq => ShovelRange * ShovelRange;
     public float HopVelocity => 100;
+
+    //SFX
+    public static SoundEffect SoundShovelHit;
 
     public override CollisionData DefaultCollision => new(
         new(ColliderFlags.Horizontal, DefaultCollisionTypes, 0, Height / 2, Width - 4),
@@ -62,6 +67,11 @@ public class PlayerBoris : PlayerBase
     public PlayerBoris()
     {
         GameState.Instance.Boris = this;
+    }
+
+    public static void LoadSounds(ContentManager content)
+    {
+        SoundShovelHit = content.Load<SoundEffect>("Sound/ShovelHit");
     }
 
     public void InputMovementLRGroundShovel()
@@ -243,10 +253,12 @@ public class PlayerBoris : PlayerBase
                 aimDir.X *= -1;
                 if (a.StateMgr.IsState(StateFall) || a.StateMgr.IsState(StateJump))
                 {
+                    SoundShovelHit.Play();
                     a.BaseVel += aimDir * ShovelVelAir;
                 }
                 else if (a.StateMgr.IsState(StateIdle) || a.StateMgr.IsState(StateWalk))
                 {
+                    SoundShovelHit.Play();
                     a.BaseVel += aimDir * ShovelVel;
                 }
             }
@@ -262,6 +274,7 @@ public class PlayerBoris : PlayerBase
         Coyote = 0;
         Vel.Y = JumpVelocity;
         JumpBoost = JumpBoostFrames / 20;
+        SoundJump.Play();
     }
     public virtual void Update_StateShovelHopJump()
     {

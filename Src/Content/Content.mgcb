@@ -20,35 +20,11 @@
 #begin Fonts/OFL.txt
 /copy:Fonts/OFL.txt
 
-#begin Fonts/SourceCodePro-ExtraLight.ttf
-/copy:Fonts/SourceCodePro-ExtraLight.ttf
+#begin Fonts/SourceCodePro-Black.ttf
+/copy:Fonts/SourceCodePro-Black.ttf
 
-#begin Fonts/SourceCodePro-ExtraLightItalic.ttf
-/copy:Fonts/SourceCodePro-ExtraLightItalic.ttf
-
-#begin Fonts/SourceCodePro-Light.ttf
-/copy:Fonts/SourceCodePro-Light.ttf
-
-#begin Fonts/SourceCodePro-LightItalic.ttf
-/copy:Fonts/SourceCodePro-LightItalic.ttf
-
-#begin Fonts/SourceCodePro-Regular.ttf
-/copy:Fonts/SourceCodePro-Regular.ttf
-
-#begin Fonts/SourceCodePro-Italic.ttf
-/copy:Fonts/SourceCodePro-Italic.ttf
-
-#begin Fonts/SourceCodePro-Medium.ttf
-/copy:Fonts/SourceCodePro-Medium.ttf
-
-#begin Fonts/SourceCodePro-MediumItalic.ttf
-/copy:Fonts/SourceCodePro-MediumItalic.ttf
-
-#begin Fonts/SourceCodePro-SemiBold.ttf
-/copy:Fonts/SourceCodePro-SemiBold.ttf
-
-#begin Fonts/SourceCodePro-SemiBoldItalic.ttf
-/copy:Fonts/SourceCodePro-SemiBoldItalic.ttf
+#begin Fonts/SourceCodePro-BlackItalic.ttf
+/copy:Fonts/SourceCodePro-BlackItalic.ttf
 
 #begin Fonts/SourceCodePro-Bold.ttf
 /copy:Fonts/SourceCodePro-Bold.ttf
@@ -62,44 +38,155 @@
 #begin Fonts/SourceCodePro-ExtraBoldItalic.ttf
 /copy:Fonts/SourceCodePro-ExtraBoldItalic.ttf
 
-#begin Fonts/SourceCodePro-Black.ttf
-/copy:Fonts/SourceCodePro-Black.ttf
+#begin Fonts/SourceCodePro-ExtraLight.ttf
+/copy:Fonts/SourceCodePro-ExtraLight.ttf
 
-#begin Fonts/SourceCodePro-BlackItalic.ttf
-/copy:Fonts/SourceCodePro-BlackItalic.ttf
+#begin Fonts/SourceCodePro-ExtraLightItalic.ttf
+/copy:Fonts/SourceCodePro-ExtraLightItalic.ttf
 
-#begin Textures/tiles.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/build:Textures/tiles.png
+#begin Fonts/SourceCodePro-Italic.ttf
+/copy:Fonts/SourceCodePro-Italic.ttf
+
+#begin Fonts/SourceCodePro-Light.ttf
+/copy:Fonts/SourceCodePro-Light.ttf
+
+#begin Fonts/SourceCodePro-LightItalic.ttf
+/copy:Fonts/SourceCodePro-LightItalic.ttf
+
+#begin Fonts/SourceCodePro-Medium.ttf
+/copy:Fonts/SourceCodePro-Medium.ttf
+
+#begin Fonts/SourceCodePro-MediumItalic.ttf
+/copy:Fonts/SourceCodePro-MediumItalic.ttf
+
+#begin Fonts/SourceCodePro-Regular.ttf
+/copy:Fonts/SourceCodePro-Regular.ttf
+
+#begin Fonts/SourceCodePro-SemiBold.ttf
+/copy:Fonts/SourceCodePro-SemiBold.ttf
+
+#begin Fonts/SourceCodePro-SemiBoldItalic.ttf
+/copy:Fonts/SourceCodePro-SemiBoldItalic.ttf
 
 #begin Levels/level00.tmx
 /importer:TiledTilemapImporter
 /processor:TilemapProcessor
+/processorParam:LevelName=
 /build:Levels/level00.tmx
 
 #begin Levels/level01.tmx
 /importer:TiledTilemapImporter
 /processor:TilemapProcessor
+/processorParam:LevelName=
 /build:Levels/level01.tmx
 
 #begin Levels/level02.tmx
 /importer:TiledTilemapImporter
 /processor:TilemapProcessor
+/processorParam:LevelName=
 /build:Levels/level02.tmx
 
 #begin Models/1024 palette.png
 /importer:TextureImporter
 /processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
 /build:Models/1024 palette.png
 
 #begin Models/alexei.fbx
 /importer:FbxImporter
 /processor:SkinnedModelProcessor
+/processorParam:DefaultEffect=SkinnedEffect
+/processorParam:ColorKeyColor=0,0,0,0
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=True
+/processorParam:GenerateTangentFrames=False
+/processorParam:PremultiplyTextureAlpha=True
+/processorParam:PremultiplyVertexColors=True
+/processorParam:ResizeTexturesToPowerOfTwo=False
+/processorParam:RotationX=0
+/processorParam:RotationY=0
+/processorParam:RotationZ=0
+/processorParam:Scale=1
+/processorParam:SwapWindingOrder=False
+/processorParam:TextureFormat=Compressed
 /build:Models/alexei.fbx
 
 #begin Models/boris.fbx
 /importer:FbxImporter
 /processor:SkinnedModelProcessor
+/processorParam:DefaultEffect=SkinnedEffect
+/processorParam:ColorKeyColor=0,0,0,0
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=True
+/processorParam:GenerateTangentFrames=False
+/processorParam:PremultiplyTextureAlpha=True
+/processorParam:PremultiplyVertexColors=True
+/processorParam:ResizeTexturesToPowerOfTwo=False
+/processorParam:RotationX=0
+/processorParam:RotationY=0
+/processorParam:RotationZ=0
+/processorParam:Scale=1
+/processorParam:SwapWindingOrder=False
+/processorParam:TextureFormat=Compressed
 /build:Models/boris.fbx
+
+#begin Sound/AmbientFX1.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sound/AmbientFX1.wav
+
+#begin Sound/AmbientFX2.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sound/AmbientFX2.wav
+
+#begin Sound/Footstep.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sound/Footstep.wav
+
+#begin Sound/level00.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sound/level00.wav
+
+#begin Sound/level01.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sound/level01.wav
+
+#begin Sound/level02.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sound/level02.wav
+
+#begin Sound/ShovelHit.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sound/ShovelHit.wav
+
+#begin Textures/tiles.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Textures/tiles.png
 
