@@ -154,6 +154,12 @@
 /processorParam:Quality=Best
 /build:Sound/Footstep.wav
 
+#begin Sound/Jump.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sound/Jump.wav
+
 #begin Sound/level00.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor

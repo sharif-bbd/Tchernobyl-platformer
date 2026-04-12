@@ -69,7 +69,7 @@ public class PlayerBoris : PlayerBase
         GameState.Instance.Boris = this;
     }
 
-    public static void LoadSounds(ContentManager content)
+    new public static void LoadSounds(ContentManager content)
     {
         SoundShovelHit = content.Load<SoundEffect>("Sound/ShovelHit");
     }

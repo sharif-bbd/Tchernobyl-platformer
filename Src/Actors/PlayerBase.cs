@@ -62,7 +62,7 @@ public abstract class PlayerBase : LevelActor
     public static void LoadSounds(ContentManager content)
     {
         SoundWalk = content.Load<SoundEffect>("Sound/Footstep");
-        SoundJump = content.Load<SoundEffect>("Sound/ShovelHit");
+        SoundJump = content.Load<SoundEffect>("Sound/Jump");
     }
 
     protected void SetCollisionData(CollisionData data)
