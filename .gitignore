@@ -74,6 +74,8 @@ monodroid*.msi
 artifacts/
 .vs/
 
+*.lscache
+
 Tests/Output/
 
 !Src/PipelineReferences/*

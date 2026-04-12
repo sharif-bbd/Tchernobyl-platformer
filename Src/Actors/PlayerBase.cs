@@ -1,11 +1,12 @@
 using System.IO;
 using Gamelab.Core;
 using Gamelab.Input;
-using Gamelab.CharacterRenderer;
+using Gamelab.Graphics;
 using Gamelab.Utils.State;
 using Hexa.NET.ImGui;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
+using System;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 
@@ -49,14 +50,14 @@ public abstract class PlayerBase : LevelActor
     protected float WalkSoundCoolDownStart = 7; //~ Distance until next footstep sound is played
     protected float WalkSoundCoolDown = 0;
 
-    public CharacterRenderer.CharacterRenderer Renderer { get; private set; }
+    public CharacterRenderer Renderer { get; private set; }
 
     public PlayerBase()
     {
         StateMgr = new(this);
         StateMgr.ChangeState(StateIdle);
         Collider = new(this, DefaultCollision);
-        Renderer = new CharacterRenderer.CharacterRenderer("Models/" + Path.GetFileNameWithoutExtension(ModelPath));
+        Renderer = new CharacterRenderer("Models/" + Path.GetFileNameWithoutExtension(ModelPath));
     }
 
     public static void LoadSounds(ContentManager content)
@@ -100,10 +101,10 @@ public abstract class PlayerBase : LevelActor
     {
         base.Draw();
 
-        int px = (int)float.Round(Pos.X - CharacterRenderer.CharacterRenderer.TextureSize / 2f);
-        int py = (int)float.Round(Pos.Y - CharacterRenderer.CharacterRenderer.TextureSize / 2f);
-        Rectangle target = new(px, py, CharacterRenderer.CharacterRenderer.TextureSize, CharacterRenderer.CharacterRenderer.TextureSize);
-        //ActorGraphics.Instance.SpriteBatch.Draw(Renderer.Texture, target, Color.White);
+        int px = (int)float.Round(Pos.X - CharacterRenderer.TextureSize / 2f);
+        int py = (int)float.Round(Pos.Y - CharacterRenderer.TextureSize / 2f);
+        Rectangle target = new(px, py, CharacterRenderer.TextureSize, CharacterRenderer.TextureSize);
+        ActorGraphics.Instance.SpriteBatch.Draw(Renderer.Texture, target, Color.White);
 
         if (GameState.Instance.DebugOptions.ActorCollisionDraw)
         {

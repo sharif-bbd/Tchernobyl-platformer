@@ -5,10 +5,8 @@
     <RootNamespace>SkinnedModelPipeline</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="MonoGame.Framework.Content.Pipeline">
-      <HintPath>..\Src\PipelineReferences\MonoGame.Framework.Content.Pipeline.dll</HintPath>
-    </Reference>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />
+    <PackageReference Include="MonoGame.Framework.Content.Pipeline" Version="3.8.*" />
     <ProjectReference Include="..\SkinnedModel\SkinnedModel.csproj" />
   </ItemGroup>
   <Target Name="CopyToPipelineReferences" AfterTargets="Build">

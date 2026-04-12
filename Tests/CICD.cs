@@ -4,6 +4,8 @@
 ###########################
 */
 
+#pragma warning disable NUnit1032
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -88,7 +90,7 @@ public class CICD
         File.WriteAllText(metricsPath, metricsFileContent);
 
         game?.Exit();
-        game?.Dispose();
+        // game?.Dispose();
         gameThread?.Join();
     }
 

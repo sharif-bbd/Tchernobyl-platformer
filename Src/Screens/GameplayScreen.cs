@@ -12,14 +12,14 @@ namespace Gamelab.Screens;
 public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
 {
     ActorGraphics actorGraphics;
-    GameState gameState = new(GamelabGame.Instance.Content);
 
     public override void Initialize()
     {
         base.Initialize();
+        var _ = new GameState(GamelabGame.Instance.Content);
         actorGraphics = new ActorGraphics(spriteBatch);
-        gameState.LevelCam = new LevelCamera(new OrthographicCamera(viewportAdapter));
-        gameState.LoadLevel("level02");
+        GameState.Instance.LevelCam = new LevelCamera(new OrthographicCamera(viewportAdapter));
+        GameState.Instance.LoadLevel("level02");
     }
 
     protected override void Update()
@@ -36,35 +36,35 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
 
         GameState.Instance.LevelCam.Update();
 
-        gameState.ActorManager.Update();
+        GameState.Instance.ActorManager.Update();
         if (GameState.Instance.died)
         {
             GameState.Instance.ActiveLevel.Reset();
             GameState.Instance.died = false;
         }
 
-        gameState.ActiveLevel.Update();
+        GameState.Instance.ActiveLevel.Update();
     }
 
     private void ImGuiDebugOptionsTab()
     {
         ImGui.SeparatorText("Level management");
         ImGui.Text("Select a level to load:");
-        if (ImGui.BeginCombo("##levelCombo", gameState.ActiveLevel.Name))
+        if (ImGui.BeginCombo("##levelCombo", GameState.Instance.ActiveLevel.Name))
         {
             foreach (string levelFile in Directory.GetFiles(Path.Join(Game.contentDir, "Levels"), "level*.xnb"))
             {
                 var name = Path.GetFileNameWithoutExtension(levelFile);
-                if (ImGui.Selectable(name, gameState.ActiveLevel.Name == name))
+                if (ImGui.Selectable(name, GameState.Instance.ActiveLevel.Name == name))
                 {
-                    gameState.LoadLevel(name);
+                    GameState.Instance.LoadLevel(name);
                 }
             }
             ImGui.EndCombo();
         }
         ImGui.SeparatorText("Rendering options");
-        ImGui.Checkbox("Draw actor collision", ref gameState.DebugOptions.ActorCollisionDraw);
-        ImGui.Checkbox("Draw level collision", ref gameState.DebugOptions.LevelCollisionDraw);
+        ImGui.Checkbox("Draw actor collision", ref GameState.Instance.DebugOptions.ActorCollisionDraw);
+        ImGui.Checkbox("Draw level collision", ref GameState.Instance.DebugOptions.LevelCollisionDraw);
     }
 
     private void ImGuiReplaysTab()
@@ -132,18 +132,18 @@ public class GameplayScreen(GamelabGame game) : GamelabGameScreen(game)
         }
 
         // prerender 3d models to textures
-        gameState.Alexei?.Renderer.Draw();
-        gameState.Boris?.Renderer.Draw();
+        GameState.Instance.Alexei?.Renderer.Draw();
+        GameState.Instance.Boris?.Renderer.Draw();
 
         GraphicsDevice.Clear(Color.BurlyWood);
-        gameState.ActiveLevel.Draw();
+        GameState.Instance.ActiveLevel.Draw();
 
-        spriteBatch.Begin(transformMatrix: gameState.LevelCam.GetViewMatrix(), samplerState: SamplerState.PointClamp);
-        if (gameState.DebugOptions.LevelCollisionDraw)
+        spriteBatch.Begin(transformMatrix: GameState.Instance.LevelCam.GetViewMatrix(), samplerState: SamplerState.PointClamp);
+        if (GameState.Instance.DebugOptions.LevelCollisionDraw)
         {
-            gameState.ActiveLevel.DebugDrawCollision();
+            GameState.Instance.ActiveLevel.DebugDrawCollision();
         }
-        gameState.ActorManager.Draw();
+        GameState.Instance.ActorManager.Draw();
         spriteBatch.End();
 
         if (Game.IsDebug)
