@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using SkinnedModel;
 
-namespace Gamelab.CharacterRenderer;
+namespace Gamelab.Graphics;
 
 public class CharacterRenderer : IDisposable
 {
@@ -15,7 +15,7 @@ public class CharacterRenderer : IDisposable
     private readonly GraphicsDevice graphicsDevice;
     private readonly Model model;
     private readonly AnimationPlayer animPlayer;
-    //private readonly RenderTarget2D renderTarget;
+    private readonly RenderTarget2D renderTarget;
     private readonly Matrix view;
     private readonly Matrix projection;
 
@@ -36,7 +36,7 @@ public class CharacterRenderer : IDisposable
         { PlayerBoris.StateShovelHopJump,    "shovel_hop_jump"},
     };
 
-    //public Texture2D Texture => renderTarget;
+    public Texture2D Texture => renderTarget;
 
     public CharacterRenderer(string contentPath)
     {
@@ -66,13 +66,13 @@ public class CharacterRenderer : IDisposable
             break;
         }
 
-        /*renderTarget = new RenderTarget2D(
+        renderTarget = new RenderTarget2D(
             graphicsDevice,
             TextureSize,
             TextureSize,
             false,
             SurfaceFormat.Color,
-            DepthFormat.Depth24);*/
+            DepthFormat.Depth24);
 
         // Compute camera from the merged bounding sphere of all meshes
         BoundingSphere totalBounds = model.Meshes[0].BoundingSphere;
@@ -115,7 +115,7 @@ public class CharacterRenderer : IDisposable
 
     public void Draw()
     {
-        //graphicsDevice.SetRenderTarget(renderTarget);
+        graphicsDevice.SetRenderTarget(renderTarget);
         graphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Transparent, 1f, 0);
 
         graphicsDevice.DepthStencilState = DepthStencilState.Default;
@@ -143,7 +143,7 @@ public class CharacterRenderer : IDisposable
 
     public void Dispose()
     {
-        //renderTarget?.Dispose();
-        // model is managed by ContentManager, do not dispose
+        renderTarget.Dispose();
+        GC.SuppressFinalize(this);
     }
 }
