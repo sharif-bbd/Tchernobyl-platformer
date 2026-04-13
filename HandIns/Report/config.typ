@@ -27,7 +27,7 @@
     leading: 0.75em
   )
   set text(
-    font: "Barlow",
+    font: "Times New Roman",
     size: 12pt,
     hyphenate: true
   )
@@ -83,14 +83,16 @@
   ]
 
   show heading.where(level: 3): it => block[
-    #set text(16pt, weight: 500)
+    #set text(16pt, weight: 600)
     #it
   ]
 
   show heading.where(level: 4): it => block[
-    #set text(14pt, weight: 500)
+    #set text(14pt, weight: 600)
     #it.body
   ]
+  
+  show heading: it => text(font: "Helvetica", it)
 
   // Various
 
@@ -122,18 +124,14 @@
   [],
   image("figures/GPL_logo.png"),
   grid.cell(colspan: 3, align(center, [
-    #text(size: 30pt, weight: 700, game_name)
+    #text(font: "Helvetica", size: 30pt, weight: 700, game_name)
     #v(-5mm)
-    #text(size: 18pt, weight: 600, tagline)
+    #text(font: "Helvetica", size: 18pt, weight: 600, tagline)
   ])),
   grid.cell(colspan: 3, image("figures/teaser.png")),
-  grid.cell(colspan: 3, /*note[
-    Note: Each member should be assigned one or several roles according to the preferences and skills. Respect these two rules:
-    1. Everyone is a Game Designer
-    2. There is one Producer.
-  ] +*/ grid(
+  grid.cell(colspan: 3, grid(
     columns: 1,
     row-gutter: 4mm,
-    ..for (name, roles) in devs {([#name -- #roles.join(", ")],)}
+    ..for (name, roles) in devs {(text(font: "Helvetica")[#name -- #roles.join(", ")],)}
   ))
 )

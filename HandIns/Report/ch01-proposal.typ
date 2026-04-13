@@ -13,12 +13,12 @@
 
 #table(
   columns: (auto, 1fr),
-  [Name], [Chernobyl: Meltdown Protocol],
-  [Tagline], [Throw precisely. Swing fast. Escape together.],
-  [Genre], [Platformer, Puzzle, 2D, Co-op],
-  [Perspective], [2D side view],
-  [Nr. of players], [2],
-  [Input method], [Controller],
+  [*Name*], [Chernobyl: Meltdown Protocol],
+  [*Tagline*], [Throw precisely. Swing fast. Escape together.],
+  [*Genre*], [Platformer, Puzzle, 2D, Co-op],
+  [*Perspective*], [2D side view],
+  [*Nr. of players*], [2],
+  [*Input method*], [Controller],
 )
 
 === Overview
