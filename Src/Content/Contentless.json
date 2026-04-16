@@ -1,5 +1,5 @@
 {
-  "exclude": ["obj/*", "bin/*", "*.aseprite", "*.tsx"],
+  "exclude": ["obj/*", "bin/*", "*.aseprite", "*.tsx", "*.blend"],
   "logSkipped": true,
   "overrides": {
     "*.ogg": {

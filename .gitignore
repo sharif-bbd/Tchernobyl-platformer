@@ -79,3 +79,5 @@ artifacts/
 Tests/Output/
 
 !Src/PipelineReferences/*
+
+*.blend1
